@@ -1,0 +1,30 @@
+# Godot 4
+.godot/
+.import/
+/android/
+*.translation
+export.cfg
+export_credentials.cfg
+export_presets.cfg
+
+# Godot editor / derlenmiş çıktılar
+*.exe
+*.pck
+*.zip
+/build/
+/export/
+Godot_v*
+
+# Mono/C#
+.mono/
+data_*/
+mono_crash.*.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python araçları
+__pycache__/
+*.pyc

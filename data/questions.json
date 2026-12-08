@@ -1,0 +1,148 @@
+{
+	"_aciklama": "ÖRNEK SORULAR (ekip doğrulayacak ve kendi sorularını yazacak). Ulaşım aracı seçmeden önce bir sıralama sorusu gelir. items listesini DOĞRU SIRAYLA yazın; oyun kartları karıştırarak gösterir. continents: soru sadece bu kıtalara gidilirken sorulsun istenirse kıta id'leri (boş liste = her yolculukta sorulabilir). countries: soru sadece bu ülkelere gidilirken sorulsun istenirse ülke kodları (ör. [\"TUR\"]); gidilen ülkeye özel soru varsa önce o sorulur. explanation: cevaptan sonra gösterilen kısa açıklama. Bilgilerin kaynağını tasarım defterine yazın.",
+	"questions": [
+		{
+			"id": "baskentler_bati_dogu",
+			"prompt": "Bu başkentleri BATIDAN DOĞUYA doğru sırala.",
+			"items": [
+				"Lizbon",
+				"Roma",
+				"Ankara",
+				"Tahran",
+				"Pekin"
+			],
+			"continents": [],
+			"explanation": "Haritada batı soldadır. Boylamı küçük olan şehir daha batıdadır.",
+			"countries": []
+		},
+		{
+			"id": "baskentler_kuzey_guney",
+			"prompt": "Bu başkentleri KUZEYDEN GÜNEYE doğru sırala.",
+			"items": [
+				"Oslo",
+				"Berlin",
+				"Kahire",
+				"Nairobi"
+			],
+			"continents": [],
+			"explanation": "Kuzey haritanın üst tarafıdır. Nairobi ekvatorun hemen güneyindedir.",
+			"countries": []
+		},
+		{
+			"id": "daglar_yukseklik",
+			"prompt": "Bu dağları EN YÜKSEKTEN EN ALÇAĞA doğru sırala.",
+			"items": [
+				"Everest (Asya)",
+				"Aconcagua (Güney Amerika)",
+				"Kilimanjaro (Afrika)",
+				"Ağrı Dağı (Türkiye)",
+				"Mont Blanc (Avrupa)"
+			],
+			"continents": [],
+			"explanation": "Everest yaklaşık 8849 m, Aconcagua 6961 m, Kilimanjaro 5895 m, Ağrı Dağı 5137 m, Mont Blanc yaklaşık 4806 m.",
+			"countries": []
+		},
+		{
+			"id": "ulkeler_yuzolcumu",
+			"prompt": "Bu ülkeleri YÜZÖLÇÜMÜ EN BÜYÜKTEN EN KÜÇÜĞE doğru sırala.",
+			"items": [
+				"Rusya",
+				"Kanada",
+				"Brezilya",
+				"Hindistan",
+				"Türkiye"
+			],
+			"continents": [],
+			"explanation": "Rusya dünyanın en büyük ülkesidir. Türkiye yaklaşık 780 bin km² ile bu listenin en küçüğüdür.",
+			"countries": []
+		},
+		{
+			"id": "kitalar_yuzolcumu",
+			"prompt": "Bu kıtaları YÜZÖLÇÜMÜ EN BÜYÜKTEN EN KÜÇÜĞE doğru sırala.",
+			"items": [
+				"Asya",
+				"Afrika",
+				"Kuzey Amerika",
+				"Güney Amerika",
+				"Avrupa"
+			],
+			"continents": [],
+			"explanation": "Asya en büyük kıtadır. Bu listede Avrupa en küçüğüdür.",
+			"countries": []
+		},
+		{
+			"id": "turkiye_dogu_bati",
+			"prompt": "Bu şehirleri DOĞUDAN BATIYA doğru sırala.",
+			"items": [
+				"Van",
+				"Erzurum",
+				"Ankara",
+				"İstanbul",
+				"İzmir"
+			],
+			"continents": [],
+			"explanation": "Doğu haritanın sağ tarafıdır. Van bu listenin en doğusunda, İzmir en batısındadır.",
+			"countries": []
+		},
+		{
+			"id": "tur_bati_dogu",
+			"prompt": "Türkiye'ye gidiyorsun! Bu şehirleri BATIDAN DOĞUYA doğru sırala.",
+			"items": [
+				"İzmir",
+				"Ankara",
+				"Erzurum",
+				"Van"
+			],
+			"continents": [],
+			"countries": [
+				"TUR"
+			],
+			"explanation": "İzmir Ege kıyısında, Van ise doğuda Van Gölü'nün kıyısındadır."
+		},
+		{
+			"id": "ita_kuzey_guney",
+			"prompt": "İtalya'ya gidiyorsun! Bu şehirleri KUZEYDEN GÜNEYE doğru sırala.",
+			"items": [
+				"Milano",
+				"Floransa",
+				"Roma",
+				"Napoli"
+			],
+			"continents": [],
+			"countries": [
+				"ITA"
+			],
+			"explanation": "Milano kuzeyde Alplere yakındır; Napoli güneyde, Vezüv Yanardağı'nın yanındadır."
+		},
+		{
+			"id": "jpn_kuzey_guney",
+			"prompt": "Japonya'ya gidiyorsun! Bu şehirleri KUZEYDEN GÜNEYE doğru sırala.",
+			"items": [
+				"Sapporo",
+				"Tokyo",
+				"Osaka",
+				"Fukuoka"
+			],
+			"continents": [],
+			"countries": [
+				"JPN"
+			],
+			"explanation": "Sapporo en kuzeydeki büyük ada Hokkaido'da, Fukuoka güneydeki Kyushu adasındadır."
+		},
+		{
+			"id": "egy_kuzey_guney",
+			"prompt": "Mısır'a gidiyorsun! Bu şehirleri KUZEYDEN GÜNEYE doğru sırala.",
+			"items": [
+				"İskenderiye",
+				"Kahire",
+				"Luksor",
+				"Asvan"
+			],
+			"continents": [],
+			"countries": [
+				"EGY"
+			],
+			"explanation": "Nil Nehri güneyden kuzeye akar; İskenderiye Akdeniz kıyısında, Asvan güneydedir."
+		}
+	]
+}

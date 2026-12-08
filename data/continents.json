@@ -1,0 +1,13 @@
+{
+	"_aciklama": "Haritadaki kıta düğmeleri. map_pos: düğmenin haritadaki yeri; [0, 0] sol üst köşe, [1, 1] sağ alt köşe. Kendi harita resminizi koyunca bu sayıları resme göre ayarlayın. open: false yaparsanız kıta haritada görünür ama 'Yakında' der (içeriği henüz hazır olmayan kıtalar için).",
+	"continents": [
+		{ "id": "kuzey_amerika", "name": "Kuzey Amerika", "map_pos": [0.2, 0.3], "open": true },
+		{ "id": "guney_amerika", "name": "Güney Amerika", "map_pos": [0.3, 0.68], "open": true },
+		{ "id": "avrupa", "name": "Avrupa", "map_pos": [0.5, 0.24], "open": true },
+		{ "id": "afrika", "name": "Afrika", "map_pos": [0.52, 0.56], "open": true },
+		{ "id": "asya", "name": "Asya", "map_pos": [0.72, 0.3], "open": true },
+		{ "id": "okyanusya", "name": "Okyanusya", "map_pos": [0.86, 0.7], "open": true },
+		{ "id": "antarktika", "name": "Antarktika", "map_pos": [0.5, 0.92], "open": true },
+		{ "id": "acik_deniz", "name": "Açık deniz adaları", "map_pos": [0.7, 0.85], "open": true }
+	]
+}

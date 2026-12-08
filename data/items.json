@@ -1,0 +1,24 @@
+{
+	"_aciklama": "ÖRNEK LİSTE (yer tutucu). Eşyaları, boyutlarını, ağırlıklarını ve mevsim etiketlerini ekip belirleyecek. id: Türkçe karakter ve boşluk içermeyen kısa ad. size: [genişlik, yükseklik] kare sayısı (dolap ve bavul ızgarasında kaç kare kaplar). weight: kg. tags: hangi mevsimde işe yarar: kis, ilkbahar, yaz, sonbahar, yagmur, her_mevsim (etiket adları data/packing_rules.json ile aynı olmalı). color: resim yokken kutunun rengi. icon: assets/items/ içindeki resmin yolu, ör. res://assets/items/mont.png (boş bırakılabilir).",
+	"items": [
+		{ "id": "kalin_mont", "name": "Kalın mont", "size": [2, 3], "weight": 2.5, "tags": ["kis"], "color": "#4a6fa5", "icon": "res://assets/items/kalin_mont.png" },
+		{ "id": "kazak", "name": "Kazak", "size": [2, 2], "weight": 1.0, "tags": ["kis", "sonbahar"], "color": "#a14a4a", "icon": "res://assets/items/kazak.png" },
+		{ "id": "hirka", "name": "Hırka", "size": [2, 2], "weight": 0.7, "tags": ["ilkbahar", "sonbahar"], "color": "#c48a3f", "icon": "res://assets/items/hirka.png" },
+		{ "id": "tisort", "name": "Tişört", "size": [2, 1], "weight": 0.3, "tags": ["yaz", "ilkbahar"], "color": "#e7c33b", "icon": "res://assets/items/tisort.png" },
+		{ "id": "sort", "name": "Şort", "size": [2, 1], "weight": 0.3, "tags": ["yaz"], "color": "#3fa7c4", "icon": "res://assets/items/sort.png" },
+		{ "id": "pantolon", "name": "Uzun pantolon", "size": [1, 3], "weight": 0.8, "tags": ["ilkbahar", "sonbahar", "kis"], "color": "#3d4f7a", "icon": "res://assets/items/pantolon.png" },
+		{ "id": "yagmurluk", "name": "Yağmurluk", "size": [2, 2], "weight": 0.8, "tags": ["ilkbahar", "sonbahar", "yagmur"], "color": "#f2a33a", "icon": "res://assets/items/yagmurluk.png" },
+		{ "id": "semsiye", "name": "Şemsiye", "size": [1, 3], "weight": 0.6, "tags": ["ilkbahar", "sonbahar", "yagmur"], "color": "#7a4fa0", "icon": "res://assets/items/semsiye.png" },
+		{ "id": "gunes_sapkasi", "name": "Güneş şapkası", "size": [2, 1], "weight": 0.3, "tags": ["yaz"], "color": "#e8d28c", "icon": "res://assets/items/gunes_sapkasi.png" },
+		{ "id": "gunes_kremi", "name": "Güneş kremi", "size": [1, 1], "weight": 0.2, "tags": ["yaz"], "color": "#f5f0d0", "icon": "res://assets/items/gunes_kremi.png" },
+		{ "id": "gunes_gozlugu", "name": "Güneş gözlüğü", "size": [1, 1], "weight": 0.1, "tags": ["yaz"], "color": "#333333", "icon": "res://assets/items/gunes_gozlugu.png" },
+		{ "id": "kar_botu", "name": "Kar botu", "size": [2, 2], "weight": 2.0, "tags": ["kis"], "color": "#6b4a2f", "icon": "res://assets/items/kar_botu.png" },
+		{ "id": "eldiven_bere", "name": "Eldiven ve bere", "size": [2, 1], "weight": 0.4, "tags": ["kis"], "color": "#c4405a", "icon": "res://assets/items/eldiven_bere.png" },
+		{ "id": "atki", "name": "Atkı", "size": [1, 2], "weight": 0.3, "tags": ["kis", "sonbahar"], "color": "#5a9e5a", "icon": "res://assets/items/atki.png" },
+		{ "id": "sandalet", "name": "Sandalet", "size": [2, 1], "weight": 0.6, "tags": ["yaz"], "color": "#b07a4f", "icon": "res://assets/items/sandalet.png" },
+		{ "id": "mayo", "name": "Mayo", "size": [1, 1], "weight": 0.2, "tags": ["yaz"], "color": "#2f8fd1", "icon": "res://assets/items/mayo.png" },
+		{ "id": "termal_iclik", "name": "Termal içlik", "size": [2, 1], "weight": 0.4, "tags": ["kis"], "color": "#9aa4b0", "icon": "res://assets/items/termal_iclik.png" },
+		{ "id": "spor_ayakkabi", "name": "Spor ayakkabı", "size": [2, 1], "weight": 0.9, "tags": ["her_mevsim"], "color": "#ececec", "icon": "res://assets/items/spor_ayakkabi.png" },
+		{ "id": "dis_fircasi", "name": "Diş fırçası", "size": [1, 1], "weight": 0.1, "tags": ["her_mevsim"], "color": "#8fd1c4", "icon": "res://assets/items/dis_fircasi.png" }
+	]
+}

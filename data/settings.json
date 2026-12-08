@@ -1,0 +1,14 @@
+{
+	"_aciklama": "Oyunun genel ayarları. start_money: yeni oyunda cepteki para. currency: para biriminin adı. start_country: yolculuğun başladığı ülkenin kodu (world_countries.geojson içindeki id). enabled_countries: haritada seçilebilecek ülkelerin kodları; BOŞ liste = bütün ülkeler seçilebilir (ülkeler belirlenince buraya yazın, ör. [\"ITA\", \"JPN\", \"EGY\"]). first_year: takvimin açıldığı yıl. trip_lengths: gezi süresi seçenekleri (gün). max_weight: bavulun taşıyabileceği en fazla kg (0 = sınır yok). suitcase_grid ve wardrobe_grid: ızgara boyutu [sütun, satır]. map_colors: ülkelerin renkleri (komşu ülkeler farklı renkte olsun diye 7 renk). heritage_rules: miras haritasının kuralları; pass_ratio: bir alanın tamamlanması için doğru cevap oranı (0.5 = yarısı), points_per_correct: doğru cevap başına puan, money_per_correct: doğru cevap başına para, score_key: puanın yazılacağı tür (bilgi, koruma...), unlock_in_order: true ise alanlar sırayla açılır (miras_alanlari.csv'deki sıra), guide_name: diyaloglarda konuşan rehberin adı. player_model / guide_model: keşif haritasında gezgin ve rehberin 3D modeli (assets/modeller/ içindeki dosya adı, ör. character-female-a veya Mage; boş = çizim karakter). view: varınca açılacak keşif görünümü; \"birinci_sahis\" = kendi gözünle yürüdüğün 3D keşif (WASD + fare), \"harita\" = üstten bakışlı 3D keşif haritası. coin_count / coin_value: birinci şahıs keşifte haritaya saklanan gezi parası sayısı ve her birinin değeri. surprise_count / surprise_points / surprise_money: soru işaretli sürpriz soru sayısı ve doğru cevabın ödülü. realistic_textures: true ise yapılara taş, tuğla, kiremit, mermer dokuları giydirilir (yavaş bilgisayarda false yapın).",
+	"start_money": 1000,
+	"currency": "Gezi Parası",
+	"start_country": "TUR",
+	"enabled_countries": [],
+	"first_year": 2027,
+	"trip_lengths": [7, 14, 21],
+	"max_weight": 10,
+	"suitcase_grid": [8, 5],
+	"wardrobe_grid": [10, 7],
+	"map_colors": ["#f4c26b", "#a8d08d", "#f29e8e", "#c7a5e0", "#f7e08a", "#e8a7c8", "#b9c98a"],
+	"heritage_rules": { "pass_ratio": 0.5, "points_per_correct": 10, "money_per_correct": 50, "score_key": "bilgi", "unlock_in_order": true, "guide_name": "Rehber Ada", "player_model": "character-male-a", "guide_model": "character-female-b", "view": "birinci_sahis", "coin_count": 20, "coin_value": 20, "surprise_count": 6, "surprise_points": 15, "surprise_money": 40, "realistic_textures": true }
+}

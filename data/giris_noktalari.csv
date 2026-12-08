@@ -1,0 +1,60 @@
+﻿ulke_kodu;tur;ad;enlem;boylam;durum
+TUR;havalimani;İstanbul Havalimanı;41.2753;28.7519;ORNEK
+TUR;sinir_kapisi;Kapıkule Sınır Kapısı;41.7136;26.3533;ORNEK
+TUR;gar;Ankara Garı;39.9365;32.8432;ORNEK
+TUR;liman;İzmir Limanı;38.4433;27.1478;ORNEK
+ITA;havalimani;Roma Fiumicino Havalimanı;41.8003;12.2389;ORNEK
+ITA;sinir_kapisi;Brenner Geçidi Sınır Kapısı;47.0025;11.5064;ORNEK
+ITA;gar;Roma Termini Garı;41.901;12.5018;ORNEK
+ITA;liman;Civitavecchia Limanı;42.0936;11.7925;ORNEK
+GRC;havalimani;Atina Havalimanı;37.9364;23.9445;ORNEK
+GRC;sinir_kapisi;Kipoi Sınır Kapısı (İpsala karşısı);40.9203;26.3175;ORNEK
+GRC;gar;Atina Larissa Garı;37.9921;23.721;ORNEK
+GRC;liman;Pire Limanı;37.942;23.6465;ORNEK
+FRA;havalimani;Paris Charles de Gaulle Havalimanı;49.0097;2.5479;ORNEK
+FRA;sinir_kapisi;Strazburg-Kehl Sınır Köprüsü;48.5723;7.8039;ORNEK
+FRA;gar;Paris Gare de Lyon Garı;48.8443;2.3744;ORNEK
+FRA;liman;Marsilya Limanı;43.33;5.35;ORNEK
+EGY;havalimani;Kahire Havalimanı;30.1219;31.4056;ORNEK
+EGY;sinir_kapisi;Taba Sınır Kapısı;29.4914;34.8961;ORNEK
+EGY;gar;Kahire Ramses Garı;30.0626;31.2467;ORNEK
+EGY;liman;İskenderiye Limanı;31.1867;29.8711;ORNEK
+JOR;havalimani;Amman Kraliçe Alya Havalimanı;31.7226;35.9932;ORNEK
+JOR;sinir_kapisi;Kral Hüseyin Köprüsü Sınır Kapısı;31.8733;35.5414;ORNEK
+JOR;liman;Akabe Limanı;29.5167;35.0;ORNEK
+IND;havalimani;Delhi Indira Gandhi Havalimanı;28.5562;77.1;ORNEK
+IND;sinir_kapisi;Attari-Wagah Sınır Kapısı;31.6047;74.5731;ORNEK
+IND;gar;Yeni Delhi Garı;28.643;77.2194;ORNEK
+IND;liman;Mumbai Limanı;18.95;72.84;ORNEK
+CHN;havalimani;Pekin Başkent Havalimanı;40.0799;116.6031;ORNEK
+CHN;sinir_kapisi;Horgos Sınır Kapısı;44.21;80.42;ORNEK
+CHN;gar;Pekin Batı Garı;39.8946;116.3217;ORNEK
+CHN;liman;Şanghay Limanı;31.23;121.49;ORNEK
+JPN;havalimani;Tokyo Narita Havalimanı;35.772;140.3929;ORNEK
+JPN;gar;Tokyo Garı;35.6812;139.7671;ORNEK
+JPN;liman;Yokohama Limanı;35.4437;139.638;ORNEK
+KHM;havalimani;Phnom Penh Havalimanı;11.5466;104.8441;ORNEK
+KHM;sinir_kapisi;Poipet Sınır Kapısı;13.6589;102.5624;ORNEK
+KHM;liman;Sihanoukville Limanı;10.64;103.5;ORNEK
+PER;havalimani;Lima Jorge Chávez Havalimanı;-12.0219;-77.1143;ORNEK
+PER;sinir_kapisi;Desaguadero Sınır Kapısı;-16.5653;-69.0397;ORNEK
+PER;liman;Callao Limanı;-12.05;-77.15;ORNEK
+MEX;havalimani;Meksiko Havalimanı;19.4361;-99.0719;ORNEK
+MEX;sinir_kapisi;Tijuana Sınır Kapısı;32.5422;-117.0296;ORNEK
+MEX;liman;Veracruz Limanı;19.2;-96.13;ORNEK
+AUS;havalimani;Sidney Havalimanı;-33.9399;151.1753;ORNEK
+AUS;liman;Sidney Yolcu Limanı;-33.8587;151.21;ORNEK
+TZA;havalimani;Kilimanjaro Havalimanı;-3.4294;37.0745;ORNEK
+TZA;sinir_kapisi;Namanga Sınır Kapısı;-2.5442;36.7861;ORNEK
+TZA;liman;Darüsselam Limanı;-6.8235;39.2895;ORNEK
+ARG;havalimani;Buenos Aires Ezeiza Havalimanı;-34.8222;-58.5358;ORNEK
+ARG;sinir_kapisi;Puerto Iguazú Sınır Köprüsü;-25.596;-54.588;ORNEK
+ARG;liman;Buenos Aires Limanı;-34.595;-58.37;ORNEK
+NOR;havalimani;Oslo Gardermoen Havalimanı;60.1939;11.1004;ORNEK
+NOR;sinir_kapisi;Svinesund Sınır Köprüsü;59.0947;11.2575;ORNEK
+NOR;gar;Oslo Merkez Garı;59.911;10.7528;ORNEK
+NOR;liman;Bergen Limanı;60.3975;5.32;ORNEK
+ESP;havalimani;Madrid Barajas Havalimanı;40.4936;-3.5668;ORNEK
+ESP;sinir_kapisi;La Jonquera Sınır Kapısı;42.4190;2.8740;ORNEK
+ESP;gar;Madrid Atocha Garı;40.4065;-3.6895;ORNEK
+ESP;liman;Barselona Limanı;41.3520;2.1580;ORNEK

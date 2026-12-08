@@ -1,0 +1,35 @@
+﻿ulke_kodu;soru;dogru_cevap;yanlis_1;yanlis_2;yanlis_3;aciklama;durum
+TUR;Türkiye'nin başkenti neresidir?;Ankara;İstanbul;İzmir;Bursa;Ankara, 1923'ten beri Türkiye'nin başkentidir.;ORNEK
+TUR;Temmuz ayında Türkiye'de hangi mevsim yaşanır?;Yaz;Kış;İlkbahar;Sonbahar;"Türkiye kuzey yarım kürededir; Temmuz yaz ayıdır.";ORNEK
+ITA;İtalya'nın başkenti neresidir?;Roma;Milano;Venedik;Napoli;Roma hem İtalya'nın başkenti hem de binlerce yıllık bir kenttir.;ORNEK
+ITA;İtalya haritada neye benzetilir?;Çizmeye;Yaprağa;Balığa;Şapkaya;İtalya Yarımadası Akdeniz'e uzanan bir çizmeyi andırır.;ORNEK
+GRC;Yunanistan'ın başkenti neresidir?;Atina;Selanik;Girit;Sparta;Atina, Akropolis'in de bulunduğu başkenttir.;ORNEK
+GRC;Yunanistan hangi denizler arasındadır?;Ege ve İyon denizleri;Karadeniz ve Hazar;Kızıldeniz ve Arap Denizi;Baltık ve Kuzey Denizi;Yunanistan'ın doğusunda Ege, batısında İyon Denizi vardır.;ORNEK
+FRA;Fransa'nın başkenti neresidir?;Paris;Lyon;Marsilya;Nice;Paris, Seine Nehri kıyısındaki başkenttir.;ORNEK
+FRA;Fransa hangi kıtadadır?;Avrupa;Asya;Afrika;Kuzey Amerika;Fransa'nın ana toprakları Batı Avrupa'dadır.;ORNEK
+EGY;Mısır'ın başkenti neresidir?;Kahire;İskenderiye;Luksor;Asvan;Kahire, Nil Nehri kıyısındaki başkenttir.;ORNEK
+EGY;Mısır'dan geçen ünlü nehir hangisidir?;Nil;Amazon;Fırat;Tuna;Nil Nehri Mısır'dan geçerek Akdeniz'e dökülür.;ORNEK
+JOR;Ürdün'ün başkenti neresidir?;Amman;Akabe;Petra;Şam;Amman Ürdün'ün başkentidir. Şam ise Suriye'nin başkentidir.;ORNEK
+JOR;Ürdün'ün Kızıldeniz kıyısındaki tek liman kenti hangisidir?;Akabe;Amman;Beyrut;İskenderiye;Akabe, Ürdün'ün denize açılan kapısıdır.;ORNEK
+IND;Hindistan'ın başkenti neresidir?;Yeni Delhi;Mumbai;Kalküta;Agra;"Yeni Delhi başkenttir; Mumbai en büyük kentlerinden biridir.";ORNEK
+IND;Hindistan hangi kıtadadır?;Asya;Afrika;Avrupa;Okyanusya;Hindistan Güney Asya'dadır.;ORNEK
+CHN;Çin'in başkenti neresidir?;Pekin;Şanghay;Hong Kong;Tokyo;Pekin Çin'in başkentidir. Tokyo ise Japonya'nın başkentidir.;ORNEK
+CHN;Çin hangi kıtadadır?;Asya;Avrupa;Afrika;Okyanusya;Çin Doğu Asya'dadır.;ORNEK
+JPN;Japonya'nın başkenti neresidir?;Tokyo;Kyoto;Osaka;Pekin;Tokyo Japonya'nın başkentidir.;ORNEK
+JPN;Japonya nasıl bir ülkedir?;Adalardan oluşan bir ülke;Denize kıyısı olmayan bir ülke;Çölle kaplı bir ülke;Tek bir kıtanın ortasında;"Japonya dört büyük ve binlerce küçük adadan oluşur; karayoluyla sınır kapısı yoktur.";ORNEK
+KHM;Kamboçya'nın başkenti neresidir?;Phnom Penh;Bangkok;Siem Reap;Hanoi;Phnom Penh başkenttir. Bangkok Tayland'ın, Hanoi Vietnam'ın başkentidir.;ORNEK
+KHM;Kamboçya'dan geçen büyük nehir hangisidir?;Mekong;Nil;Ganj;Volga;Mekong Nehri Kamboçya'nın ortasından geçer.;ORNEK
+PER;Peru'nun başkenti neresidir?;Lima;Cusco;Bogota;Santiago;Lima Pasifik kıyısındaki başkenttir.;ORNEK
+PER;Peru'dan geçen büyük sıradağlar hangisidir?;And Dağları;Alpler;Himalayalar;Ural Dağları;And Dağları Güney Amerika'nın batısı boyunca uzanır.;ORNEK
+MEX;Meksika'nın başkenti neresidir?;Meksiko;Cancún;Tijuana;Havana;Meksiko (Ciudad de México) başkenttir. Havana ise Küba'nın başkentidir.;ORNEK
+MEX;Meksika hangi kıtadadır?;Kuzey Amerika;Güney Amerika;Avrupa;Afrika;Meksika Kuzey Amerika kıtasındadır.;ORNEK
+AUS;Avustralya'nın başkenti neresidir?;Kanberra;Sidney;Melbourne;Perth;"Kanberra başkenttir; Sidney en kalabalık kentidir.";ORNEK
+AUS;Temmuz ayında Avustralya'da hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Avustralya güney yarım kürededir; mevsimler Türkiye'nin tersidir.";ORNEK
+TZA;Tanzanya hangi kıtadadır?;Afrika;Asya;Güney Amerika;Avrupa;Tanzanya Doğu Afrika'dadır.;ORNEK
+TZA;Tanzanya'nın başkenti neresidir?;Dodoma;Darüsselam;Nairobi;Kampala;"Resmî başkent Dodoma'dır; en büyük kent Darüsselam'dır. Nairobi Kenya'nın başkentidir.";ORNEK
+ARG;Arjantin'in başkenti neresidir?;Buenos Aires;Santiago;Lima;Montevideo;Buenos Aires başkenttir. Santiago Şili'nin, Montevideo Uruguay'ın başkentidir.;ORNEK
+ARG;Temmuz ayında Arjantin'de hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Arjantin güney yarım kürededir; Temmuz kış ayıdır.";ORNEK
+NOR;Norveç'in başkenti neresidir?;Oslo;Bergen;Stockholm;Kopenhag;Oslo başkenttir. Stockholm İsveç'in, Kopenhag Danimarka'nın başkentidir.;ORNEK
+NOR;Norveç'in kıyılarındaki derin, uzun körfezlere ne ad verilir?;Fiyort;Delta;Lagün;Kanyon;Buzulların oyduğu vadilere deniz suyu dolunca fiyortlar oluşur.;ORNEK
+ESP;İspanya'nın başkenti neresidir?;Madrid;Barselona;Sevilla;Lizbon;Madrid, İspanya'nın başkenti ve en kalabalık kentidir.;ORNEK
+ESP;İspanya hangi yarımadadadır?;İber Yarımadası;Balkan Yarımadası;Arap Yarımadası;İskandinav Yarımadası;İspanya, Portekiz ile birlikte İber Yarımadası'ndadır.;ORNEK

@@ -1,0 +1,28 @@
+{
+	"_aciklama": "Oyunda görünen bazı uzun metinler. Sahnelerdeki düğme ve başlık yazılarını Godot editöründe, bu metinleri burada değiştirebilirsiniz. {ulke}, {ay}, {mevsim} gibi süslü parantezli yerlere oyun bilgiyi kendisi koyar; bunları silmeyin.",
+	"texts": {
+		"room_hint": "Odadaki eşyalara tıkla: harita, takvim, dolap, bavul ve kapı.",
+		"map_title": "Nereye gitmek istiyorsun?",
+		"map_help": "Bir ülkeye tıkla. Altın renkli iğneler miras alanı olan ülkeleri gösterir. Fare tekerleğiyle yakınlaştır, sürükleyerek kaydır.",
+		"calendar_title": "Ne zaman gidiyorsun?",
+		"calendar_help": "Takvimden gidiş gününü, sağdan gezi süresini seç.",
+		"wardrobe_help": "Eşyaya tıkla, al, bavulda bir yere tıkla, bırak. Taşırken sağ tık veya R tuşu döndürür. Eşyaya sağ tıklarsan öbür tarafa hızlıca geçer.",
+		"wardrobe_think": "{ulke} ülkesine {ay} ayında gidiyorsun. Orada hangi mevsim yaşanıyor olabilir? Bavulunu ona göre hazırla.",
+		"packing_perfect": "Harika! Bavulun {mevsim} mevsimine çok uygun.",
+		"packing_good": "Fena değil! Bavulundaki eşyaların çoğu {mevsim} mevsimine uygun.",
+		"packing_bad": "Dikkat! Gittiğin yerde {mevsim} yaşanıyor. Bavulundaki eşyaların çoğu bu mevsime uygun değil.",
+		"hemisphere_warning": "Yarım küre uyarısı: {ulke} ekvatorun {yon} yarım küresinde. Orada mevsimler Türkiye'nin tersidir! Türkiye'de kış olan ayda orada yaz yaşanır.",
+		"transport_title": "Seyahat aracını kazan!",
+		"transport_help": "Kartları ▲ ▼ düğmeleriyle doğru sıraya diz. Ne kadar çok kart doğru yerdeyse o kadar hızlı bir araçla gidersin.",
+		"travel_arrived": "{ulke} ülkesine vardın!",
+		"heritage_title": "Keşif Haritası: {ulke}",
+		"heritage_help": "Gezgini sarı çerçeveli fotoğrafa yürüt (ok tuşları / WASD veya haritaya tıkla), E veya Boşluk ile keşfet. Rehberin sorularını bilirsen alan yeşile döner ve sıradaki alanın kilidi açılır.",
+		"heritage_help_intro": "{giris} noktasındasın. Önce {rehber} ile konuş (E veya Boşluk): ülke hakkındaki soruları bilirsen miras alanlarının kilidi açılır.",
+		"heritage_all_done": "Tebrikler! {ulke} ülkesindeki bütün miras alanlarını çözdün. Odaya dönüp yeni bir yolculuk planlayabilirsin.",
+		"heritage_retry": "Alanın bilgisini tekrar oku ve soruları yeniden dene. Sorular bu kez farklı sırayla gelecek.",
+		"heritage_empty": "{ulke} için oyunda henüz miras alanı yok. Ekibin miras listesine (data/miras_alanlari.csv) bu ülkeden bir alan ekleyebilirsin.",
+		"heritage_no_photo": "Bu miras alanının fotoğrafı henüz eklenmedi.",
+		"credits_intro": "Oyundaki fotoğraf ve simgeler serbest lisanslıdır. Her resmin yazarı, kaynağı ve lisansı aşağıdadır. CC BY ve CC BY-SA lisanslı resimler yazarı belirtilerek kullanılabilir; CC0 ve kamu malı resimler serbesttir.",
+		"next_scene_missing": "Miras alanı sahnesi henüz hazır değil. Odaya dönüp yeni bir yolculuk planlayabilirsin."
+	}
+}

@@ -1,0 +1,351 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/explore/explore.gd" id="1_exp"]
+[ext_resource type="Texture2D" path="res://assets/ui/miras_yer_tutucu.png" id="2_ph"]
+[ext_resource type="Script" path="res://scripts/person_art.gd" id="4_person"]
+[ext_resource type="Script" path="res://scripts/dialogue_box.gd" id="5_dlg"]
+[ext_resource type="Script" path="res://scripts/explore_world_3d.gd" id="7_ground"]
+[ext_resource type="Script" path="res://scripts/speech_bubble.gd" id="8_bubble"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(1, 0.98, 0.92, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.36, 0.2, 0.12, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
+bg_color = Color(0.36, 0.2, 0.12, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_photo"]
+bg_color = Color(0.16, 0.13, 0.1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(1, 0.98, 0.92, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.36, 0.2, 0.12, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_task"]
+bg_color = Color(1, 0.98, 0.92, 0.86)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.36, 0.2, 0.12, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_compass"]
+bg_color = Color(0.1, 0.08, 0.06, 0.6)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
+[node name="Explore" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_exp")
+placeholder_texture = ExtResource("2_ph")
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("7_ground")
+
+[node name="Crosshair" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = 10.0
+mouse_filter = 2
+
+[node name="TaskPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 316.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_task")
+
+[node name="Margin" type="MarginContainer" parent="TaskPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Box" type="VBoxContainer" parent="TaskPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Title" type="Label" parent="TaskPanel/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="Progress" type="Label" parent="TaskPanel/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.32, 0.15, 1)
+theme_override_font_sizes/font_size = 15
+
+[node name="SiteList" type="VBoxContainer" parent="TaskPanel/Margin/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Compass" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 14.0
+offset_right = 230.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_compass")
+
+[node name="Label" type="Label" parent="Compass"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="Control" parent="Compass"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -46.0
+offset_right = -16.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.05, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="CaptureLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = 40.0
+offset_right = 300.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+text = "Etrafa bakmak için oyunun içine tıkla"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -96.0
+offset_right = -16.0
+offset_bottom = -56.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="CreditsButton" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "Görsel kaynakları"
+
+[node name="RoomButton" type="Button" parent="Buttons"]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 15
+text = "Odaya dön"
+
+[node name="Bubble" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+script = ExtResource("8_bubble")
+
+[node name="PhotoCard" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 896.0
+offset_top = 70.0
+offset_right = 1256.0
+offset_bottom = 414.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="PhotoCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Box" type="VBoxContainer" parent="PhotoCard/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Photo" type="TextureRect" parent="PhotoCard/Margin/Box"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="PhotoTitle" type="Label" parent="PhotoCard/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="CreditLabel" type="Label" parent="PhotoCard/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.33, 0.25, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 3
+
+[node name="Dialogue" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -200.0
+offset_right = -24.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+script = ExtResource("5_dlg")
+
+[node name="Margin" type="MarginContainer" parent="Dialogue"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="HBox" type="HBoxContainer" parent="Dialogue/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Portrait" type="Control" parent="Dialogue/Margin/HBox"]
+custom_minimum_size = Vector2(120, 140)
+layout_mode = 2
+size_flags_vertical = 0
+clip_contents = true
+mouse_filter = 2
+script = ExtResource("4_person")
+skin = Color(0.78, 0.56, 0.4, 1)
+hair = Color(0.15, 0.1, 0.08, 1)
+outfit = Color(0.2, 0.55, 0.5, 1)
+hat = Color(0.85, 0.65, 0.3, 1)
+portrait = true
+
+[node name="Box" type="VBoxContainer" parent="Dialogue/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Speaker" type="Label" parent="Dialogue/Margin/HBox/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.5, 0.45, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Text" type="Label" parent="Dialogue/Margin/HBox/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.14, 0.1, 1)
+theme_override_font_sizes/font_size = 21
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="Dialogue/Margin/HBox/Box"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Hint" type="Label" parent="Dialogue/Margin/HBox/Box"]
+layout_mode = 2
+size_flags_vertical = 10
+theme_override_colors/font_color = Color(0.5, 0.4, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

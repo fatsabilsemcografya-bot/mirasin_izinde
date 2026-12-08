@@ -1,0 +1,746 @@
+# YZ desteğiyle oluşturuldu (Claude, Anthropic). Ekip tarafından incelenecek ve değiştirilecek.
+#
+# ContentDB: oyunun içeriğini data/ klasöründeki JSON dosyalarından okur:
+#   items.json (eşyalar), continents.json (kıtalar), world_countries.geojson (ülke haritası),
+#   packing_rules.json (mevsim puanı), questions.json (sıralama soruları), vehicles.json (ulaşım araçları),
+#   settings.json (genel ayarlar), texts.json (uzun metinler),
+#   miras_alanlari.csv (miras alanları ve fotoğrafları; Excel'den "CSV UTF-8" olarak kaydedilir),
+#   miras_sorulari.csv (her miras alanının dedektif soruları),
+#   ulke_sorulari.csv (varışta rehberin sorduğu ülke soruları),
+#   giris_noktalari.csv (ülkeye giriş yerleri: havalimanı, sınır kapısı, gar, liman),
+#   gorsel_kaynaklari.csv (öteki resimlerin kaynak ve lisans bilgisi).
+# Yeni içerik eklemek için kod değil, sadece data/ dosyaları değişir.
+# Dosyada hatalı bir satır varsa oyun çökmez; Godot'nun Çıktı panelinde uyarı görünür.
+extends Node
+
+const ITEMS_PATH := "res://data/items.json"
+const CONTINENTS_PATH := "res://data/continents.json"
+const COUNTRIES_PATH := "res://data/world_countries.geojson"
+const RULES_PATH := "res://data/packing_rules.json"
+const QUESTIONS_PATH := "res://data/questions.json"
+const VEHICLES_PATH := "res://data/vehicles.json"
+const SETTINGS_PATH := "res://data/settings.json"
+const TEXTS_PATH := "res://data/texts.json"
+const SITES_PATH := "res://data/miras_alanlari.csv"
+const IMAGE_CREDITS_PATH := "res://data/gorsel_kaynaklari.csv"
+const SITE_QUESTIONS_PATH := "res://data/miras_sorulari.csv"
+const COUNTRY_QUESTIONS_PATH := "res://data/ulke_sorulari.csv"
+const ENTRY_POINTS_PATH := "res://data/giris_noktalari.csv"
+const PEOPLE_PATH := "res://data/kisiler.csv"
+## Giriş yeri türleri ve ekranda görünen adları.
+const ENTRY_TYPES := {"havalimani": "havalimanı", "sinir_kapisi": "sınır kapısı", "gar": "gar", "liman": "liman"}
+## Gidilen ülkede aracın giriş yeri yoksa sırayla denenecek yerler (ör. adaya otobüsle: feribotla limana).
+const ENTRY_FALLBACK := {
+	"havalimani": ["havalimani", "liman", "sinir_kapisi", "gar"],
+	"sinir_kapisi": ["sinir_kapisi", "liman", "havalimani", "gar"],
+	"gar": ["gar", "sinir_kapisi", "liman", "havalimani"],
+	"liman": ["liman", "havalimani", "sinir_kapisi", "gar"],
+}
+## miras_alanlari.csv'nin "gorsel" sütununa sadece dosya adı yazılırsa resim bu klasörde aranır.
+const SITE_IMAGE_DIR := "res://assets/miras/"
+## Oyunda kullanılabilecek lisanslar (büyük/küçük harf fark etmez, sürüm numarası serbest).
+## Bunların dışındaki resimler (ör. "tüm hakları saklıdır", CC BY-NC, CC BY-ND) yarışma projesinde kullanılmaz.
+const ALLOWED_LICENSES := ["CC0", "KAMU MALI", "PUBLIC DOMAIN", "PD", "CC BY", "CC BY-SA"]
+
+## settings.json'da bir ayar eksikse bu değerler kullanılır.
+const DEFAULT_SETTINGS := {
+	"start_money": 1000,
+	"currency": "Gezi Parası",
+	"start_country": "TUR",
+	"enabled_countries": [],
+	"first_year": 2027,
+	"trip_lengths": [7, 14, 21],
+	"max_weight": 10,
+	"suitcase_grid": [8, 5],
+	"wardrobe_grid": [10, 7],
+	"map_colors": ["#f4c26b", "#a8d08d", "#f29e8e", "#c7a5e0", "#f7e08a", "#e8a7c8", "#b9c98a"],
+	"heritage_rules": {
+		"pass_ratio": 0.5,
+		"points_per_correct": 10,
+		"money_per_correct": 50,
+		"score_key": "bilgi",
+		"unlock_in_order": true,
+		"guide_name": "Rehber Ada",
+		"player_model": "character-male-a",
+		"view": "birinci_sahis",
+		"coin_count": 20,
+		"coin_value": 20,
+		"surprise_count": 6,
+		"surprise_points": 15,
+		"surprise_money": 40,
+		"realistic_textures": true,
+		"guide_model": "character-female-b",
+	},
+}
+
+var items: Array[Dictionary] = []
+var continents: Array[Dictionary] = []
+var questions: Array[Dictionary] = []
+var vehicles: Array[Dictionary] = []
+## Miras alanları (miras_alanlari.csv). Her biri sütun adı → değer sözlüğü.
+var heritage_sites: Array[Dictionary] = []
+## Öteki resimlerin kaynakları (gorsel_kaynaklari.csv).
+var image_credits: Array[Dictionary] = []
+## Miras alanı soruları (miras_sorulari.csv): miras_id → soru listesi.
+var site_questions: Dictionary = {}
+## Ülke soruları (ulke_sorulari.csv): ülke kodu → soru listesi.
+var country_questions: Dictionary = {}
+## Giriş yerleri (giris_noktalari.csv).
+var entry_points: Array[Dictionary] = []
+## Ülkeyle / miras alanıyla özdeşleşmiş kişiler (data/kisiler.csv): soruları onlar sorar.
+var people: Array[Dictionary] = []
+
+## Ülkeler. Her biri: id, name, continent, label (Vector2: boylam, enlem), color_group,
+## polygons (Array[PackedVector2Array], boylam-enlem), bounds (Rect2, boylam-enlem).
+var countries: Array[Dictionary] = []
+
+var settings: Dictionary = {}
+var packing_rules: Dictionary = {}
+var texts: Dictionary = {}
+
+var _items_by_id: Dictionary = {}
+var _continents_by_id: Dictionary = {}
+var _countries_by_id: Dictionary = {}
+var _questions_by_id: Dictionary = {}
+var _vehicles_by_id: Dictionary = {}
+var _sites_by_id: Dictionary = {}
+var _image_cache: Dictionary = {}
+
+
+func _ready() -> void:
+	load_all()
+
+
+func load_all() -> void:
+	_load_table(ITEMS_PATH, "items", ["id", "name", "weight", "tags", "size"], items, _items_by_id, _check_item)
+	_load_table(CONTINENTS_PATH, "continents", ["id", "name", "map_pos"], continents, _continents_by_id, _check_continent)
+	_load_table(QUESTIONS_PATH, "questions", ["id", "prompt", "items"], questions, _questions_by_id, _check_question)
+	_load_table(VEHICLES_PATH, "vehicles", ["id", "name", "min_ratio", "days", "cost"], vehicles, _vehicles_by_id, _check_vehicle)
+	vehicles.sort_custom(func(a, b): return float(a["min_ratio"]) < float(b["min_ratio"]))
+
+	settings = DEFAULT_SETTINGS.duplicate(true)
+	settings.merge(_read_dict(SETTINGS_PATH), true)
+	packing_rules = _read_dict(RULES_PATH)
+	texts = _read_dict(TEXTS_PATH).get("texts", {})
+	_load_countries()
+	_load_sites()
+	image_credits = read_csv(IMAGE_CREDITS_PATH)
+	_load_site_questions()
+	country_questions = _load_questions(COUNTRY_QUESTIONS_PATH, "ulke_kodu")
+	entry_points = read_csv(ENTRY_POINTS_PATH)
+	people = _load_people()
+
+
+# --- Eşyalar ---------------------------------------------------------------
+
+func has_item(id: String) -> bool:
+	return _items_by_id.has(id)
+
+
+func get_item(id: String) -> Dictionary:
+	return _items_by_id.get(id, {})
+
+
+## Eşyanın ızgarada kapladığı alan (sütun, satır). rotated: döndürülmüşse en ve boy yer değiştirir.
+func item_size(id: String, rotated: bool = false) -> Vector2i:
+	var s: Array = get_item(id).get("size", [1, 1])
+	var size := Vector2i(int(s[0]), int(s[1]))
+	return Vector2i(size.y, size.x) if rotated else size
+
+
+func item_color(id: String) -> Color:
+	var text_color := str(get_item(id).get("color", ""))
+	return Color.from_string(text_color, Color(0.6, 0.6, 0.65))
+
+
+## Eşyanın resmi (icon alanı boşsa veya dosya yoksa null).
+## Resimler önbellekte tutulur: _draw() içinde her seferinde yeniden yüklenen resim
+## çizimden hemen sonra bellekten silinip beyaz kutu olarak görünebiliyordu.
+func item_icon(id: String) -> Texture2D:
+	var path := str(get_item(id).get("icon", ""))
+	if path == "":
+		return null
+	return load_image(path)
+
+
+## Verilen eşyaların toplam ağırlığı (kg).
+func total_weight(ids: Array) -> float:
+	var total := 0.0
+	for id in ids:
+		total += float(get_item(id).get("weight", 0.0))
+	return total
+
+
+## Ağırlığı ekranda yazmak için: 8.0 → "8", 2.5 → "2.5".
+func format_kg(value: float) -> String:
+	var rounded := snappedf(value, 0.1)
+	if is_equal_approx(rounded, roundf(rounded)):
+		return str(int(roundf(rounded)))
+	return str(rounded)
+
+
+# --- Kıtalar ve ülkeler ----------------------------------------------------
+
+func get_continent(id: String) -> Dictionary:
+	return _continents_by_id.get(id, {})
+
+
+## Kıtanın ekranda görünen adı ("Avrupa"); bulunamazsa id'nin kendisi.
+func continent_name(id: String) -> String:
+	return str(get_continent(id).get("name", id))
+
+
+func has_country(id: String) -> bool:
+	return _countries_by_id.has(id)
+
+
+func get_country(id: String) -> Dictionary:
+	return _countries_by_id.get(id, {})
+
+
+func country_name(id: String) -> String:
+	return str(get_country(id).get("name", id))
+
+
+## Ülkenin enlemi (mevsim hesabı için). Kuzey yarım küre artı, güney eksi.
+func country_latitude(id: String) -> float:
+	return get_country(id).get("label", Vector2.ZERO).y
+
+
+## settings.json'daki enabled_countries boşsa bütün ülkeler seçilebilir.
+func is_country_enabled(id: String) -> bool:
+	var enabled: Array = settings.get("enabled_countries", [])
+	return enabled.is_empty() or enabled.has(id)
+
+
+## Türkçe harf ve büyük/küçük harf farkını yok sayarak ülke arar; ilk uyan ülkenin id'si.
+func find_country(query: String) -> String:
+	var q := _fold(query.strip_edges())
+	if q == "":
+		return ""
+	var contains := ""
+	for c in countries:
+		var folded := _fold(str(c["name"]))
+		if folded.begins_with(q):
+			return c["id"]
+		if contains == "" and folded.contains(q):
+			contains = c["id"]
+	return contains
+
+
+# --- Sorular, araçlar, ayarlar, metinler ------------------------------------
+
+func get_question(id: String) -> Dictionary:
+	return _questions_by_id.get(id, {})
+
+
+func get_vehicle(id: String) -> Dictionary:
+	return _vehicles_by_id.get(id, {})
+
+
+func setting(key: String) -> Variant:
+	return settings.get(key, DEFAULT_SETTINGS.get(key))
+
+
+## texts.json'daki metni getirir ve {ad} yerlerini values ile doldurur.
+func text(key: String, values: Dictionary = {}) -> String:
+	var t := str(texts.get(key, key))
+	for k in values:
+		t = t.replace("{%s}" % k, str(values[k]))
+	return t
+
+
+## settings.json'daki "#e8b86d" gibi renk listesini Color listesine çevirir.
+func color_list(key: String) -> Array[Color]:
+	var out: Array[Color] = []
+	for c in setting(key):
+		out.append(Color.from_string(str(c), Color.GRAY))
+	return out
+
+
+## settings.json'daki [sütun, satır] ayarını Vector2i olarak verir.
+func grid_size(key: String) -> Vector2i:
+	var v: Array = setting(key)
+	return Vector2i(maxi(1, int(v[0])), maxi(1, int(v[1])))
+
+
+# --- Miras alanları ve resimler ---------------------------------------------
+
+func get_site(id: String) -> Dictionary:
+	return _sites_by_id.get(id, {})
+
+
+## Ülkedeki miras alanları (miras_alanlari.csv'deki sırayla).
+func sites_for_country(country_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for site in heritage_sites:
+		if site["ulke_kodu"] == country_id:
+			out.append(site)
+	return out
+
+
+## En az bir miras alanı olan ülkelerin kodları.
+func countries_with_sites() -> Array:
+	var out := []
+	for site in heritage_sites:
+		if not out.has(site["ulke_kodu"]):
+			out.append(site["ulke_kodu"])
+	return out
+
+
+## Miras alanının haritadaki yeri (boylam, enlem). Koordinat yazılmamışsa Vector2.INF.
+## Excel'in Türkçe sürümü ondalık için virgül kullanır (41,0086); ikisi de okunur.
+func site_lonlat(site: Dictionary) -> Vector2:
+	var lat_text := str(site.get("enlem", "")).replace(",", ".").strip_edges()
+	var lon_text := str(site.get("boylam", "")).replace(",", ".").strip_edges()
+	if not lat_text.is_valid_float() or not lon_text.is_valid_float():
+		return Vector2.INF
+	return Vector2(lon_text.to_float(), lat_text.to_float())
+
+
+## Miras alanının dedektif soruları. Her biri: soru, dogru_cevap, yanlislar (liste), aciklama.
+func questions_for_site(site_id: String) -> Array:
+	return site_questions.get(site_id, [])
+
+
+func questions_for_country(country_id: String) -> Array:
+	return country_questions.get(country_id, [])
+
+
+## Ülkeye bu araçla gelinince başlanacak yer: {"tur", "ad", "lonlat", "yedek"}.
+## yedek = true ise aracın kendi giriş yeri bu ülkede yok (ör. Japonya'ya otobüsle → liman).
+## Hiç giriş yeri yazılmamışsa ülkenin ortası ("Şehir merkezi") kullanılır.
+func entry_point(country_id: String, vehicle_id: String) -> Dictionary:
+	var wanted := str(get_vehicle(vehicle_id).get("giris", "havalimani"))
+	var order: Array = ENTRY_FALLBACK.get(wanted, ENTRY_FALLBACK["havalimani"])
+	for kind in order:
+		for e in entry_points:
+			if str(e.get("ulke_kodu", "")).to_upper() == country_id and str(e.get("tur", "")) == kind:
+				var p := site_lonlat(e)
+				if p == Vector2.INF:
+					continue
+				return {"tur": kind, "ad": str(e.get("ad", "")), "lonlat": p, "yedek": kind != wanted, "istenen": wanted}
+	return {"tur": "", "ad": "Şehir merkezi", "lonlat": get_country(country_id).get("label", Vector2.ZERO),
+			"yedek": true, "istenen": wanted}
+
+
+## Miras alanı kuralları (settings.json → heritage_rules); eksik ayar varsa varsayılan kullanılır.
+func heritage_rule(key: String) -> Variant:
+	var rules: Dictionary = DEFAULT_SETTINGS["heritage_rules"].duplicate()
+	var custom = settings.get("heritage_rules", {})
+	if typeof(custom) == TYPE_DICTIONARY:
+		rules.merge(custom, true)
+	return rules.get(key)
+
+
+## Miras alanının fotoğrafı (gorsel sütunu boşsa veya dosya yoksa null).
+func site_image(site: Dictionary) -> Texture2D:
+	var path := str(site.get("gorsel", "")).strip_edges()
+	if path == "":
+		return null
+	if not path.begins_with("res://"):
+		path = SITE_IMAGE_DIR + path
+	return load_image(path)
+
+
+## Resmi yükler. Godot editörü resmi henüz içe aktarmadıysa (editör kapalıyken klasöre
+## yeni resim atıldıysa) dosyayı doğrudan okumayı da dener.
+func load_image(path: String) -> Texture2D:
+	if _image_cache.has(path):
+		return _image_cache[path]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path)
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img:
+			tex = ImageTexture.create_from_image(img)
+	if tex == null:
+		push_warning("Resim bulunamadı: %s" % path)
+	_image_cache[path] = tex
+	return tex
+
+
+## Fotoğrafın altına yazılacak kaynak satırı: "Fotoğraf: Yazar • CC BY-SA 4.0 • Wikimedia Commons".
+func site_credit_line(site: Dictionary) -> String:
+	if str(site.get("gorsel", "")) == "":
+		return ""
+	var parts: PackedStringArray = []
+	var author := str(site.get("gorsel_yazar", ""))
+	parts.append("Fotoğraf: " + (author if author != "" else "yazar bilinmiyor"))
+	var lic := str(site.get("gorsel_lisans", ""))
+	parts.append(lic if lic != "" else "LİSANS BİLGİSİ EKSİK")
+	var src := str(site.get("gorsel_kaynak", ""))
+	if src != "":
+		parts.append(source_name(src))
+	var change := str(site.get("gorsel_degisiklik", ""))
+	if change != "":
+		parts.append(change)
+	return " • ".join(parts)
+
+
+## Bağlantıdan kısa kaynak adı: commons.wikimedia.org → "Wikimedia Commons".
+func source_name(url: String) -> String:
+	if url.contains("commons.wikimedia.org"):
+		return "Wikimedia Commons"
+	if url.contains("openmoji.org"):
+		return "OpenMoji"
+	var host := url.replace("https://", "").replace("http://", "").get_slice("/", 0)
+	return host if host != "" else url
+
+
+func is_license_allowed(license: String) -> bool:
+	var l := license.strip_edges().to_upper()
+	if l == "":
+		return false
+	var dashed := l.replace(" ", "-")
+	if dashed.contains("-NC") or dashed.contains("-ND"):
+		return false   # ticari olmayan / türetilemez lisanslar oyunda kullanılmaz
+	for ok in ALLOWED_LICENSES:
+		if l.begins_with(ok):
+			return true
+	return false
+
+
+## CSV dosyasını okur: ilk satır sütun adları, sonraki her satır bir sözlük.
+## Excel'in Türkçe sürümü noktalı virgül (;) kullanır, İngilizce sürümü virgül (,); ikisi de olur.
+## Dosya Excel'de "CSV UTF-8 (Virgülle ayrılmış)" seçilerek kaydedilmeli; yoksa Türkçe harfler bozulur.
+func read_csv(path: String) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if not FileAccess.file_exists(path):
+		push_warning("İçerik dosyası bulunamadı: %s" % path)
+		return rows
+	var file := FileAccess.open(path, FileAccess.READ)
+	var first := file.get_line()
+	var delim := ";" if first.count(";") >= first.count(",") else ","
+	file.seek(0)
+	var header := file.get_csv_line(delim)
+	if header.is_empty():
+		return rows
+	for i in header.size():
+		header[i] = header[i].replace("\ufeff", "").strip_edges().to_lower()
+	var line_no := 1
+	while not file.eof_reached():
+		var cells := file.get_csv_line(delim)
+		line_no += 1
+		if cells.size() == 1 and cells[0].strip_edges() == "":
+			continue   # boş satır
+		var row := {"_satir": line_no}
+		var empty := true
+		for i in header.size():
+			var v := cells[i].strip_edges() if i < cells.size() else ""
+			if v.contains("\ufffd"):
+				push_warning("%s satır %d: Türkçe harfler bozuk görünüyor. Dosyayı Excel'de \"CSV UTF-8\" olarak kaydedin." % [path.get_file(), line_no])
+			if v != "":
+				empty = false
+			row[header[i]] = v
+		if not empty:
+			rows.append(row)
+	return rows
+
+
+func _load_sites() -> void:
+	heritage_sites.clear()
+	_sites_by_id.clear()
+	_image_cache.clear()
+	var file_name := SITES_PATH.get_file()
+	for row in read_csv(SITES_PATH):
+		var where := "%s satır %d" % [file_name, row["_satir"]]
+		var id := str(row.get("id", ""))
+		var country := str(row.get("ulke_kodu", "")).to_upper()
+		if id == "" or country == "" or str(row.get("ad", "")) == "":
+			push_warning("%s: id, ulke_kodu ve ad dolu olmalı." % where)
+			continue
+		if _sites_by_id.has(id):
+			push_warning("%s: aynı id iki kez kullanılmış: %s" % [where, id])
+			continue
+		if not countries.is_empty() and not has_country(country):
+			push_warning("%s: ülke kodu bulunamadı: %s (world_countries.geojson içindeki id olmalı, ör. TUR)" % [where, country])
+		row["ulke_kodu"] = country
+		if site_lonlat(row) == Vector2.INF:
+			push_warning("%s (%s): enlem/boylam yok veya hatalı; alan haritada ülkenin ortasında gösterilecek." % [where, id])
+		if str(row.get("gorsel", "")) != "":
+			if not is_license_allowed(str(row.get("gorsel_lisans", ""))):
+				push_warning("%s (%s): fotoğrafın lisansı yok veya izin verilenlerden değil: \"%s\". Fotoğraf gösterilmeyecek." % [where, id, row.get("gorsel_lisans", "")])
+				row["gorsel"] = ""
+			elif str(row.get("gorsel_kaynak", "")) == "" or str(row.get("gorsel_yazar", "")) == "":
+				push_warning("%s (%s): fotoğrafın kaynağı veya yazarı eksik." % [where, id])
+		heritage_sites.append(row)
+		_sites_by_id[id] = row
+
+
+func _load_site_questions() -> void:
+	site_questions = _load_questions(SITE_QUESTIONS_PATH, "miras_id")
+
+
+## Soru dosyasını okur; key_column'a göre (miras_id veya ulke_kodu) gruplar.
+func _load_questions(path: String, key_column: String) -> Dictionary:
+	var out := {}
+	var file_name := path.get_file()
+	for row in read_csv(path):
+		var where := "%s satır %d" % [file_name, row["_satir"]]
+		var site_id := str(row.get(key_column, ""))
+		if key_column == "ulke_kodu":
+			site_id = site_id.to_upper()
+			if not countries.is_empty() and not has_country(site_id):
+				push_warning("%s: ülke kodu bulunamadı: \"%s\"" % [where, site_id])
+				continue
+		elif not _sites_by_id.has(site_id):
+			push_warning("%s: miras_id bulunamadı: \"%s\" (miras_alanlari.csv'deki id olmalı)" % [where, site_id])
+			continue
+		var wrong := []
+		for key in ["yanlis_1", "yanlis_2", "yanlis_3"]:
+			if str(row.get(key, "")) != "":
+				wrong.append(str(row[key]))
+		if str(row.get("soru", "")) == "" or str(row.get("dogru_cevap", "")) == "" or wrong.is_empty():
+			push_warning("%s: soru, dogru_cevap ve en az bir yanlis_ cevap dolu olmalı." % where)
+			continue
+		var q := {
+			"soru": str(row["soru"]),
+			"dogru_cevap": str(row["dogru_cevap"]),
+			"yanlislar": wrong,
+			"aciklama": str(row.get("aciklama", "")),
+			"durum": str(row.get("durum", "")),
+		}
+		if not out.has(site_id):
+			out[site_id] = []
+		out[site_id].append(q)
+	return out
+
+
+# --- Kontroller ------------------------------------------------------------
+
+func _check_item(entry: Dictionary) -> String:
+	if typeof(entry["weight"]) != TYPE_FLOAT or entry["weight"] <= 0:
+		return "weight 0'dan büyük bir sayı olmalı"
+	var s = entry["size"]
+	if typeof(s) != TYPE_ARRAY or s.size() != 2 or int(s[0]) < 1 or int(s[1]) < 1:
+		return "size [genişlik, yükseklik] biçiminde olmalı, ör. [2, 1]"
+	if typeof(entry["tags"]) != TYPE_ARRAY:
+		return "tags bir liste olmalı, ör. [\"kis\"]"
+	return ""
+
+
+func _check_continent(entry: Dictionary) -> String:
+	var pos = entry["map_pos"]
+	if typeof(pos) != TYPE_ARRAY or pos.size() != 2:
+		return "map_pos [x, y] biçiminde olmalı (0 ile 1 arası iki sayı)"
+	return ""
+
+
+func _check_question(entry: Dictionary) -> String:
+	if typeof(entry["items"]) != TYPE_ARRAY or entry["items"].size() < 3:
+		return "items en az 3 karttan oluşan bir liste olmalı"
+	return ""
+
+
+func _check_vehicle(entry: Dictionary) -> String:
+	var r = entry["min_ratio"]
+	if typeof(r) != TYPE_FLOAT or r < 0.0 or r > 1.0:
+		return "min_ratio 0 ile 1 arasında bir sayı olmalı"
+	return ""
+
+
+# --- Dosya okuma -----------------------------------------------------------
+
+## GeoJSON'daki ülkeleri okur. Sadece dış sınırlar kullanılır (iç halkalar atlanır).
+func _load_countries() -> void:
+	countries.clear()
+	_countries_by_id.clear()
+	var data := _read_dict(COUNTRIES_PATH)
+	for feature in data.get("features", []):
+		if typeof(feature) != TYPE_DICTIONARY:
+			continue
+		var props: Dictionary = feature.get("properties", {})
+		var geom: Dictionary = feature.get("geometry", {})
+		var id := str(props.get("id", ""))
+		if id == "" or _countries_by_id.has(id):
+			push_warning("world_countries.geojson: id eksik veya tekrar: %s" % str(props.get("name", "")))
+			continue
+		var raw_polys: Array = []
+		match str(geom.get("type", "")):
+			"Polygon":
+				raw_polys = [geom.get("coordinates", [])]
+			"MultiPolygon":
+				raw_polys = geom.get("coordinates", [])
+		var polygons: Array[PackedVector2Array] = []
+		var bounds := Rect2()
+		for poly in raw_polys:
+			if typeof(poly) != TYPE_ARRAY or poly.is_empty():
+				continue
+			var ring := PackedVector2Array()
+			for pt in poly[0]:
+				ring.append(Vector2(float(pt[0]), float(pt[1])))
+			if ring.size() > 3 and ring[0] == ring[ring.size() - 1]:
+				ring.remove_at(ring.size() - 1)  # GeoJSON halkası ilk noktayı sonda tekrarlar
+			if ring.size() < 3:
+				continue
+			polygons.append(ring)
+			var r := _ring_bounds(ring)
+			bounds = r if polygons.size() == 1 else bounds.merge(r)
+		if polygons.is_empty():
+			continue
+		var label: Array = props.get("label", [bounds.get_center().x, bounds.get_center().y])
+		var country := {
+			"id": id,
+			"name": str(props.get("name", id)),
+			"continent": str(props.get("continent", "")),
+			"label": Vector2(float(label[0]), float(label[1])),
+			"color_group": int(props.get("color_group", 1)),
+			"polygons": polygons,
+			"bounds": bounds,
+		}
+		countries.append(country)
+		_countries_by_id[id] = country
+	if countries.is_empty():
+		push_error("Ülke haritası boş: %s okunamadı." % COUNTRIES_PATH)
+
+
+func _ring_bounds(ring: PackedVector2Array) -> Rect2:
+	var r := Rect2(ring[0], Vector2.ZERO)
+	for p in ring:
+		r = r.expand(p)
+	return r
+
+
+## Aramada büyük/küçük harf ve Türkçe harf farkını yok sayar (İ→i, Ş→s ...).
+func _fold(s: String) -> String:
+	s = s.replace("İ", "i").replace("I", "ı").to_lower()
+	var from := "çğıöşüâî"
+	var to := "cgiosuai"
+	for i in from.length():
+		s = s.replace(from[i], to[i])
+	return s
+
+
+## JSON dosyasındaki listeyi okur; geçerli satırları out_list'e, id'lerine göre index'e koyar.
+## check: satıra özel kontrol; sorun varsa açıklamasını, yoksa boş metin döndürür.
+func _load_table(path: String, list_key: String, required: Array, out_list: Array[Dictionary],
+		index: Dictionary, check: Callable) -> void:
+	out_list.clear()
+	index.clear()
+	var file_name := path.get_file()
+	var list = _read_dict(path).get(list_key)
+	if typeof(list) != TYPE_ARRAY:
+		push_error("%s içinde \"%s\": [ ... ] listesi olmalı." % [path, list_key])
+		return
+	for entry in list:
+		if typeof(entry) != TYPE_DICTIONARY:
+			push_warning("%s: her satır bir { } nesnesi olmalı: %s" % [file_name, str(entry)])
+			continue
+		var missing := required.filter(func(key): return not entry.has(key))
+		if not missing.is_empty():
+			push_warning("%s: %s alanı eksik: %s" % [file_name, ", ".join(missing), str(entry)])
+			continue
+		if index.has(entry["id"]):
+			push_warning("%s: aynı id iki kez kullanılmış: %s" % [file_name, entry["id"]])
+			continue
+		var problem: String = check.call(entry)
+		if problem != "":
+			push_warning("%s: %s (%s)" % [file_name, problem, entry["id"]])
+			continue
+		out_list.append(entry)
+		index[entry["id"]] = entry
+
+
+## JSON dosyasını açar ve içindeki sözlüğü döndürür. Dosya yoksa veya bozuksa boş sözlük.
+func _read_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		push_warning("İçerik dosyası bulunamadı: %s" % path)
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		push_error("%s satır %d: %s" % [path, json.get_error_line(), json.get_error_message()])
+		return {}
+	if typeof(json.data) != TYPE_DICTIONARY:
+		push_error("%s bir { } nesnesi olmalı." % path)
+		return {}
+	return json.data
+
+
+# --- Kişiler (data/kisiler.csv) -----------------------------------------------
+
+func _load_people() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not FileAccess.file_exists(PEOPLE_PATH):
+		return out
+	for row in read_csv(PEOPLE_PATH):
+		var where := "kisiler.csv satır %d" % row["_satir"]
+		if str(row.get("ad", "")) == "":
+			push_warning("%s: ad boş." % where)
+			continue
+		var code := str(row.get("ulke_kodu", "")).to_upper()
+		row["ulke_kodu"] = code
+		var site_id := str(row.get("miras_id", ""))
+		if site_id != "" and not _sites_by_id.has(site_id):
+			push_warning("%s: miras_id bulunamadı: \"%s\"" % [where, site_id])
+		if str(row.get("gorsel", "")) != "" and not is_license_allowed(str(row.get("gorsel_lisans", ""))):
+			push_warning("%s: görselin lisansı izinli değil (%s); çizim kullanılacak." % [where, row.get("gorsel_lisans", "")])
+			row["gorsel"] = ""
+		out.append(row)
+	return out
+
+
+## Miras alanında soruları soracak kişi (yoksa boş sözlük).
+func person_for_site(site_id: String) -> Dictionary:
+	for p in people:
+		if str(p.get("miras_id", "")) == site_id:
+			return p
+	return {}
+
+
+## Ülke sorularını soracak kişi: miras_id'si boş, ülke kodu tutan satır (yoksa boş).
+func person_for_country(code: String) -> Dictionary:
+	for p in people:
+		if str(p.get("miras_id", "")) == "" and str(p["ulke_kodu"]) == code:
+			return p
+	return {}
+
+
+## Kişinin görünüşü: PersonArt.apply_look() ile kullanılır.
+func person_look(p: Dictionary) -> Dictionary:
+	var look := {"hat_style": str(p.get("sapka_bicimi", "")), "robe": str(p.get("uzun_giysi", "")).to_lower() in ["evet", "1", "true", "e"],
+		"model": model_path(str(p.get("model", "")))}
+	for pair in [["ten", "skin"], ["sac", "hair"], ["kiyafet", "outfit"], ["sapka", "hat"], ["sakal", "beard"]]:
+		var v := str(p.get(pair[0], "")).strip_edges()
+		if v != "" and Color.html_is_valid(v):
+			look[pair[1]] = Color.html(v)
+		elif pair[0] in ["sapka", "sakal"]:
+			look[pair[1]] = Color(0, 0, 0, 0)
+	return look
+
+
+## Kişinin konuşma adı: "Mimar Sinan" veya "Mimar Sinan (Osmanlı baş mimarı)".
+func person_title(p: Dictionary) -> String:
+	var t := str(p.get("ad", ""))
+	var u := str(p.get("unvan", ""))
+	return t + (" — " + u if u != "" else "")
+
+
+func person_image(p: Dictionary) -> Texture2D:
+	var file := str(p.get("gorsel", ""))
+	if file == "":
+		return null
+	return load_image(file if file.begins_with("res://") else "res://assets/kisiler/" + file)
+
+
+## 3D karakter modeli: dosya adı (ör. "Mage" veya "character-female-b") ya da res:// yolu.
+## Ad verilirse assets/modeller/ altındaki iki pakette aranır. Bulunamazsa "" (çizim karakter).
+const MODEL_FOLDERS := [
+	"res://assets/modeller/kaykit_adventurers/Characters/gltf/",
+	"res://assets/modeller/kenney_mini_characters/Models/GLB format/",
+]
+
+
+func model_path(name: String) -> String:
+	name = name.strip_edges()
+	if name == "":
+		return ""
+	if name.begins_with("res://"):
+		return name if ResourceLoader.exists(name) else ""
+	for folder in MODEL_FOLDERS:
+		for ext in [".glb", ".gltf"]:
+			var path: String = folder + name + ("" if name.ends_with(ext) else ext)
+			if ResourceLoader.exists(path):
+				return path
+	return ""

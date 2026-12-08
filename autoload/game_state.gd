@@ -1,0 +1,223 @@
+# YZ desteğiyle oluşturuldu (Claude, Anthropic). Ekip tarafından incelenecek ve değiştirilecek.
+#
+# GameState: oyun boyunca hatırlanması gereken her şey burada tutulur.
+# Her sahne bu bilgilere "GameState.country_id" gibi yazarak ulaşabilir.
+extends Node
+
+## Para veya puan değişince yayınlanır (sağ üstteki bar bunu dinler).
+signal stats_changed
+
+const MONTH_NAMES := [
+	"Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+	"Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+]
+
+## Puan türleri ve ekranda görünen adları (Seyahat Günlüğü'ndeki 4 boyut).
+const SCORE_NAMES := {
+	"hazirlik": "Hazırlık",
+	"planlama": "Planlama",
+	"bilgi": "Bilgi",
+	"koruma": "Koruma",
+}
+
+## Araştırma için anonim katılımcı kodu (ör. "A07"). İsim YAZILMAZ.
+var participant_code: String = ""
+
+## Karakter oluşturma ekranında seçilenler (avatar parçaları, gezgin adı vb.).
+var player: Dictionary = {}
+
+## Haritadan seçilen ülkenin kodu (ör. "JPN") ve kıtası.
+var country_id: String = ""
+var continent_id: String = ""
+
+## Takvimden seçilen gidiş günü. month: 1 = Ocak ... 12 = Aralık, 0 = seçilmedi.
+var year: int = 0
+var month: int = 0
+var day: int = 0
+var duration_days: int = 0   # gezi süresi (ör. 7, 14, 21)
+
+## Bavuldaki eşyaların kimlikleri ve ızgaradaki yerleri.
+var suitcase: Array = []
+## Her biri {"id": "mont", "x": 0, "y": 0, "r": false}; r = döndürülmüş mü.
+var suitcase_layout: Array = []
+var wardrobe_layout: Array = []
+
+## Son bavul kontrolünün sonucu (Season.evaluate_packing döndürür). Bavul değişince silinir.
+var packing: Dictionary = {}
+
+## Ulaşım adımı: {"question_id", "order", "ratio", "vehicle_id"}.
+var transport: Dictionary = {}
+
+## "planning" (hazırlanıyor) veya "arrived" (vardı).
+var trip_state: String = "planning"
+
+## Fotoğrafına bakılan miras alanlarının id'leri.
+var visited_sites: Array = []
+## Sorularını çözüp tamamlanan miras alanları (pasaport damgaları). Yolculuklar arasında kalır.
+var completed_sites: Array = []
+
+## Daha önce sorulan sorular (aynı soru üst üste gelmesin).
+var asked_questions: Array = []
+
+var money: int = 0
+var scores: Dictionary = {}
+
+## "Devam Et" denince açılacak sahne.
+var current_scene: String = ""
+
+
+func _ready() -> void:
+	reset()
+
+
+## Yeni bir oyun için her şeyi sıfırlar.
+func reset() -> void:
+	participant_code = ""
+	player = {}
+	money = int(ContentDB.setting("start_money"))
+	scores = {"hazirlik": 0, "planlama": 0, "bilgi": 0, "koruma": 0}
+	asked_questions = []
+	visited_sites = []
+	completed_sites = []
+	suitcase = []
+	suitcase_layout = []
+	wardrobe_layout = []
+	current_scene = ""
+	reset_trip()
+	stats_changed.emit()
+
+
+## Yeni bir yolculuk planı: ülke, tarih, bavul sonucu ve araç silinir; para, puan ve bavul kalır.
+func reset_trip() -> void:
+	country_id = ""
+	continent_id = ""
+	year = 0
+	month = 0
+	day = 0
+	duration_days = 0
+	packing = {}
+	transport = {}
+	trip_state = "planning"
+
+
+func set_country(id: String) -> void:
+	if id != country_id:
+		packing = {}   # yer değişti: bavul yeniden kontrol edilmeli
+	country_id = id
+	continent_id = str(ContentDB.get_country(id).get("continent", ""))
+
+
+func set_date(y: int, m: int, d: int, days: int) -> void:
+	if m != month:
+		packing = {}
+	year = y
+	month = m
+	day = d
+	duration_days = days
+
+
+func add_money(amount: int) -> void:
+	money += amount
+	stats_changed.emit()
+
+
+func set_score(key: String, value: int) -> void:
+	scores[key] = value
+	stats_changed.emit()
+
+
+func total_score() -> int:
+	var total := 0
+	for key in scores:
+		total += int(scores[key])
+	return total
+
+
+## Seçilen ayın adı ("Temmuz"); ay seçilmediyse boş metin.
+func month_name() -> String:
+	if month < 1 or month > 12:
+		return ""
+	return MONTH_NAMES[month - 1]
+
+
+## "14 Temmuz 2027" gibi; tarih seçilmediyse boş metin.
+func date_text() -> String:
+	if month == 0 or day == 0:
+		return ""
+	return "%d %s %d" % [day, month_name(), year]
+
+
+func has_date() -> bool:
+	return month != 0 and day != 0 and duration_days > 0
+
+
+## Kaydetmek için tüm bilgileri tek bir sözlüğe koyar.
+func to_dict() -> Dictionary:
+	return {
+		"participant_code": participant_code,
+		"player": player,
+		"country_id": country_id,
+		"continent_id": continent_id,
+		"year": year,
+		"month": month,
+		"day": day,
+		"duration_days": duration_days,
+		"suitcase": suitcase,
+		"suitcase_layout": suitcase_layout,
+		"wardrobe_layout": wardrobe_layout,
+		"packing": packing,
+		"transport": transport,
+		"trip_state": trip_state,
+		"asked_questions": asked_questions,
+		"visited_sites": visited_sites,
+		"completed_sites": completed_sites,
+		"money": money,
+		"scores": scores,
+		"current_scene": current_scene,
+	}
+
+
+## Kayıttan okunan sözlüğü geri yükler. Eksik alan varsa varsayılan değer kalır.
+func from_dict(data: Dictionary) -> void:
+	reset()
+	participant_code = str(data.get("participant_code", participant_code))
+	player = data.get("player", player)
+	country_id = str(data.get("country_id", country_id))
+	continent_id = str(data.get("continent_id", continent_id))
+	year = int(data.get("year", year))
+	month = int(data.get("month", month))
+	day = int(data.get("day", day))
+	duration_days = int(data.get("duration_days", duration_days))
+	suitcase = data.get("suitcase", suitcase)
+	suitcase_layout = data.get("suitcase_layout", suitcase_layout)
+	wardrobe_layout = data.get("wardrobe_layout", wardrobe_layout)
+	packing = data.get("packing", packing)
+	transport = data.get("transport", transport)
+	trip_state = str(data.get("trip_state", trip_state))
+	asked_questions = data.get("asked_questions", asked_questions)
+	visited_sites = data.get("visited_sites", visited_sites)
+	completed_sites = data.get("completed_sites", completed_sites)
+	money = int(data.get("money", money))
+	scores.merge(data.get("scores", {}), true)
+	current_scene = str(data.get("current_scene", current_scene))
+	stats_changed.emit()
+
+
+## Miras alanını "görüldü" olarak işaretler (aynı alan iki kez yazılmaz).
+func mark_site_visited(id: String) -> void:
+	if id != "" and not visited_sites.has(id):
+		visited_sites.append(id)
+
+
+func is_site_completed(id: String) -> bool:
+	return completed_sites.has(id)
+
+
+func complete_site(id: String) -> void:
+	if id != "" and not completed_sites.has(id):
+		completed_sites.append(id)
+
+
+func add_score(key: String, amount: int) -> void:
+	scores[key] = int(scores.get(key, 0)) + amount
+	stats_changed.emit()

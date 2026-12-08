@@ -1,0 +1,211 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/calendar/calendar.gd" id="1_cal"]
+[ext_resource type="Script" path="res://scripts/room_art.gd" id="2_art"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
+content_margin_top = 0.0
+bg_color = Color(0.99, 0.98, 0.95, 1)
+border_width_top = 56
+border_color = Color(0.78, 0.24, 0.2, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 10
+shadow_offset = Vector2(6, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side"]
+bg_color = Color(1, 0.98, 0.92, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.3, 0.18, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Calendar" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cal")
+
+[node name="RoomArt" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_art")
+floor_line = 0.92
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 10.0
+offset_right = 900.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 30
+text = "Ne zaman gidiyorsun?"
+
+[node name="Help" type="Label" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 48.0
+offset_right = 900.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
+theme_override_font_sizes/font_size = 16
+text = "Takvimden gidiş gününü seç."
+
+[node name="Page" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 86.0
+offset_right = 700.0
+offset_bottom = 650.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+
+[node name="Margin" type="MarginContainer" parent="Page"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Box" type="VBoxContainer" parent="Page/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Page/Margin/Box"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+
+[node name="PrevButton" type="Button" parent="Page/Margin/Box/Header"]
+custom_minimum_size = Vector2(56, 44)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Önceki ay"
+theme_override_font_sizes/font_size = 22
+text = "◀"
+
+[node name="MonthTitle" type="Label" parent="Page/Margin/Box/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "Ocak 2027"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextButton" type="Button" parent="Page/Margin/Box/Header"]
+custom_minimum_size = Vector2(56, 44)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Sonraki ay"
+theme_override_font_sizes/font_size = 22
+text = "▶"
+
+[node name="Picture" type="ColorRect" parent="Page/Margin/Box"]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+color = Color(0.75, 0.86, 0.92, 1)
+
+[node name="PictureLabel" type="Label" parent="Page/Margin/Box/Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.3, 0.4, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+text = "(Takvim resmi: öğrenciler kendi çizimlerini koyacak)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WeekdayRow" type="GridContainer" parent="Page/Margin/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+columns = 7
+
+[node name="DayGrid" type="GridContainer" parent="Page/Margin/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 7
+
+[node name="Side" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 760.0
+offset_top = 150.0
+offset_right = 1200.0
+offset_bottom = 600.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_side")
+
+[node name="Margin" type="MarginContainer" parent="Side"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Box" type="VBoxContainer" parent="Side/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="DurationTitle" type="Label" parent="Side/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 24
+text = "Gezi süresi"
+
+[node name="DurationBox" type="HBoxContainer" parent="Side/Margin/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StartLabel" type="Label" parent="Side/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 20
+text = "Gidiş:"
+autowrap_mode = 3
+
+[node name="EndLabel" type="Label" parent="Side/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_font_sizes/font_size = 20
+text = "Dönüş:"
+autowrap_mode = 3
+
+[node name="InfoLabel" type="Label" parent="Side/Margin/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.6, 0.2, 0.15, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="ConfirmButton" type="Button" parent="Side/Margin/Box"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+disabled = true
+text = "Tarihi kaydet"
+
+[node name="BackButton" type="Button" parent="Side/Margin/Box"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "← Odaya dön"

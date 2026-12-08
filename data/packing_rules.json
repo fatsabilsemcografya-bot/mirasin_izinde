@@ -1,0 +1,22 @@
+{
+	"_aciklama": "Bavulun mevsime uygunluk puanı. Gidilen yerin mevsimi, ülkenin enlemi (data/world_countries.geojson içindeki label) ve takvimde seçilen aydan bulunur. Kuzey yarım kürede ay → mevsim listesi northern_months'tadır; güney yarım kürede opposite ile tersine çevrilir. Enlemi tropic_latitude'dan küçük yerler 'tropikal', polar_latitude'dan büyük yerler 'kutup' sayılır. good_tags: o mevsimde doğru sayılan eşya etiketleri. always_good_tags: her mevsimde doğru sayılan etiketler. Puanları ekip değiştirebilir.",
+	"tropic_latitude": 23.44,
+	"polar_latitude": 66.56,
+	"northern_months": ["kis", "kis", "ilkbahar", "ilkbahar", "ilkbahar", "yaz", "yaz", "yaz", "sonbahar", "sonbahar", "sonbahar", "kis"],
+	"opposite": { "kis": "yaz", "yaz": "kis", "ilkbahar": "sonbahar", "sonbahar": "ilkbahar" },
+	"seasons": {
+		"kis": { "name": "Kış", "good_tags": ["kis"] },
+		"ilkbahar": { "name": "İlkbahar", "good_tags": ["ilkbahar"] },
+		"yaz": { "name": "Yaz", "good_tags": ["yaz"] },
+		"sonbahar": { "name": "Sonbahar", "good_tags": ["sonbahar"] },
+		"tropikal": { "name": "Tropikal (yıl boyu sıcak)", "good_tags": ["yaz", "yagmur"] },
+		"kutup": { "name": "Kutup (yıl boyu soğuk)", "good_tags": ["kis"] }
+	},
+	"always_good_tags": ["her_mevsim"],
+	"points": {
+		"correct_item": 10,
+		"wrong_item": -5,
+		"perfect_bonus": 20,
+		"min_items_for_bonus": 4
+	}
+}

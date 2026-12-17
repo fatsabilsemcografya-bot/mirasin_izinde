@@ -1,10 +1,10 @@
 {
 	"_aciklama": "ÖRNEK ULAŞIM ARAÇLARI. Sıralama sorusunda doğru yere konan kartların oranı (0 ile 1 arası) min_ratio'ya ulaşınca araç açılır. En hızlı açılan araç önerilir; oyuncu açık olan daha yavaş bir aracı da seçebilir. days: yolculuğun kaç gün süreceği (gezi süresinden düşer). cost: bilet parası. bonus: aracı seçince eklenen puan (ör. düşük karbonlu araçlar için). note: kartta görünen kısa not. icon: res://assets/vehicles/... resim yolu (boş bırakılabilir). giris: ülkeye nereden girilir (havalimani, sinir_kapisi, gar, liman; data/giris_noktalari.csv). Sırayı yavaştan hızlıya yazın.",
 	"vehicles": [
-		{ "id": "gemi", "giris": "liman", "name": "Gemi", "min_ratio": 0.0, "days": 6, "cost": 150, "bonus": 0, "color": "#5a7fa8", "note": "En yavaş ama herkes binebilir.", "icon": "res://assets/vehicles/gemi.png" },
-		{ "id": "otobus", "giris": "sinir_kapisi", "name": "Otobüs", "min_ratio": 0.4, "days": 4, "cost": 200, "bonus": 5, "color": "#d9893b", "note": "Karayoluyla uzun bir yolculuk.", "icon": "res://assets/vehicles/otobus.png" },
-		{ "id": "tren", "giris": "gar", "name": "Tren", "min_ratio": 0.6, "days": 3, "cost": 250, "bonus": 15, "color": "#4f9a5b", "note": "Düşük karbon: yeşil gezgin puanı.", "icon": "res://assets/vehicles/tren.png" },
-		{ "id": "hizli_tren", "giris": "gar", "name": "Hızlı tren", "min_ratio": 0.8, "days": 2, "cost": 350, "bonus": 10, "color": "#b84a4a", "note": "Hızlı ve düşük karbonlu.", "icon": "res://assets/vehicles/hizli_tren.png" },
-		{ "id": "ucak", "giris": "havalimani", "name": "Uçak", "min_ratio": 1.0, "days": 1, "cost": 450, "bonus": 0, "color": "#7a6bbf", "note": "En hızlı ama karbon ayak izi en yüksek.", "icon": "res://assets/vehicles/ucak.png" }
+		{ "id": "gemi", "giris": "liman", "name": "Gemi", "min_ratio": 0.0, "days": 6, "cost": 150, "bonus": 0, "color": "#386762", "note": "En yavaş ama herkes binebilir.", "icon": "res://assets/vehicles/gemi.png" },
+		{ "id": "otobus", "giris": "sinir_kapisi", "name": "Otobüs", "min_ratio": 0.4, "days": 4, "cost": 200, "bonus": 5, "color": "#805b3e", "note": "Karayoluyla uzun bir yolculuk.", "icon": "res://assets/vehicles/otobus.png" },
+		{ "id": "tren", "giris": "gar", "name": "Tren", "min_ratio": 0.6, "days": 3, "cost": 250, "bonus": 15, "color": "#3c6450", "note": "Düşük karbon: yeşil gezgin puanı.", "icon": "res://assets/vehicles/tren.png" },
+		{ "id": "hizli_tren", "giris": "gar", "name": "Hızlı tren", "min_ratio": 0.8, "days": 2, "cost": 350, "bonus": 10, "color": "#8a4c43", "note": "Hızlı ve düşük karbonlu.", "icon": "res://assets/vehicles/hizli_tren.png" },
+		{ "id": "ucak", "giris": "havalimani", "name": "Uçak", "min_ratio": 1.0, "days": 1, "cost": 450, "bonus": 0, "color": "#545c70", "note": "En hızlı ama karbon ayak izi en yüksek.", "icon": "res://assets/vehicles/ucak.png" }
 	]
 }

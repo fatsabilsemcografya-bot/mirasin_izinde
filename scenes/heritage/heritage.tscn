@@ -1,4 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Theme" path="res://ui/atlas_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/heritage/heritage.gd" id="1_her"]
 [ext_resource type="Texture2D" path="res://assets/ui/miras_yer_tutucu.png" id="2_ph"]
@@ -9,19 +12,19 @@
 [ext_resource type="Script" path="res://scripts/explore_world_3d.gd" id="7_ground"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(1, 0.98, 0.92, 0.98)
+bg_color = Color(0.965, 0.949, 1.000, 0.98)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+border_color = Color(0.125, 0.133, 0.325, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-bg_color = Color(0.36, 0.2, 0.12, 1)
+bg_color = Color(0.125, 0.133, 0.325, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -35,12 +38,12 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
-bg_color = Color(1, 0.98, 0.92, 1)
+bg_color = Color(0.965, 0.949, 1.000, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+border_color = Color(0.125, 0.133, 0.325, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -49,6 +52,7 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 10
 
 [node name="Heritage" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -68,13 +72,14 @@ grow_vertical = 2
 color = Color(0.96, 0.91, 0.8, 1)
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 0
 offset_left = 24.0
 offset_top = 12.0
 offset_right = 880.0
 offset_bottom = 64.0
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
+theme_override_font_sizes/font_size = 34
 text = "Keşif Haritası"
 vertical_alignment = 1
 text_overrun_behavior = 3
@@ -85,7 +90,7 @@ layout_mode = 0
 offset_left = 24.0
 offset_top = 76.0
 offset_right = 880.0
-offset_bottom = 640.0
+offset_bottom = 130.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_frame")
 
 [node name="MapView" type="SubViewport" parent="MapFrame"]
@@ -221,7 +226,7 @@ theme_override_constants/separation = 10
 
 [node name="Header" type="Label" parent="SidePanel/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
 theme_override_font_sizes/font_size = 24
 text = "Dedektif görevleri"
 
@@ -230,7 +235,19 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.32, 0.15, 1)
 theme_override_font_sizes/font_size = 17
 
-[node name="SiteList" type="VBoxContainer" parent="SidePanel/Margin/Box"]
+[node name="ListToggle" type="Button" parent="SidePanel/Margin/Box"]
+layout_mode = 2
+toggle_mode = true
+text = "Durakları göster  +"
+
+[node name="SiteScroll" type="ScrollContainer" parent="SidePanel/Margin/Box"]
+visible = false
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="SiteList" type="VBoxContainer" parent="SidePanel/Margin/Box/SiteScroll"]
+size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -297,8 +314,9 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="PhotoTitle" type="Label" parent="PhotoCard/Margin/Box"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 

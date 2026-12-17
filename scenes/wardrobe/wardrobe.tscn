@@ -1,53 +1,78 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/wardrobe/wardrobe.gd" id="1_wardrobe"]
 [ext_resource type="Script" path="res://scripts/inventory_grid.gd" id="2_grid"]
 [ext_resource type="Script" path="res://scripts/held_item_layer.gd" id="3_held"]
+[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="4_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/miras_sergisi.webp" id="ExhibitArt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_closet"]
-bg_color = Color(0.55, 0.36, 0.22, 1)
+bg_color = Color(0.290, 0.208, 0.149, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
 border_width_bottom = 6
-border_color = Color(0.38, 0.24, 0.13, 1)
+border_color = Color(0.608, 0.455, 0.286, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suitcase"]
-bg_color = Color(0.7, 0.3, 0.2, 1)
+bg_color = Color(0.141, 0.290, 0.251, 1)
 border_width_left = 6
 border_width_top = 6
 border_width_right = 6
 border_width_bottom = 6
-border_color = Color(0.45, 0.18, 0.12, 1)
+border_color = Color(0.631, 0.482, 0.314, 1)
 corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
-bg_color = Color(1, 0.98, 0.92, 1)
+bg_color = Color(0.961, 0.918, 0.827, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+border_color = Color(0.188, 0.153, 0.102, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_weight"]
-bg_color = Color(0.95, 0.75, 0.3, 1)
+bg_color = Color(0.902, 0.729, 0.420, 1)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="SpeechCard"]
+bg_color = Color(1.000, 0.945, 0.839, 1)
+border_color = Color(0.678, 0.525, 0.337, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_left = 15
+corner_radius_bottom_right = 15
+content_margin_left = 24.0
+content_margin_top = 7.0
+content_margin_right = 24.0
+content_margin_bottom = 7.0
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+shadow_color = Color(0.12, 0.23, 0.20, 0.21)
+
 [node name="Wardrobe" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,33 +81,41 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_wardrobe")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.96, 0.89, 0.78, 1)
+texture = ExtResource("ExhibitArt")
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(0.72, 0.78, 0.73, 1)
+
+[node name="HeaderShade" type="ColorRect" parent="."]
+anchor_right = 1.0
+offset_bottom = 96.0
+mouse_filter = 2
+color = Color(0.047, 0.106, 0.090, 0.93)
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 0
 offset_left = 24.0
 offset_top = 8.0
 offset_right = 900.0
 offset_bottom = 46.0
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1.000, 0.945, 0.839, 1)
+theme_override_font_sizes/font_size = 42
 text = "Bavulunu hazırla"
 
 [node name="Think" type="Label" parent="."]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 46.0
+offset_top = 52.0
 offset_right = 920.0
 offset_bottom = 96.0
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
+theme_override_colors/font_color = Color(1.000, 0.945, 0.839, 1)
 theme_override_font_sizes/font_size = 17
 text = "Gideceğin yerde hangi mevsim yaşanıyor olabilir?"
 autowrap_mode = 3
@@ -114,16 +147,32 @@ theme_override_constants/margin_bottom = 14
 layout_mode = 2
 mouse_filter = 1
 
-[node name="ClosetTitle" type="Label" parent="Main/ClosetPanel/Margin/Box"]
+[node name="Header" type="HBoxContainer" parent="Main/ClosetPanel/Margin/Box"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="ClosetTitle" type="Label" parent="Main/ClosetPanel/Margin/Box/Header"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 34
 text = "Dolap"
+
+[node name="Model" type="SubViewportContainer" parent="Main/ClosetPanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(148, 68)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_stage")
+display = "closet"
 
 [node name="ClosetGrid" type="Control" parent="Main/ClosetPanel/Margin/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("2_grid")
+background_color = Color(0.204, 0.153, 0.110, 1)
+cell_color = Color(0.859, 0.769, 0.620, 1)
+line_color = Color(0.416, 0.322, 0.220, 1)
 columns = 10
 rows = 7
 cell_size = 54
@@ -147,19 +196,32 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_constants/separation = 8
 
-[node name="SuitcaseTitle" type="Label" parent="Main/SuitcasePanel/Margin/Box"]
+[node name="Header" type="HBoxContainer" parent="Main/SuitcasePanel/Margin/Box"]
 layout_mode = 2
+mouse_filter = 2
+
+[node name="SuitcaseTitle" type="Label" parent="Main/SuitcasePanel/Margin/Box/Header"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 34
 text = "Bavul"
+
+[node name="Model" type="SubViewportContainer" parent="Main/SuitcasePanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(148, 68)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("4_stage")
+display = "suitcase"
 
 [node name="SuitcaseGrid" type="Control" parent="Main/SuitcasePanel/Margin/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("2_grid")
-background_color = Color(0.3, 0.12, 0.08, 1)
-cell_color = Color(0.86, 0.78, 0.66, 1)
-line_color = Color(0.3, 0.12, 0.08, 1)
+background_color = Color(0.216, 0.353, 0.286, 1)
+cell_color = Color(0.710, 0.796, 0.698, 1)
+line_color = Color(0.216, 0.353, 0.286, 1)
 cell_size = 54
 
 [node name="WeightBar" type="ProgressBar" parent="Main/SuitcasePanel/Margin/Box"]
@@ -181,17 +243,47 @@ tooltip_text = "Gideceğin ülke ekvatorun neresinde?"
 theme_override_font_sizes/font_size = 16
 text = "İpucu: Gideceğin yer nerede?"
 
-[node name="Help" type="Label" parent="."]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 572.0
-offset_right = 1256.0
-offset_bottom = 622.0
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
-theme_override_font_sizes/font_size = 16
-text = "Eşyaya tıkla, al, bavulda bir yere tıkla, bırak."
-horizontal_alignment = 1
-autowrap_mode = 3
+[node name="PackingBubble" type="PanelContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -415.0
+offset_top = 569.0
+offset_right = 415.0
+offset_bottom = 628.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SpeechCard")
+
+[node name="TailOutline" type="Polygon2D" parent="PackingBubble"]
+position = Vector2(592, 0)
+polygon = PackedVector2Array(-12, 2, 13, 2, 8, -10)
+color = Color(0.678, 0.525, 0.337, 1)
+
+[node name="TailFill" type="Polygon2D" parent="PackingBubble"]
+position = Vector2(592, 0)
+polygon = PackedVector2Array(-8, 3, 10, 3, 7, -7)
+color = Color(1.000, 0.945, 0.839, 1)
+
+[node name="Row" type="HBoxContainer" parent="PackingBubble"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Guide" type="Label" parent="PackingBubble/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.475, 0.243, 0.165, 1)
+theme_override_fonts/font = ExtResource("AtlasTitle")
+theme_override_font_sizes/font_size = 17
+text = "Bavul rehberi"
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="PackingBubble/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.204, 0.161, 0.118, 1)
+theme_override_font_sizes/font_size = 17
+vertical_alignment = 1
+autowrap_mode = 2
 
 [node name="BottomBar" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -212,22 +304,19 @@ theme_override_constants/separation = 14
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "← Odaya dön"
+text = "‹ Odaya dön"
 
-[node name="InfoLabel" type="Label" parent="BottomBar"]
+[node name="Spacer" type="Control" parent="BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.5, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+mouse_filter = 2
 
 [node name="TravelButton" type="Button" parent="BottomBar"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
-text = "Seyahat Aracı Seç →"
+theme_type_variation = &"PrimaryButton"
+text = "Seyahat aracı seç ›"
 
 [node name="HeldLayer" type="Control" parent="."]
 layout_mode = 1
@@ -277,8 +366,9 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="ResultTitle" type="Label" parent="ResultPanel/Margin/Box"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 26
 text = "Bavul kontrolü"
 autowrap_mode = 3
@@ -307,4 +397,4 @@ text = "Bavulu düzenle"
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Ulaşım aracını seç →"
+text = "Ulaşım aracını seç ›"

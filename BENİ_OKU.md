@@ -7,12 +7,22 @@
 
 1. Godot 4.7 sürümünü indirin (bu sürüm Godot 4.7.1 ile denendi): https://godotengine.org/download (Standart sürüm, .NET değil).
 2. Godot'yu açın → **İçe Aktar** → bu klasördeki `project.godot` dosyasını seçin.
-3. Sağ üstteki ▶ (F5) ile oyunu çalıştırın. Giriş ekranı açılır.
+3. Sağ üstteki ▶ (F5) ile oyunu çalıştırın. Önce pusulalı açılış ekranı, ardından giriş ekranı açılır.
+
+## Hızlı açılış ve hata düzeltmeleri (17 Aralık 2026)
+
+- **Açılış ekranı (`scenes/boot/`)**: Oyun artık önce çok hafif bir ekranla açılır (dönen pusula, ilerleme çubuğu ve rastgele bir miras alanından "Biliyor muydun?" kartı). Ağır giriş sahnesi bu sırada arka planda yüklenir; pencere donmaz.
+- **Sahne geçişleri (`autoload/gecis.gd`, adı `Gecis`)**: Bütün düğmeler sahneyi `Gecis.git("res://...tscn")` ile açar. Sahne ayrı bir iş parçacığında yüklenir; oyuncunun büyük olasılıkla gideceği sonraki sahneler (ör. yolculuk ekranındayken 3D keşif) önceden sessizce hazırlanır. Yeni sahne eklerseniz `gecis.gd` içindeki `SONRAKI` listesine yazın.
+- **Harita önbelleği**: 2 MB'lık `world_countries.geojson` ilk açılışta çözülüp bilgisayara (`user://harita_onbellegi.bin`) kaydedilir; sonraki açılışlarda yaklaşık 8 kat hızlı okunur. GeoJSON'u değiştirirseniz önbellek kendiliğinden yenilenir.
+- **8K dünya haritası** artık sahneyi bekletmez: önce küçük harita görünür, büyük resim arka planda yüklenince harita keskinleşir (`WorldMap` → `atlas_hd_path`).
+- **Godot'ta ilk açılıştaki kırmızı hatalar** ("Parse Error", "Failed loading resource ... .ttf") düzeltildi: yazı tipleri artık `preload` ile değil, gerektiğinde yükleniyor (`JournalTheme.BODY / EMPHASIS / TITLE`).
+- **"Yolculuğa başla" düğmesi** pasaport ekranında hiç çalışmıyordu (sahnede kalıcı olarak "kapalı" ayarlıydı). Artık her zaman tıklanır; ad/kod eksikse pencere neyin eksik olduğunu söyler. Kod kutusunda Enter da çalışır.
+- Proje bir zip'ten veya yeni bir klasöre kopyalanarak **ilk kez** açıldığında Godot bütün resimleri ve 3D modelleri içe aktarır (bir kez, birkaç dakika sürebilir). Bu normaldir; ikinci açılış hızlıdır. `.godot` klasörünü silmeyin.
 
 ## Oyunun akışı (Aralık 2026 güncellemesi)
 
-Giriş ekranı (odanın üstünde açılır) → Gezgin Pasaportu → **Oda** →
-duvardaki **Dünya Haritası**'ndan ülke → **Duvar Takvimi**'nden gidiş günü ve gezi süresi →
+Giriş ekranı (keşif masası) → Gezgin Pasaportu → **Oda** →
+duvardaki **Dünya Haritası**'ndan önce kıta, sonra ülke → **Duvar Takvimi**'nden gidiş günü ve gezi süresi →
 **Dolap ve Bavul** (ızgara envanter) → "Seyahat Aracı Seç" → bavulun **mevsim puanı** →
 **sıralama sorusu** → açılan **ulaşım aracı** ile **yolculuk** → varış özeti → **Birinci şahıs 3D keşif** (gidilen ülkede kendi gözünle yürürsün; geldiğin araca göre havalimanında, sınır kapısında, garda veya limanda başlarsın; Rehber Ada ülke sorularını sorar; her miras alanının 3D modeli vardır ve orada tarihî bir karşılama karakteri bekler, yaklaşınca konuşma balonunda kim olduğunu ve öyküsünü anlatır, E ile konuşunca alanı anlatıp soruları sorar; doğru cevapla sıradaki alanın kilidi açılır) → odaya dönüş.
 Eski üstten bakışlı **Keşif Haritası** de duruyor: `settings.json` → `heritage_rules` → `"view": "harita"` yazılırsa o açılır.
@@ -22,17 +32,17 @@ Sağ üstteki **Para / Puan** barı oda ve sonraki bütün ekranlarda görünür
 
 | Dosya | Ne işe yarar |
 | --- | --- |
-| `scenes/intro/` | Giriş ekranı: başlık, düğmeler, "Nasıl Oynanır?". Arkada oda çizimi görünür. |
+| `scenes/intro/` | Giriş ekranı: başlık, düğmeler, "Nasıl Oynanır?". ImageGen ile üretilen ceviz keşif masası görseli 3B sahnede sergilenir. |
 | `scenes/character/` | Gezgin Pasaportu: görünüş, takma ad, katılımcı kodu |
 | `scenes/home/` | **Oda**: duvarda dünya haritası ve takvim, dolap, bavul, kapı, sol üstte "Yolculuk Planı" |
-| `scenes/country_select/` | **Dünya haritası**: renkli, tıklanabilir ülkeler; yakınlaştırma, kaydırma, ülke arama |
+| `scenes/country_select/` | **Kıta atlası** ve **ülke haritası**: 4096 × 2048 harita zemini, kıta ve ülke etiketleri, kıta içi arama |
 | `scenes/calendar/` | **Duvar takvimi**: ayları çevirme, gidiş günü, gezi süresi (7/14/21 gün), dönüş tarihi |
 | `scenes/wardrobe/` | **Dolap + Bavul**: kare kare ızgara envanter, ağırlık sınırı, "Seyahat Aracı Seç", mevsim puanı penceresi |
 | `scenes/transport/` | **Ulaşım aracı**: coğrafya sıralama sorusu; doğru oranına göre araçların kilidi açılır, bilet parası düşer |
-| `scenes/travel/` | **Yolculuk**: araç haritada Türkiye'den gidilen ülkeye ilerler, varış özeti ve puanlar |
+| `scenes/travel/` | **Yolculuk**: seçilen 3B araç işareti, haritada Türkiye'den varış noktasına ilerler. Çizgi yolculuğu şematik olarak gösterir. Varışta özet ve puanlar gösterilir |
 | `scenes/explore/` | **Birinci şahıs 3D keşif** (varsayılan): WASD + fare, koşma, zıplama, pusula, hedefin üstünde ışık sütunu, T ile hızlı gidiş, miras alanı modelleri, bilgi panoları, konuşma balonları, rehber ve sorular |
 | `scenes/explore/player.tscn`, `player.gd` | Birinci şahıs oyuncu (videodaki yapı: CharacterBody3D, kapsül, Head, Camera3D) |
-| `scripts/landmarks.gd` | **Miras alanı 3D modelleri**: Kolezyum, Pisa, Floransa, Venedik, Pompeii, Alberobello, Milano (İtalya) ve Segovia, Toledo, Kurtuba, Sevilla, Alhambra, Sagrada Família, Santiago (İspanya); giriş yapıları (havalimanı, sınır kapısı, gar, liman). Kutu, silindir, koni, kubbe parçalarından kodla kurulur; modeli olmayan alana genel anıt konur |
+| `scripts/landmarks.gd` | **Miras alanı 3D modelleri**: Kolezyum, Pisa, Floransa, Venedik, Pompeii, Alberobello, Milano (İtalya) ve Segovia, Toledo, Kurtuba, Sevilla, Alhambra, Sagrada Família, Santiago (İspanya); giriş yapıları (havalimanı, sınır kapısı, gar, liman). Diğer 17 alanın minyatürlerini `scripts/landmark_regions.gd` kurar. Yeni eklenen bir alan için model bulunamazsa genel anıt gösterilir |
 | `scripts/speech_bubble.gd` | Karakterin başının üstündeki konuşma balonu (harf harf yazılır) |
 | `scenes/heritage/` | **Keşif Haritası** (üstten bakış; `view: "harita"` ile açılır): gidilen ülkenin haritası, araca göre giriş yeri, yürüyen gezgin, fotoğraflı miras iğneleri, rehberle diyalog, ülke ve miras soruları, ödül ve kilit açma |
 | `scripts/person_art.gd` | Gezgin, rehber ve tarihî kişilerin çizimi (sarık, taç, bere, miğfer, sakal, uzun giysi; yer tutucu) |
@@ -47,11 +57,12 @@ Sağ üstteki **Para / Puan** barı oda ve sonraki bütün ekranlarda görünür
 | `scripts/world_map.gd` | GeoJSON'dan ülkeleri çizen harita parçası (odada küçük, harita ekranında büyük kullanılır) |
 | `scripts/inventory_grid.gd` | Dolap ve bavul ızgarası |
 | `scripts/season.gd` | Enlem + ay → mevsim; bavul puanı ve yarım küre hatası |
-| `scripts/room_art.gd`, `calendar_icon.gd` | Odanın ve duvar takviminin yer tutucu çizimleri |
+| `scripts/room_art.gd`, `calendar_icon.gd` | Eski oda ve takvim çizimleri. Etkin 3B dekor `scripts/prop_stage.gd` içinde kurulur. |
 | `autoload/game_state.gd` | Oyun boyunca hatırlanan bilgiler (ülke, tarih, bavul, para, puanlar) |
 | `autoload/save_manager.gd` | "Devam Et" için kaydetme ve yükleme |
 | `autoload/content_db.gd` | `data/` klasöründeki dosyaları okur ve hatalı satırları bildirir |
-| `scenes/continent_select/`, `scenes/month_select/` | **Eski sahneler, artık kullanılmıyor** (harita ve takvim yerini aldı). Silebilirsiniz. |
+| `scenes/continent_select/` | Kıta seçimi. Ardından ülke haritası açılır. |
+| `scenes/month_select/` | Eski ay seçimi. Güncel akış, takvimi kullanır. |
 
 ## Öğrencilerin düzenleyeceği dosyalar (`data/` klasörü)
 
@@ -63,16 +74,38 @@ Kod değiştirmeden içerik değiştirmek için bu dosyaları Not Defteri veya V
 | `packing_rules.json` | Hangi ay hangi mevsim (kuzey yarım küre), tropikal/kutup sınırı, hangi etiket hangi mevsimde doğru, puanlar |
 | `questions.json` | Sıralama soruları. Kartları **doğru sırayla** yazın, oyun karıştırır. `countries` doluysa soru yalnız o ülkelere gidilirken sorulur (ör. `["ITA"]`), boşsa kıta kuralına göre. **10 örnek soru var, ekip doğrulamalı.** |
 | `vehicles.json` | Ulaşım araçları: kaç doğruda açılır (`min_ratio`), kaç gün sürer, bilet parası, ek puan, ülkede nereden girilir (`giris`: havalimani / sinir_kapisi / gar / liman) |
-| `ulke_sorulari.csv` | Rehberin ülkeye varınca sorduğu sorular (ülke başına 2; 16 ülke için **örnek**) |
+| `ulke_sorulari.csv` | 17 ülke için 102 soru. Her görüşmede coğrafya, tanınmış kişiler ve genel ülke bilgisi içeren dört soru seçilir. |
 | `kisiler.csv` | Miras alanlarında soruları soran, ülkeyle / alanla özdeşleşmiş kişiler: ad, unvan, tanıtım cümlesi, görünüş renkleri (**18 örnek**, ekip doğrulamalı) |
 | `giris_noktalari.csv` | Her ülkenin havalimanı, sınır kapısı, garı, limanı: ad, enlem, boylam (**örnek**, 55 satır) |
 | `settings.json` | Başlangıç parası, seçilebilecek ülkeler (`enabled_countries`), takvim yılı, gezi süreleri, bavul ve dolap ızgara boyutu, ağırlık sınırı, harita renkleri |
 | `texts.json` | Oyundaki uzun metinler (ipuçları, bavul sonucu, yarım küre uyarısı…) |
-| `world_countries.geojson` | Ülke sınırları (Natural Earth 1:110m, kamu malı). Ülke adları Türkçe. |
+| `world_countries.geojson` | Ülke sınırları (Natural Earth 1:50m, kamu malı). Ülke adları Türkçe. |
 | `continents.json` | Kıta adları |
-| `miras_alanlari.csv` | **Miras listesi**: her satır bir miras alanı (ülke kodu, ad, şehir, **enlem/boylam**, tür, UNESCO yılı, kısa bilgi, fotoğraf ve lisansı). Excel'de açılır. Satır sırası = haritada açılma sırası. **Şu anki 18 satır örnektir** (`durum` = ORNEK). |
-| `miras_sorulari.csv` | **Dedektif soruları**: her satır bir soru (`miras_id`, soru, doğru cevap, 1-3 yanlış şık, açıklama). **Şu anki 22 soru örnektir.** |
+| `miras_alanlari.csv` | **Miras listesi**: her satır bir miras alanı (ülke kodu, ad, şehir, **enlem/boylam**, tür, UNESCO yılı, kısa bilgi, fotoğraf ve lisansı). Excel'de açılır. Satır sırası = haritada açılma sırası. **Listede 126 alan bulunur.** `ogrenci_kaynagi` alanı Excel dosyasını, sayfasını ve satırını gösterir. |
+| `miras_sorulari.csv` | **Dedektif soruları**: her satır bir soru (`miras_id`, soru, doğru cevap, 1-3 yanlış şık, açıklama). Öğrenci listesinden eklenen her yeni durakta en az bir soru bulunur. |
 | `gorsel_kaynaklari.csv` | Miras fotoğrafları dışındaki resimlerin (simgeler, harita) kaynak ve lisansı |
+
+## Coğrafi yerleşim ve 3B tasarım
+
+- Dünya haritasındaki işaretler ile birinci şahıs keşifteki anıt merkezleri, `data/miras_alanlari.csv` içindeki aynı boylam ve enlemi kullanır. Ülkeler Natural Earth sınırlarıyla minyatür ölçekte çizilir. Boğaz, ada ve yarımada gibi küçük kıyı ayrıntılarının veri setinde eksik olduğu noktalara oyun zemini eklenir. Giriş dekoru, anıtla çakıştığında bir oyun birimi olarak yakındaki alana taşınabilir.
+- UNESCO alan kayıtları CSV içindeki `unesco_no` sütunuyla eşleşir. UNESCO’nun yayımladığı yer işareti oyundaki temsil noktasıyla eşleştiğinde koordinatlar o kayıttan alınmıştır. Seri ve geniş alanlarda işaret, oyunda gösterilen yapıyı veya yerleşimi temsil eder. Örneğin İstanbul için Ayasofya, Barselona için Sagrada Família, Gize için Büyük Piramit kullanılır. Minyatürlerin biçimleri ve ölçüleri eğitim amaçlı sadeleştirilmiştir. [UNESCO Dünya Mirası Listesi](https://whc.unesco.org/en/list/)
+- Modeller Godot ilkel ağlarını ve sabit çarpışma şekillerini kullanır. Ülke yüzeyi `SurfaceTool` ile, ağaçlar `MultiMesh` ile oluşturulur. Proje tarayıcıda WebGL 2 kullanılan GL Compatibility işleyicisiyle çalışır. [CollisionShape3D](https://docs.godotengine.org/en/stable/classes/class_collisionshape3d.html) · [SurfaceTool](https://docs.godotengine.org/en/stable/classes/class_surfacetool.html) · [MultiMesh](https://docs.godotengine.org/en/stable/classes/class_multimesh.html) · [Web dışa aktarma](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
+
+Yeni soruların konuları için alan kayıtları, ülke coğrafyası ve biyografi kaynakları kullanılır. Soruların cevap gerekçeleri ilgili CSV dosyalarında bulunur. [UNESCO Dünya Mirası](https://whc.unesco.org/en/list/) · [Britannica, Countries of the World](https://www.britannica.com/topic/list-of-countries-1993160) · [Nobel Edebiyat Ödülleri](https://www.nobelprize.org/prizes/lists/all-nobel-prizes-in-literature/) · [Olympics, Cathy Freeman](https://www.olympics.com/en/athletes/cathy-freeman)
+
+### Öğrenci miras listeleri
+
+Avrupa, Afrika ve Asya Excel dosyalarında 15 ülkeye ait 105 satır vardır. Kenya Dağı Millî Parkı'nın tekrarı birleştirildikten sonra 104 farklı alan kalır. Oyunda zaten bulunan dokuz alan mevcut kimlikleri, fotoğrafları ve ilerleme kayıtlarıyla eşleştirildi. Diğer 95 alan yeni durak olarak eklendi. Daha önceki duraklar mevcut gezi sırasında durur.
+
+Yeni durakların koordinatları UNESCO kayıtlarının Haritalar bölümünden gelir. Çok bileşenli alanlarda haritaya bir temsil noktası eklenir. Yeni alanlar temsili 3B maketler kullanır. Yakın alanlarda model çakışmasını önlemek için ülke ölçeği büyüyebilir. [UNESCO Dünya Mirası Listesi](https://whc.unesco.org/en/list/)
+
+Yeni eklenen ülkelerin havalimanı konumları OurAirports kayıtlarına dayanır. [OurAirports verisi](https://ourairports.com/data/)
+
+### Brackeys 3B eğitiminden uygulananlar
+
+- **Greyboxing, sahne iş akışı ve çarpışma** bölümleri Roma meydanının düzeninde kullanıldı. Meydanın ölçüleri yürüyüşle kontrol edilir. `scenes/explore/props/rome_townhouse.tscn` modeli ve statik çarpışmasıyla birlikte yeniden kullanılabilir. Hızlı geçişte oyuncu kapsülünün sığdığı kara noktası aranır. [Greyboxing, 6:13](https://www.youtube.com/watch?v=ke5KpqcoiIU&t=373s) · [Sahneler, 26:53](https://www.youtube.com/watch?v=ke5KpqcoiIU&t=1613s) · [Çarpışma, 30:53](https://www.youtube.com/watch?v=ke5KpqcoiIU&t=1853s) · [Brackeys örnek projesi](https://github.com/Brackeys/3d-game-in-godot)
+- **Arazi ve bitki örtüsü** yorumları doğrultusunda ağaçlar durakların yürüyerek görülebilen çevresinde de kümelenir. Miras yapılarının alanı açık tutulur. [Arazi, 9:31](https://www.youtube.com/watch?v=ke5KpqcoiIU&t=571s) · [Arazi ve bitki örtüsü yorumu](https://www.youtube.com/watch?v=ke5KpqcoiIU&lc=UgwmMvWZDJN1QY_Jk6B4AaABAg)
+- **Kamera ve oynanabilirlik.** Duraklatma menüsünden görüş açısı değişebilir. Hareket sorunu bildiren yorumlar için oyuncu kapsülü, yürüme yüzeyi ve iniş noktaları mevcut proje ayarlarında kontrol edilir. [Kamera, 47:18](https://www.youtube.com/watch?v=ke5KpqcoiIU&t=2838s) · [Hareket yorumu](https://www.youtube.com/watch?v=ke5KpqcoiIU&lc=UgyPknzPPoK27naAN294AaABAg)
 
 ## Oyunun kuralları (şimdilik; ekip değiştirebilir)
 
@@ -96,9 +129,9 @@ Kod değiştirmeden içerik değiştirmek için bu dosyaları Not Defteri veya V
 Editörde `intro.tscn`'yi açın, soldaki listeden bir öğeye tıklayın, sağdaki **Inspector** panelinden değiştirin.
 
 - [ ] **Alt başlık:** şu an "Bavulunu hazırla, dünyanın mirasını keşfet". Kendi cümlenizi yazın (`Subtitle` → Text).
-- [ ] **Arka plan:** şu an düz krem rengi (`Background` → Color). Kendi çiziminizi kullanmak için `Background`'u silip yerine bir `TextureRect` koyun ve resminizi `assets/` klasörüne atın. Fikir: pasaport kapağı, dünya haritası, bavul.
+- [ ] **Arka plan:** `scripts/prop_stage.gd`, `assets/ui/kesif_masasi.jpg` adlı masa görselini ve 3B ön planı oluşturur.
 - [ ] **Başlık yazı tipi ve rengi:** `Title` → Theme Overrides.
-- [ ] **"Nasıl Oynanır?" metni:** `HowToPanel/Margin/Box/HowToText` → Text. İçindeki maddeler örnek; oyunun son hâline göre siz yazın.
+- [ ] **"Nasıl Oynanır?" metni:** `HowToPanel/Margin/Box/HowToText` → Text. İçindeki maddeler yolculuk ve keşif kontrollerini açıklar.
 - [ ] **Müzik veya ses:** `assets/` klasörüne koyup bir `AudioStreamPlayer` ekleyebilirsiniz (lisansını not edin).
 - [ ] **Katılımcı kodu nerede girilecek?** Araştırma için her öğrencinin anonim bir kodu (ör. A07) olmalı; isim yazılmaz. Giriş ekranında mı, karakter oluşturmada mı, yoksa öğretmenin açtığı ayrı bir ekranda mı sorulacağına karar verin.
 
@@ -106,7 +139,7 @@ Kodu değiştirmeden ayarlanabilenler: `Intro` öğesine tıklayınca Inspector'
 
 ## Gezgin Pasaportu'nda ekibin karar vereceği şeyler
 
-- [ ] **Avatar çizimi:** şu anki karakter yuvarlak ve dikdörtgen kutulardan yapılmış bir yer tutucu. Kendi çizdiğiniz baş, saç, kıyafet resimleriyle değiştirin (`Photo/Avatar` içindeki `Head`, `Hair`, `Body`). İsterseniz saç modeli, gözlük, şapka gibi yeni parçalar ekleyin.
+- [ ] **Avatar çizimi:** ten, saç ve kıyafet seçimlerini canlı 3B modelde gösterir. Portre, `scripts/prop_stage.gd` içindeki 3B sahnede seçilen renkleri önizler. İsterseniz saç modeli, gözlük, şapka gibi yeni parçalar ekleyin.
 - [ ] **Renk seçenekleri:** `Character` öğesine tıklayın → Inspector'da **Skin Colors**, **Hair Colors**, **Outfit Colors** listeleri. Renk ekleyip silmek için kod gerekmez.
 - [ ] **Pasaport görünümü:** lacivert ve altın renkli. Rengini `Passport` → Theme Overrides → Styles → Panel içinden değiştirin. Gerçek bir ülkenin pasaportunu, armasını veya logosunu kopyalamayın; kendi tasarımınızı yapın.
 - [ ] **Gezgin profili soruları:** proje dosyasında 3 "gezgin profili" sorusunun pasaporta gömülmesi (ön-tanı) önerilmişti. Soruları siz yazarsanız bu ekrana ikinci bir sayfa olarak eklenebilir.
@@ -129,7 +162,7 @@ Kodu değiştirmeden ayarlanabilenler: `Intro` öğesine tıklayınca Inspector'
 
 ## Önemli: Godot editörü
 
-Bu güncellemede `project.godot` dosyasına `Hud` (para/puan barı) eklendi ve `ContentDB` en üste alındı. Godot açıksa **Proje → Projeyi Yeniden Yükle** (Project → Reload Current Project) yapın. Yapmazsanız editör eski ayarı geri yazabilir. **Proje Ayarları → Otomatik Yükleme / Autoload** sekmesinde sırasıyla `ContentDB`, `GameState`, `SaveManager`, `Hud` olmalı (sıra önemli: GameState açılırken ContentDB'den başlangıç parasını okur).
+Bu güncellemede `project.godot` dosyasına `Hud` (para/puan barı) eklendi ve `ContentDB` en üste alındı. Godot açıksa **Proje → Projeyi Yeniden Yükle** (Project → Reload Current Project) yapın. Yapmazsanız editör eski ayarı geri yazabilir. **Proje Ayarları → Otomatik Yükleme / Autoload** sekmesinde sırasıyla `ContentDB`, `GameState`, `SaveManager`, `Hud`, `Gecis` olmalı (sıra önemli: GameState açılırken ContentDB'den başlangıç parasını okur).
 
 Oyunu ileride Windows için dışa aktarırken **Dışa Aktar → Kaynaklar** sekmesindeki "kaynak olmayan dosyaları dışa aktarma filtresi" kutusuna (İngilizce: *Filters to export non-resource files/folders*) `data/*.json, data/*.geojson, data/*.csv` yazın. Yoksa dışa aktarılan oyun eşyaları ve haritayı bulamaz.
 
@@ -139,12 +172,12 @@ Takvim ekranında ve bavul ekranında mevsim adı yazılmaz. Temmuz Türkiye'de 
 
 ## Görseller ve miras listesi (Aralık 2026)
 
-Oyundaki bütün resimler **serbest lisanslıdır** ve her birinin yazarı, kaynağı, lisansı kayıtlıdır. Yarışmada jüri sorarsa `assets/KAYNAKLAR_VE_LISANSLAR.md` dosyasını ve oyundaki **Görsel Kaynakları** ekranını gösterin.
+Fotoğrafların ve simgelerin serbest lisans bilgileri ile ImageGen illüstrasyonunun üretim bilgisi kayıtlıdır. Yarışmada jüri sorarsa `assets/KAYNAKLAR_VE_LISANSLAR.md` dosyasını ve oyundaki **Görsel Kaynakları** ekranını gösterin.
 
 - **Miras alanı fotoğrafları:** Wikimedia Commons'tan, 31 tane (CC0, CC BY, CC BY-SA). Her fotoğrafın altında yazar ve lisans yazar; CC BY ve CC BY-SA bunu zorunlu tutar, bu satırı silmeyin.
 - **Kıyafet ve eşya fotoğrafları:** 19 eşyanın hepsi Wikimedia Commons'tan gerçek fotoğraf (CC0, kamu malı, CC BY, CC BY-SA). Arka planları silindi; bu bir "değişiklik" olarak kaynak listesine yazıldı. Dolapta fotoğraf kutuya sığmazsa 90° döndürülerek gösterilir. Kendi çektiğiniz fotoğrafı koymak için `assets/items/<id>.png` dosyasını değiştirin ve `gorsel_kaynaklari.csv`'deki satırını "yazar: Mirasın İzinde ekibi" diye güncelleyin.
-- **Araç simgeleri:** OpenMoji (CC BY-SA 4.0).
-- **Dünya haritasında altın iğneler:** miras listesinde alanı olan ülkeleri gösterir.
+- **Araç modelleri:** `scripts/travel_models.gd` feribot, yolcu uçağı, otobüs, tren ve hızlı tren modellerini üretir. Seçim, yolculuk ve varış sahneleri bu modelleri kullanır. Eski OpenMoji simgelerinin lisans bilgisi kaynak listesinde yer alır.
+- **Dünya haritasında altın noktalar:** miras listesinde yer alan alanların enlem ve boylamlarını gösterir. Noktanın üstüne gelince alanın adı görünür.
 
 ### Keşif Haritası nasıl işliyor?
 
@@ -177,7 +210,7 @@ Omogonix'in **"How to Make a Basic Horror Game in Godot - Part 1"** videosundaki
 
 Yorumlardan gelen düzeltmeler: fare hassasiyeti ayarı, "yukarı-aşağı ters" seçeneği, zeminden düşen oyuncuyu geri koyma, Esc menüsü, kısa ve net tuş yardımı. Ayrıntı: proje klasöründeki `video_ve_yorum_analizi.md`.
 
-1. Ülke, küçültülmüş bir **minyatür park** gibidir: kıyı çizgisi gerçek haritadan, alanlar gerçek yerlerindedir. Birbirine çok yakın alanlar (ör. Roma'daki gar ile Kolezyum) biraz itilir (`explore.gd` → `min_gap`). Ülkenin genişliği `world_width` (şimdilik 1000 m).
+1. Ülke, küçültülmüş bir **minyatür park** gibidir: kıyı çizgisi gerçek haritadan, alanlar gerçek yerlerindedir. Giriş dekoru bir anıtla çakışırsa yakındaki boş zemine taşınır. Ülke sahnesi, enlem derecesi başına en az 490 Godot birimi kullanır. Yakın alanların arasındaki mesafe bu ölçekle büyür. Pusula, sağ üstteki kuzey yönlü mini harita ve T tuşu uzun mesafelerde yol gösterir.
 2. Oyuncu giriş yerinde başlar; **Rehber Ada** önce kim olduğunu konuşma balonunda söyler, E ile konuşunca ülke sorularını sorar.
 3. Sıradaki hedefin üstünde **altın ışık sütunu** yanar; üstteki **pusula** yönü ve uzaklığı gösterir. Ülke büyük olduğu için **T** tuşu hedefin önüne götürür. Alanlar arasında patika vardır.
 4. Her alanda: alanın **3D modeli** (`scripts/landmarks.gd`), fotoğraflı **bilgi panosu** (fotoğrafın yazarı ve lisansı konuşmada sağ üstte görünür) ve **karşılama karakteri**. Karaktere yaklaşınca başının üstünde **konuşma balonu** çıkar: adı, unvanı, yaşadığı yıllar ve kısa öyküsü (`kisiler.csv` → `oyku`). E ile konuşunca kendini tanıtır, alanı anlatır ve soruları sorar.
@@ -200,7 +233,7 @@ Bu satırların hepsi **ÖRNEK**tir: öykü, bilgi ve soruları ekip kaynaktan k
 
 **Bilgi panoları:** taş kaide, oymalı ahşap direkler, küçük kiremit çatı, eski parşömen üstüne iğnelenmiş fotoğraf, mürekkeple alanın adı ve "şehir · Dünya Mirası yılı". Alan çözülünce panoya kırmızı **pasaport damgası** basılır; kilitliyken önüne **KİLİTLİ** levhası asılır (`explore.gd` → `_add_board`).
 
-**Gezgin günlüğü arayüzü:** görev paneli, konuşma kutusu, konuşma balonu, fotoğraf kartı ve duraklatma menüsü eski parşömen; pusula, tuş yardımı ve düğmeler pirinç kenarlı deri şerit; yazılar tırnaklı (Liberation Serif, SIL OFL 1.1). Hepsi `scripts/journal_theme.gd` içinde; renkler dosyanın başındaki sabitlerde (`INK`, `INK_RED`, `BRASS`...).
+**Arayüz renkleri ve yazı tipleri.** `ui/atlas_theme.tres` ortak düğmeleri, form alanlarını ve klavye odağını tanımlar. Başlıklarda Instrument Serif, kontrollerde Instrument Sans kullanılır. Keşif bilgi panellerinin renkleri `scripts/journal_theme.gd` içinde tanımlanır.
 
 **Görünüm:** kenar yumuşatma (MSAA 2×, Proje Ayarları → Rendering → Anti Aliasing), yuvarlak yumuşak ağaç tepeleri, mat malzemeler.
 
@@ -226,3 +259,9 @@ Dışa aktarırken (Windows .exe) filtre kutusuna `data/*.json, data/*.geojson, 
 ## Sıradaki adımlar
 
 Ekip ileride: pasaport ekranında `completed_sites`'tan damgaları göstermek, "koruma" puanı veren görevler (ör. alanı tehdit eden sorunlar), soru türlerini çeşitlendirmek (fotoğraftan alanı bulma, haritada yer gösterme). Yolculuk sahnesi varınca `scenes/explore/explore.tscn`'yi açar (`view: "harita"` ise `scenes/heritage/heritage.tscn`). Ses (adım, kuş, rüzgâr) ve alanların içine girilebilen bölümler sonraki adım olabilir.
+
+## r/godot tartışmalarından uygulanan düzenlemeler
+
+- Tarih simülasyonu başlığında çok sayıda nesneyi aynı anda güncellemenin maliyeti ve veriyi Godot sahnesinden ayırmak tartışılıyor. Keşif artık bütün durakların koordinatlarını, adlarını ve görev durumunu hazır tutuyor. Modeller, tabelalar, kişiler ve tezgâhlar 340 birim içinde kuruluyor, 460 birim dışında kaldırılıyor. İki farklı eşik, sınırda gidip gelirken yeniden yüklemeyi azaltıyor. [Godot for History Simulation?](https://www.reddit.com/r/godot/comments/1jb0rf2/godot_for_history_simulation/)
+- GDScript simülasyon tartışmasındaki ihtiyaç anında iş yapma önerisi, görev arayüzüne de uygulandı. Durak satırları bir kez kuruluyor. Görev değiştiğinde satırların durumu ve pusula hedefi güncelleniyor. Birinci şahıs keşifte **L** ile listeyi aç, erişilebilir bir durağa tıklayarak onu hedefle ve **T** ile hızlı git. Aynı durağa tekrar tıklamak otomatik hedefe döndürür. [Simulation depth vs. performance](https://www.reddit.com/r/godot/comments/1xto3zk/how_do_you_balance_simulation_depth_vs/)
+- Editörün dışında ölçüm yapılması önerisini izleyerek Godot’u terminalden çalıştırdık. Aynı İtalya girişinde 3B dünya altındaki düğüm sayısı 2.625’ten 1.063’e indi. Bu sayı sahne yükünü gösterir. Tarayıcı FPS’ini ölçmek için cihaz üzerinde ayrı bir ölçüm gerekir. [Measuring performance outside the editor](https://www.reddit.com/r/godot/comments/1xykjbp/you_might_consider_measuring_performance_outside/)

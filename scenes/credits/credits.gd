@@ -12,6 +12,7 @@ extends Control
 
 
 func _ready() -> void:
+	JournalTheme.apply_tables(self)
 	Hud.show_bar(false)
 	if get_tree().has_meta("credits_return"):
 		back_scene = str(get_tree().get_meta("credits_return"))
@@ -19,6 +20,9 @@ func _ready() -> void:
 	$Panel/Margin/Box/BackButton.pressed.connect(_on_back_pressed)
 	list.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
 	list.text = build_text()
+	list.add_theme_font_size_override("normal_font_size", 18)
+	list.add_theme_font_size_override("bold_font_size", 18)
+	list.add_theme_color_override("default_color", JournalTheme.INK)
 
 
 ## Ekranda görünen listeyi hazırlar (BBCode biçiminde).
@@ -72,7 +76,7 @@ func _link(label: String, url: String) -> String:
 
 func _on_back_pressed() -> void:
 	if ResourceLoader.exists(back_scene):
-		get_tree().change_scene_to_file(back_scene)
+		Gecis.git(back_scene)
 
 
 func _unhandled_input(event: InputEvent) -> void:

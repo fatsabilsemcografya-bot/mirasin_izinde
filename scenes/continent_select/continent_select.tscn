@@ -1,113 +1,57 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://scenes/continent_select/continent_select.gd" id="1_cont"]
+[ext_resource type="Theme" path="res://ui/atlas_theme.tres" id="Theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="Title"]
+[ext_resource type="Script" path="res://scenes/continent_select/continent_select.gd" id="Script"]
+[ext_resource type="Script" path="res://scripts/world_map.gd" id="Map"]
 
 [node name="ContinentSelect" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_cont")
+theme = ExtResource("Theme")
+script = ExtResource("Script")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 color = Color(0.957, 0.925, 0.851, 1)
 
 [node name="Title" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 16.0
-offset_bottom = 70.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 36
-text = "Hangi kıtaya gideceksin?"
-horizontal_alignment = 1
+offset_left = 37.0
+offset_top = 13.0
+offset_right = 700.0
+offset_bottom = 66.0
+theme_override_fonts/font = ExtResource("Title")
+theme_override_font_sizes/font_size = 47
+theme_override_colors/font_color = Color(0.098, 0.224, 0.227, 1)
+text = "Hangi kıtayı keşfedeceksin?"
 
 [node name="Map" type="Control" parent="."]
-clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 80.0
-offset_right = -40.0
-offset_bottom = -100.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = 37.0
+offset_top = 82.0
+offset_right = -37.0
+offset_bottom = -72.0
+script = ExtResource("Map")
+interactive = false
+atlas_style = true
+atlas_art = false
+show_selected_pin = false
 
-[node name="Ocean" type="ColorRect" parent="Map"]
+[node name="Back" type="Button" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.55, 0.75, 0.88, 1)
-
-[node name="MapImage" type="TextureRect" parent="Map"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Pins" type="Control" parent="Map"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="BottomBar" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -84.0
-offset_right = -40.0
-offset_bottom = -24.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 20
-
-[node name="BackButton" type="Button" parent="BottomBar"]
-custom_minimum_size = Vector2(220, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Odaya Dön"
-
-[node name="InfoLabel" type="Label" parent="BottomBar"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 22
-text = "Haritada bir kıtaya tıkla."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ConfirmButton" type="Button" parent="BottomBar"]
-custom_minimum_size = Vector2(260, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-disabled = true
-text = "Bu kıtayı seç"
+offset_left = 37.0
+offset_top = -58.0
+offset_right = 199.0
+offset_bottom = -14.0
+text = "‹  Odaya dön"

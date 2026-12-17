@@ -1,0 +1,65 @@
+{
+ "ayasofya|yemek|0": {
+  "file": "ayasofya_yemek_0.webp",
+  "title": "Simit vendor next to checkpoint, Nicosia.jpg",
+  "author": "Nicosia Turkish Municipality",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Simit_vendor_next_to_checkpoint,_Nicosia.jpg"
+ },
+ "kolezyum|yemek|0": {
+  "file": "kolezyum_yemek_0.webp",
+  "title": "Italian Supplì.jpg",
+  "author": "Nicholas Gemini",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Italian_Suppl%C3%AC.jpg"
+ },
+ "kolezyum|yemek|1": {
+  "file": "kolezyum_yemek_1.webp",
+  "title": "Cacio e pepe 2022.jpg",
+  "author": "Ersugo",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cacio_e_pepe_2022.jpg"
+ },
+ "pisa|yemek|0": {
+  "file": "pisa_yemek_0.webp",
+  "title": "Farinata (spinach base, roasted courgette & superstraccia) - Caccia and Tails 2025-04-24.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "source": "https://commons.wikimedia.org/wiki/File:Farinata_(spinach_base,_roasted_courgette_%26_superstraccia)_-_Caccia_and_Tails_2025-04-24.jpg"
+ },
+ "pompeii|yemek|1": {
+  "file": "pompeii_yemek_1.webp",
+  "title": "(2014-11-22) Nona Grazia Pasticceria - São Roque - Sfogliatella ítalo-brasileira Romerito Pontes (15247829264).jpg",
+  "author": "Romerito Pontes from São Carlos",
+  "license": "CC BY 2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:(2014-11-22)_Nona_Grazia_Pasticceria_-_S%C3%A3o_Roque_-_Sfogliatella_%C3%ADtalo-brasileira_Romerito_Pontes_(15247829264).jpg"
+ },
+ "alberobello|yemek|0": {
+  "file": "alberobello_yemek_0.webp",
+  "title": "Le orecchiette di Bari.jpg",
+  "author": "Maddy16869",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Le_orecchiette_di_Bari.jpg"
+ },
+ "goreme|hediye|0": {
+  "file": "goreme_hediye_0.webp",
+  "title": "Avanos ceramics and weaving monument in the 1990s 192.jpg",
+  "author": "Dosseman",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Avanos_ceramics_and_weaving_monument_in_the_1990s_192.jpg"
+ },
+ "kolezyum|hediye|0": {
+  "file": "kolezyum_hediye_0.webp",
+  "title": "Basilica Hilariana mosaic.jpg",
+  "author": "Carlo Dell'Orto",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Basilica_Hilariana_mosaic.jpg"
+ },
+ "machu_picchu|hediye|0": {
+  "file": "machu_picchu_hediye_0.webp",
+  "title": "Dye workshop in Pitumarca for the Center of the Traditional Textiles of Cusco.jpg",
+  "author": "Thebaconfairy",
+  "license": "CC BY-SA 4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dye_workshop_in_Pitumarca_for_the_Center_of_the_Traditional_Textiles_of_Cusco.jpg"
+ }
+}

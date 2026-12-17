@@ -284,6 +284,7 @@ def muhur():
 if __name__ == "__main__":
     os.makedirs(DOKU, exist_ok=True)
     for fn in [tas, tugla, kiremit, siva, mermer, ahsap, cimen, toprak, kaldirim]:
+        N = 1024 if fn in (tas, ahsap, kaldirim) else 512
         fn(); print("doku:", fn.__name__)
     parsomen("parsomen", 256, 256)
     parsomen("pano_parsomen", 640, 560, seed=131)

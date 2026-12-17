@@ -8,10 +8,10 @@ extends Control
 
 @export_file("*.tscn") var back_scene: String = "res://scenes/home/home.tscn"
 @export var day_button_size: Vector2 = Vector2(74, 52)
-@export var selected_color: Color = Color(0.78, 0.24, 0.2)
-@export var range_color: Color = Color(0.98, 0.78, 0.72)
-@export var day_color: Color = Color(1, 1, 1)
-@export var weekend_color: Color = Color(0.94, 0.94, 0.97)
+@export var selected_color: Color = Color(0.15, 0.33, 0.28)
+@export var range_color: Color = Color(0.76, 0.85, 0.74)
+@export var day_color: Color = Color("#fff8ea")
+@export var weekend_color: Color = Color("#eee1c9")
 
 const WEEKDAYS := ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
 const DAY_SECONDS := 86400
@@ -35,7 +35,8 @@ var _duration_group := ButtonGroup.new()
 
 
 func _ready() -> void:
-	Hud.show_bar(true)
+	JournalTheme.apply_tables(self)
+	Hud.show_bar(true, true)
 	$Title.text = ContentDB.text("calendar_title")
 	$Help.text = ContentDB.text("calendar_help")
 	$Page/Margin/Box/Header/PrevButton.pressed.connect(_change_month.bind(-1))
@@ -95,13 +96,15 @@ func _build_month() -> void:
 	for child in day_grid.get_children():
 		child.queue_free()
 	var first_weekday := _weekday(_view_year, _view_month, 1)  # 0 = Pazartesi
+	var days := _days_in_month(_view_year, _view_month)
+	var selected := _sel_day if _sel_year == _view_year and _sel_month == _view_month else -1
 	for i in first_weekday:
 		var spacer := Control.new()
 		spacer.custom_minimum_size = day_button_size
 		day_grid.add_child(spacer)
 	var start := _unix(_sel_year, _sel_month, _sel_day) if _sel_day > 0 else -1
 	var end := start + _duration * DAY_SECONDS
-	for d in range(1, _days_in_month(_view_year, _view_month) + 1):
+	for d in range(1, days + 1):
 		var b := Button.new()
 		b.text = str(d)
 		b.custom_minimum_size = day_button_size
@@ -130,6 +133,8 @@ func _style_day(b: Button, color: Color, font_color: Color) -> void:
 		sb.border_color = Color(0.8, 0.72, 0.62)
 		if state == "focus":
 			sb.draw_center = false
+			sb.set_border_width_all(3)
+			sb.border_color = Color("#9b552d")
 		b.add_theme_stylebox_override(state, sb)
 	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		b.add_theme_color_override(key, font_color)
@@ -194,6 +199,6 @@ func _date_text(y: int, m: int, d: int) -> String:
 
 func _go_to(scene_path: String) -> void:
 	if not ResourceLoader.exists(scene_path):
-		info_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

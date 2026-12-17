@@ -12,7 +12,7 @@ signal _advanced
 signal _chosen(index: int)
 
 ## Bir saniyede kaç harf yazılsın (0 = hemen hepsi).
-@export var letters_per_second: float = 55.0
+@export var letters_per_second: float = 0.0
 
 @onready var portrait: PersonArt = $Margin/HBox/Portrait
 @onready var speaker_label: Label = $Margin/HBox/Box/Speaker
@@ -28,6 +28,8 @@ var _waiting_click: bool = false
 
 func _ready() -> void:
 	hide()
+	speaker_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	speaker_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	# Kişinin serbest lisanslı portresi varsa çizimin yerine gösterilir.
 	_photo = TextureRect.new()
 	_photo.custom_minimum_size = portrait.custom_minimum_size
@@ -46,7 +48,7 @@ func _ready() -> void:
 func say(speaker: String, text: String) -> void:
 	_show_line(speaker, text)
 	_clear_choices()
-	hint_label.text = "Devam: tıkla veya Boşluk ▶"
+	hint_label.text = "Devam etmek için tıkla veya Boşluk tuşuna bas  ›"
 	_waiting_click = true
 	await _advanced
 	_waiting_click = false
@@ -62,7 +64,8 @@ func ask(speaker: String, text: String, options: Array) -> int:
 		b.text = "%d) %s" % [i + 1, options[i]]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 19)
-		b.custom_minimum_size = Vector2(0, 40)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(0, 42)
 		b.pressed.connect(func(): _chosen.emit(i))
 		choices.add_child(b)
 	var index: int = await _chosen
@@ -76,6 +79,7 @@ func set_look(look: Dictionary = {}, picture: Texture2D = null) -> void:
 	if not look.is_empty():
 		portrait.apply_look(look)
 	_photo.texture = picture
+	_photo.tooltip_text = "Temsilî karakter portresi"
 	_photo.visible = picture != null
 	portrait.visible = picture == null
 
@@ -87,6 +91,7 @@ func close() -> void:
 func _show_line(speaker: String, text: String) -> void:
 	show()
 	speaker_label.text = speaker
+	speaker_label.tooltip_text = speaker
 	text_label.text = text
 	if _tween:
 		_tween.kill()

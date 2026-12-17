@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.74, 0.54, 0.44, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+material = SubResource("Wall")
+size = Vector3(4.8, 5.1, 5.8)
+
+[sub_resource type="StandardMaterial3D" id="Tiles"]
+albedo_color = Color(0.58, 0.24, 0.17, 1)
+roughness = 0.84
+
+[sub_resource type="PrismMesh" id="Roof"]
+material = SubResource("Tiles")
+size = Vector3(5.22, 1.48, 6.15)
+
+[sub_resource type="StandardMaterial3D" id="Shutters"]
+albedo_color = Color(0.19, 0.27, 0.24, 1)
+roughness = 0.84
+
+[sub_resource type="BoxMesh" id="Window"]
+material = SubResource("Shutters")
+size = Vector3(0.62, 0.99, 0.065)
+
+[sub_resource type="BoxShape3D" id="Collider"]
+size = Vector3(4.8, 5.1, 5.8)
+
+[node name="RomaEvi" type="StaticBody3D"]
+
+[node name="Duvar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.55, 0)
+mesh = SubResource("WallMesh")
+
+[node name="KiremitCati" type="MeshInstance3D" parent="."]
+position = Vector3(0, 5.84, 0)
+mesh = SubResource("Roof")
+
+[node name="Panjur1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.12, 1.7, 2.92)
+mesh = SubResource("Window")
+
+[node name="Panjur2" type="MeshInstance3D" parent="."]
+position = Vector3(1.12, 1.7, 2.92)
+mesh = SubResource("Window")
+
+[node name="Panjur3" type="MeshInstance3D" parent="."]
+position = Vector3(-1.12, 3.6, 2.92)
+mesh = SubResource("Window")
+
+[node name="Panjur4" type="MeshInstance3D" parent="."]
+position = Vector3(1.12, 3.6, 2.92)
+mesh = SubResource("Window")
+
+[node name="Carpisma" type="CollisionShape3D" parent="."]
+position = Vector3(0, 2.55, 0)
+shape = SubResource("Collider")

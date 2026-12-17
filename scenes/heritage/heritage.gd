@@ -70,7 +70,7 @@ var _last_dir: Vector2 = Vector2.ZERO
 @onready var entry_label: Label = $MapFrame/Pins/EntryLabel
 @onready var hint_label: Label = $MapFrame/HintLabel
 @onready var progress_label: Label = $SidePanel/Margin/Box/ProgressLabel
-@onready var site_list: VBoxContainer = $SidePanel/Margin/Box/SiteList
+@onready var site_list: VBoxContainer = $SidePanel/Margin/Box/SiteScroll/SiteList
 @onready var help_label: Label = $SidePanel/Margin/Box/HelpLabel
 @onready var dialogue: DialogueBox = $Dialogue
 @onready var photo_card: PanelContainer = $PhotoCard
@@ -79,7 +79,25 @@ var _last_dir: Vector2 = Vector2.ZERO
 @onready var credit_label: Label = $PhotoCard/Margin/Box/CreditLabel
 
 
+var _exhibit := HeritageExhibit.new()
+var _displayed_site: Dictionary
+
 func _ready() -> void:
+	JournalTheme.apply_explore(self)
+	add_child(_exhibit)
+	_exhibit.dismissed.connect(_close_exhibit)
+	var toggle: Button = $SidePanel/Margin/Box/ListToggle
+	var scroll: ScrollContainer = $SidePanel/Margin/Box/SiteScroll
+	toggle.toggled.connect(func(open: bool) -> void:
+		scroll.visible = open
+		toggle.text = "Durakları gizle  −" if open else "Durakları göster  +"
+		$SidePanel.reset_size.call_deferred()
+	)
+	var gallery_button := Button.new()
+	gallery_button.text = "Fotoğraf galerisi"
+	$PhotoCard/Margin/Box.add_child(gallery_button)
+	gallery_button.pressed.connect(func(): _open_gallery(_displayed_site))
+
 	Hud.show_bar(true)
 	GameState.current_scene = scene_file_path
 	$BottomBar/RoomButton.pressed.connect(_on_room_pressed)
@@ -141,7 +159,7 @@ func _intro_id() -> String:
 
 func _process(delta: float) -> void:
 	_layout()
-	if _busy:
+	if _busy or _exhibit.visible:
 		player.walking = false
 		return
 	var dir := Vector2.ZERO
@@ -258,8 +276,19 @@ func _update_hint() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _busy:
+	if _busy or _exhibit.visible:
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_B:
+			_exhibit.show_backpack(GameState.country_id)
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode in [KEY_F, KEY_Y]:
+			var index := _nearby()
+			if index >= 0:
+				_exhibit.show_market(_sites[index], event.physical_keycode == KEY_Y)
+				get_viewport().set_input_as_handled()
+				return
 	var interact: bool = event.is_action_pressed("ui_accept") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E)
 	if interact:
 		var n := _nearby()
@@ -275,13 +304,13 @@ func _on_map_input(event: InputEvent) -> void:
 		world.zoom(0.9)
 	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		world.zoom(1.1)
-	elif event.button_index == MOUSE_BUTTON_LEFT and not _busy:
+	elif event.button_index == MOUSE_BUTTON_LEFT and not _busy and not _exhibit.visible:
 		var screen: Vector2 = event.position - $MapFrame/View3D.position
 		# Önce fotoğraf panosuna tıklandı mı?
 		for i in _pins3d.size():
 			var top: Vector3 = _pins3d[i]["root"].position + Vector3(0, 2.25, 0)
 			if not world.camera.is_position_behind(top) and world.camera.unproject_position(top).distance_to(screen) < 48.0:
-				_walk_to(_site_points[i] + Vector2(0, 6), i)
+				_open_gallery(_sites[i])
 				return
 		var hit := world.pick(screen)
 		if hit != Vector3.INF:
@@ -358,6 +387,7 @@ func _build_pins() -> void:
 		var tex := ContentDB.site_image(site)
 		world.add_plaza(ll)
 		_pins3d.append(world.add_pin(ll, tex if tex else placeholder_texture, _short(site)))
+		HeritageMarket.add_stalls(world, world.to_world(ll) + Vector3(6.0, 0.0, 1.0), Vector3.BACK, site)
 		var person := ContentDB.person_for_site(str(site["id"]))
 		_people.append(person)
 		if person.is_empty():
@@ -428,8 +458,8 @@ func _talk_to(i: int) -> void:
 		await _talk_site(i)
 	else:
 		_busy = true
-		await _say({}, "%s şimdilik kilitli. Önce %s" % [_short(_sites[i]), _unlock_hint(i)])
-		_end_dialogue()
+		await Hud.alert("%s şimdilik kilitli.\nÖnce %s" % [_short(_sites[i]), _unlock_hint(i)], "Bu durak kilitli", "kilit")
+		_busy = false
 
 
 ## Girişte rehber: karşılama ve ülke soruları.
@@ -450,7 +480,7 @@ func _talk_guide() -> void:
 	if _entry["yedek"]:
 		arrived += " " + _entry_fallback_text()
 	await _say({}, arrived)
-	var questions := ContentDB.questions_for_country(GameState.country_id)
+	var questions := ContentDB.country_quiz(GameState.country_id)
 	var passed := true
 	if not questions.is_empty():
 		var asker := ContentDB.person_for_country(GameState.country_id)
@@ -555,12 +585,12 @@ func _ask(who: Dictionary, text: String, options: Array) -> int:
 
 
 func _speaker_name(who: Dictionary) -> String:
-	return _guide_name if who.is_empty() else ContentDB.person_title(who)
+	return _guide_name if who.is_empty() else ContentDB.person_life_heading(who)
 
 
 func _set_speaker(who: Dictionary) -> void:
 	if who.is_empty():
-		dialogue.set_look()
+		dialogue.set_look({}, HeritageGuide.image({}))
 	else:
 		dialogue.set_look(ContentDB.person_look(who), ContentDB.person_image(who))
 
@@ -618,6 +648,7 @@ func _sentences(text: String) -> PackedStringArray:
 
 
 func _show_photo(site: Dictionary) -> void:
+	_displayed_site = site
 	var tex := ContentDB.site_image(site)
 	photo.texture = tex if tex else placeholder_texture
 	photo_title.text = str(site.get("ad", ""))
@@ -655,6 +686,16 @@ func _on_credits_pressed() -> void:
 
 func _go_to(scene_path: String) -> void:
 	if not ResourceLoader.exists(scene_path):
-		help_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)
+
+
+func _open_gallery(site: Dictionary) -> void:
+	dialogue.set_process_unhandled_input(false)
+	_exhibit.show_gallery(site)
+
+
+func _close_exhibit() -> void:
+	dialogue.set_process_unhandled_input(true)
+	_update_hint()

@@ -1,373 +1,416 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="Script" path="res://scenes/character/character.gd" id="1_char"]
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_passport"]
-bg_color = Color(0.16, 0.22, 0.38, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.85, 0.7, 0.35, 1)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+[ext_resource type="Script" path="res://scenes/character/character.gd" id="Script"]
+[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="Stage"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="Serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/Alegreya-Semibold.ttf" id="Semibold"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_photo"]
-bg_color = Color(0.93, 0.9, 0.82, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.85, 0.7, 0.35, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 10.0
-content_margin_top = 10.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
+[ext_resource type="Texture2D" path="res://assets/ui/pasaport_masasi.webp" id="DeskPhoto"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_body"]
-resource_local_to_scene = true
-bg_color = Color(0.2, 0.5, 0.7, 1)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
+[ext_resource type="Texture2D" path="res://assets/ui/parsomen.png" id="PassportPaper"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_head"]
-resource_local_to_scene = true
-bg_color = Color(0.95, 0.8, 0.65, 1)
-corner_radius_top_left = 35
-corner_radius_top_right = 35
-corner_radius_bottom_right = 35
-corner_radius_bottom_left = 35
+[sub_resource type="StyleBoxFlat" id="Cover"]
+bg_color = Color(0.255, 0.130, 0.138, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686, 0.518, 0.290, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hair"]
-resource_local_to_scene = true
-bg_color = Color(0.25, 0.15, 0.08, 1)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.969, 0.913, 0.777, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+shadow_size = 10
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="Portrait"]
+bg_color = Color(0.345, 0.208, 0.177, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
 
 [node name="Character" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_char")
+script = ExtResource("Script")
 
-[node name="Background" type="ColorRect" parent="."]
+
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.957, 0.925, 0.851, 1)
+texture = ExtResource("DeskPhoto")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Title" type="Label" parent="."]
+
+[node name="Page" type="CenterContainer" parent="."]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 24.0
-offset_bottom = 80.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 40
-text = "Gezgin Pasaportunu Hazırla"
-horizontal_alignment = 1
-
-[node name="Main" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -580.0
-offset_top = -240.0
-offset_right = 580.0
-offset_bottom = 230.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 32
-alignment = 1
-
-[node name="LookPanel" type="PanelContainer" parent="Main"]
-custom_minimum_size = Vector2(380, 0)
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="Main/LookPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
-
-[node name="LookBox" type="VBoxContainer" parent="Main/LookPanel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="LookTitle" type="Label" parent="Main/LookPanel/Margin/LookBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Görünüşünü seç"
-
-[node name="SkinRow" type="HBoxContainer" parent="Main/LookPanel/Margin/LookBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Main/LookPanel/Margin/LookBox/SkinRow"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Ten"
-
-[node name="Prev" type="Button" parent="Main/LookPanel/Margin/LookBox/SkinRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "<"
-
-[node name="Swatch" type="ColorRect" parent="Main/LookPanel/Margin/LookBox/SkinRow"]
-custom_minimum_size = Vector2(90, 48)
-layout_mode = 2
-
-[node name="Next" type="Button" parent="Main/LookPanel/Margin/LookBox/SkinRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = ">"
-
-[node name="HairRow" type="HBoxContainer" parent="Main/LookPanel/Margin/LookBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Main/LookPanel/Margin/LookBox/HairRow"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Saç"
-
-[node name="Prev" type="Button" parent="Main/LookPanel/Margin/LookBox/HairRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "<"
-
-[node name="Swatch" type="ColorRect" parent="Main/LookPanel/Margin/LookBox/HairRow"]
-custom_minimum_size = Vector2(90, 48)
-layout_mode = 2
-
-[node name="Next" type="Button" parent="Main/LookPanel/Margin/LookBox/HairRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = ">"
-
-[node name="OutfitRow" type="HBoxContainer" parent="Main/LookPanel/Margin/LookBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Label" type="Label" parent="Main/LookPanel/Margin/LookBox/OutfitRow"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "Kıyafet"
-
-[node name="Prev" type="Button" parent="Main/LookPanel/Margin/LookBox/OutfitRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "<"
-
-[node name="Swatch" type="ColorRect" parent="Main/LookPanel/Margin/LookBox/OutfitRow"]
-custom_minimum_size = Vector2(90, 48)
-layout_mode = 2
-
-[node name="Next" type="Button" parent="Main/LookPanel/Margin/LookBox/OutfitRow"]
-custom_minimum_size = Vector2(52, 48)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = ">"
-
-[node name="AccessoryNote" type="Label" parent="Main/LookPanel/Margin/LookBox"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Kültürel aksesuarlar yolculukta, doğru bilgiyle kazanılır."
-autowrap_mode = 3
-
-[node name="Passport" type="PanelContainer" parent="Main"]
-custom_minimum_size = Vector2(700, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_passport")
-
-[node name="Margin" type="MarginContainer" parent="Main/Passport"]
-layout_mode = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 24
-
-[node name="PassBox" type="VBoxContainer" parent="Main/Passport/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 18
-
-[node name="PassTitle" type="Label" parent="Main/Passport/Margin/PassBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 34
-text = "GEZGİN PASAPORTU"
-horizontal_alignment = 1
-
-[node name="PassRow" type="HBoxContainer" parent="Main/Passport/Margin/PassBox"]
-layout_mode = 2
-theme_override_constants/separation = 28
-
-[node name="Photo" type="PanelContainer" parent="Main/Passport/Margin/PassBox/PassRow"]
-layout_mode = 2
-size_flags_vertical = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_photo")
-
-[node name="Avatar" type="Control" parent="Main/Passport/Margin/PassBox/PassRow/Photo"]
-custom_minimum_size = Vector2(160, 200)
-layout_mode = 2
-
-[node name="Body" type="Panel" parent="Main/Passport/Margin/PassBox/PassRow/Photo/Avatar"]
-layout_mode = 0
-offset_left = 30.0
-offset_top = 110.0
-offset_right = 130.0
-offset_bottom = 200.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_body")
-
-[node name="Head" type="Panel" parent="Main/Passport/Margin/PassBox/PassRow/Photo/Avatar"]
-layout_mode = 0
-offset_left = 45.0
-offset_top = 30.0
-offset_right = 115.0
-offset_bottom = 100.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_head")
-
-[node name="Hair" type="Panel" parent="Main/Passport/Margin/PassBox/PassRow/Photo/Avatar"]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 22.0
-offset_right = 120.0
-offset_bottom = 56.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_hair")
-
-[node name="EyeLeft" type="ColorRect" parent="Main/Passport/Margin/PassBox/PassRow/Photo/Avatar"]
-layout_mode = 0
-offset_left = 62.0
-offset_top = 64.0
-offset_right = 70.0
-offset_bottom = 72.0
-color = Color(0.15, 0.1, 0.08, 1)
-
-[node name="EyeRight" type="ColorRect" parent="Main/Passport/Margin/PassBox/PassRow/Photo/Avatar"]
-layout_mode = 0
-offset_left = 90.0
-offset_top = 64.0
-offset_right = 98.0
-offset_bottom = 72.0
-color = Color(0.15, 0.1, 0.08, 1)
-
-[node name="Fields" type="VBoxContainer" parent="Main/Passport/Margin/PassBox/PassRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="NameLabel" type="Label" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 20
-text = "Gezgin adı (takma ad)"
-
-[node name="NameEdit" type="LineEdit" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-placeholder_text = "ör. Rüzgâr Gezgin"
-
-[node name="NameHint" type="Label" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 0.7)
-theme_override_font_sizes/font_size = 16
-text = "Gerçek adını yazma."
-
-[node name="CodeLabel" type="Label" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 20
-text = "Katılımcı kodu"
-
-[node name="CodeEdit" type="LineEdit" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-placeholder_text = "ör. A07"
-
-[node name="CodeHint" type="Label" parent="Main/Passport/Margin/PassBox/PassRow/Fields"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 0.7)
-theme_override_font_sizes/font_size = 16
-text = "Öğretmeninin verdiği kod."
-
-[node name="StampTitle" type="Label" parent="Main/Passport/Margin/PassBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 22
-text = "Damgalar"
-
-[node name="StampRow" type="HBoxContainer" parent="Main/Passport/Margin/PassBox"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="NoStamps" type="Label" parent="Main/Passport/Margin/PassBox/StampRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.93, 0.8, 0.45, 0.7)
-theme_override_font_sizes/font_size = 18
-text = "Henüz damga yok. Miras alanlarında doğru bilgiyle kazanılır."
-
-[node name="BottomBar" type="HBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -84.0
-offset_right = -40.0
-offset_bottom = -24.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 20
+mouse_filter = 2
 
-[node name="BackButton" type="Button" parent="BottomBar"]
-custom_minimum_size = Vector2(180, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Geri"
 
-[node name="InfoLabel" type="Label" parent="BottomBar"]
+[node name="Layout" type="Control" parent="Page"]
+custom_minimum_size = Vector2(1088, 616)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.6, 0.2, 0.15, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
 
-[node name="StartButton" type="Button" parent="BottomBar"]
-custom_minimum_size = Vector2(280, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Yolculuğa Başla"
+
+[node name="Title" type="Label" parent="Page/Layout"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 680.0
+offset_bottom = 79.0
+theme_override_colors/font_color = Color(0.976, 0.95, 0.884, 1)
+theme_override_font_sizes/font_size = 65
+theme_override_fonts/font = ExtResource("Serif")
+text = "Gezgin pasaportu"
+horizontal_alignment = 0
+
+
+[node name="SubTitle" type="Label" parent="Page/Layout"]
+offset_left = 2.0
+offset_top = 79.0
+offset_right = 760.0
+offset_bottom = 108.0
+theme_override_colors/font_color = Color(0.929, 0.864, 0.731, 1)
+theme_override_font_sizes/font_size = 17
+text = "Görünüşünü seç, pasaport bilgilerini tamamla."
+horizontal_alignment = 0
+
+
+[node name="Appearance" type="Panel" parent="Page/Layout"]
+offset_left = 0.0
+offset_top = 126.0
+offset_right = 392.0
+offset_bottom = 536.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Cover")
+
+
+[node name="PortraitTitle" type="Label" parent="Page/Layout/Appearance"]
+offset_left = 22.0
+offset_top = 8.0
+offset_right = 368.0
+offset_bottom = 47.0
+theme_override_colors/font_color = Color(0.976, 0.95, 0.884, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("Semibold")
+text = "Gezgin portresi"
+horizontal_alignment = 0
+
+
+[node name="PortraitFrame" type="Panel" parent="Page/Layout/Appearance"]
+offset_left = 20.0
+offset_top = 55.0
+offset_right = 372.0
+offset_bottom = 268.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Portrait")
+
+
+[node name="Avatar" type="SubViewportContainer" parent="Page/Layout/Appearance"]
+offset_left = 20.0
+offset_top = 55.0
+offset_right = 372.0
+offset_bottom = 268.0
+mouse_filter = 2
+script = ExtResource("Stage")
+display = "portrait"
+
+
+[node name="SkinRow" type="Control" parent="Page/Layout/Appearance"]
+offset_left = 21.0
+offset_top = 279.0
+offset_right = 371.0
+offset_bottom = 314.0
+mouse_filter = 2
+
+
+[node name="Label" type="Label" parent="Page/Layout/Appearance/SkinRow"]
+offset_left = 1.0
+offset_top = 0.0
+offset_right = 133.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.976, 0.95, 0.884, 1)
+theme_override_font_sizes/font_size = 17
+text = "Ten"
+horizontal_alignment = 0
+
+
+[node name="Prev" type="Button" parent="Page/Layout/Appearance/SkinRow"]
+offset_left = 173.0
+offset_top = 0.0
+offset_right = 213.0
+offset_bottom = 35.0
+text = "‹"
+tooltip_text = "Ten için önceki renk"
+
+
+[node name="Swatch" type="ColorRect" parent="Page/Layout/Appearance/SkinRow"]
+offset_left = 221.0
+offset_top = 5.0
+offset_right = 292.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+
+[node name="Next" type="Button" parent="Page/Layout/Appearance/SkinRow"]
+offset_left = 301.0
+offset_top = 0.0
+offset_right = 349.0
+offset_bottom = 35.0
+text = "›"
+tooltip_text = "Ten için sonraki renk"
+
+
+[node name="HairRow" type="Control" parent="Page/Layout/Appearance"]
+offset_left = 21.0
+offset_top = 319.0
+offset_right = 371.0
+offset_bottom = 354.0
+mouse_filter = 2
+
+
+[node name="Label" type="Label" parent="Page/Layout/Appearance/HairRow"]
+offset_left = 1.0
+offset_top = 0.0
+offset_right = 133.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.976, 0.95, 0.884, 1)
+theme_override_font_sizes/font_size = 17
+text = "Saç"
+horizontal_alignment = 0
+
+
+[node name="Prev" type="Button" parent="Page/Layout/Appearance/HairRow"]
+offset_left = 173.0
+offset_top = 0.0
+offset_right = 213.0
+offset_bottom = 35.0
+text = "‹"
+tooltip_text = "Saç için önceki renk"
+
+
+[node name="Swatch" type="ColorRect" parent="Page/Layout/Appearance/HairRow"]
+offset_left = 221.0
+offset_top = 5.0
+offset_right = 292.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+
+[node name="Next" type="Button" parent="Page/Layout/Appearance/HairRow"]
+offset_left = 301.0
+offset_top = 0.0
+offset_right = 349.0
+offset_bottom = 35.0
+text = "›"
+tooltip_text = "Saç için sonraki renk"
+
+
+[node name="OutfitRow" type="Control" parent="Page/Layout/Appearance"]
+offset_left = 21.0
+offset_top = 359.0
+offset_right = 371.0
+offset_bottom = 394.0
+mouse_filter = 2
+
+
+[node name="Label" type="Label" parent="Page/Layout/Appearance/OutfitRow"]
+offset_left = 1.0
+offset_top = 0.0
+offset_right = 133.0
+offset_bottom = 35.0
+theme_override_colors/font_color = Color(0.976, 0.95, 0.884, 1)
+theme_override_font_sizes/font_size = 17
+text = "Kıyafet"
+horizontal_alignment = 0
+
+
+[node name="Prev" type="Button" parent="Page/Layout/Appearance/OutfitRow"]
+offset_left = 173.0
+offset_top = 0.0
+offset_right = 213.0
+offset_bottom = 35.0
+text = "‹"
+tooltip_text = "Kıyafet için önceki renk"
+
+
+[node name="Swatch" type="ColorRect" parent="Page/Layout/Appearance/OutfitRow"]
+offset_left = 221.0
+offset_top = 5.0
+offset_right = 292.0
+offset_bottom = 30.0
+mouse_filter = 2
+
+
+[node name="Next" type="Button" parent="Page/Layout/Appearance/OutfitRow"]
+offset_left = 301.0
+offset_top = 0.0
+offset_right = 349.0
+offset_bottom = 35.0
+text = "›"
+tooltip_text = "Kıyafet için sonraki renk"
+
+
+[node name="Passport" type="Panel" parent="Page/Layout"]
+offset_left = 405.0
+offset_top = 126.0
+offset_right = 1088.0
+offset_bottom = 536.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+clip_contents = true
+
+
+[node name="PaperGrain" type="TextureRect" parent="Page/Layout/Passport"]
+offset_left = 7.0
+offset_right = 677.0
+offset_top = 7.0
+offset_bottom = 403.0
+texture = ExtResource("PassportPaper")
+modulate = Color(1, 1, 1, 0.22)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DocumentType" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 383.0
+offset_right = 645.0
+offset_bottom = 402.0
+theme_override_colors/font_color = Color(0.37, 0.29, 0.19, 1)
+theme_override_font_sizes/font_size = 14
+text = "MİRASIN İZİNDE  ·  OYUN PASAPORTU"
+horizontal_alignment = 2
+
+[node name="Personal" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 20.0
+offset_right = 643.0
+offset_bottom = 65.0
+theme_override_colors/font_color = Color(0.098, 0.164, 0.148, 1)
+theme_override_font_sizes/font_size = 35
+theme_override_fonts/font = ExtResource("Serif")
+text = "Gezgin bilgileri"
+horizontal_alignment = 0
+
+
+[node name="Rule" type="ColorRect" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 77.0
+offset_right = 645.0
+offset_bottom = 78.0
+mouse_filter = 2
+color = Color(0.76, 0.74, 0.64, 1)
+
+
+[node name="NameLabel" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 92.0
+offset_right = 645.0
+offset_bottom = 121.0
+theme_override_colors/font_color = Color(0.098, 0.164, 0.148, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_fonts/font = ExtResource("Semibold")
+text = "Gezgin adı"
+horizontal_alignment = 0
+
+
+[node name="NameEdit" type="LineEdit" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 124.0
+offset_right = 626.0
+offset_bottom = 176.0
+placeholder_text = "Örn. Rüzgâr Gezgin"
+theme_override_font_sizes/font_size = 20
+
+
+[node name="NameHint" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 179.0
+offset_right = 645.0
+offset_bottom = 205.0
+theme_override_colors/font_color = Color(0.263, 0.35, 0.316, 1)
+theme_override_font_sizes/font_size = 15
+text = "Gerçek adın yerine bir takma ad kullan."
+horizontal_alignment = 0
+
+
+[node name="CodeLabel" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 224.0
+offset_right = 645.0
+offset_bottom = 253.0
+theme_override_colors/font_color = Color(0.098, 0.164, 0.148, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_fonts/font = ExtResource("Semibold")
+text = "Katılımcı kodu"
+horizontal_alignment = 0
+
+
+[node name="CodeEdit" type="LineEdit" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 257.0
+offset_right = 626.0
+offset_bottom = 309.0
+placeholder_text = "Örn. A07"
+theme_override_font_sizes/font_size = 20
+
+
+[node name="CodeHint" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 312.0
+offset_right = 645.0
+offset_bottom = 338.0
+theme_override_colors/font_color = Color(0.263, 0.35, 0.316, 1)
+theme_override_font_sizes/font_size = 15
+text = "Öğretmeninin verdiği 2–6 harf veya rakam."
+horizontal_alignment = 0
+
+
+[node name="InfoLabel" type="Label" parent="Page/Layout/Passport"]
+offset_left = 38.0
+offset_top = 351.0
+offset_right = 645.0
+offset_bottom = 384.0
+theme_override_colors/font_color = Color(0.565, 0.206, 0.14, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 0
+
+
+[node name="BackButton" type="Button" parent="Page/Layout"]
+offset_left = 0.0
+offset_top = 556.0
+offset_right = 160.0
+offset_bottom = 610.0
+text = "‹  Geri"
+
+
+[node name="StartButton" type="Button" parent="Page/Layout"]
+offset_left = 782.0
+offset_top = 556.0
+offset_right = 1088.0
+offset_bottom = 610.0
+text = "Yolculuğa başla  ›"
+theme_type_variation = &"PrimaryButton"

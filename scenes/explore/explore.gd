@@ -24,9 +24,6 @@ extends Control
 @export var placeholder_texture: Texture2D
 ## Ülke haritasının genişliği (metre). Büyütünce alanlar birbirinden uzaklaşır.
 @export var world_width: float = 1000.0
-## Alanlar (ve giriş yeri) arasında en az bu kadar metre olur; birbirine çok yakın olanlar itilir
-## (ör. Roma'daki gar ile Kolezyum). Gerçek konumdan biraz kayabilirler.
-@export var min_gap: float = 62.0
 ## Karakterle konuşma uzaklığı ve konuşma balonunun çıktığı uzaklık (metre).
 @export var talk_distance: float = 5.0
 @export var bubble_distance: float = 12.0
@@ -34,6 +31,9 @@ extends Control
 @export var person_scale: float = 1.3
 
 const LAND_H := 1.2
+const SITE_LOAD_RADIUS := 340.0
+const SITE_UNLOAD_RADIUS := 460.0
+const SITE_SCAN_INTERVAL := 0.2
 const ENTRY_NAMES := {"havalimani": "Havalimanı", "sinir_kapisi": "Sınır kapısı", "gar": "Gar", "liman": "Liman"}
 
 var _sites: Array[Dictionary] = []
@@ -43,9 +43,13 @@ var _npc_pos: Array[Vector3] = []        # karakterin durduğu yer
 var _npcs: Array = []                    # Chibi3D ya da null
 var _people: Array[Dictionary] = []
 var _boards: Array[Dictionary] = []
+var _site_roots: Array[Node3D] = []
+var _site_rows: Array[Button] = []
+var _site_scan_time := 0.0
 var _names: Array[Label3D] = []          # alanların uzaktan görünen adları
 var _entry: Dictionary = {}
 var _entry_pos: Vector3
+var _entry_anchor: Vector3
 var _guide_pos: Vector3
 var _guide: Chibi3D
 var _guide_name: String = "Rehber"
@@ -53,6 +57,7 @@ var _country_polys: Array[PackedVector2Array] = []
 var _view_rect: Rect2
 var _busy: bool = false
 var _paused: bool = false
+var _pinned_site := -1
 var _target_kind: int = -2               # -1 rehber, 0.. alan, -2 yok
 var _arrow_angle: float = 0.0
 
@@ -64,11 +69,12 @@ var camera: Camera3D
 var beacon: MeshInstance3D
 
 @onready var world: ExploreWorld3D = $World
+@onready var minimap: WorldMap = $Minimap
 @onready var title_label: Label = $TaskPanel/Margin/Box/Title
 @onready var progress_label: Label = $TaskPanel/Margin/Box/Progress
-@onready var site_list: VBoxContainer = $TaskPanel/Margin/Box/SiteList
-@onready var compass_label: Label = $Compass/Label
-@onready var compass_arrow: Control = $Compass/Arrow
+@onready var site_list: VBoxContainer = $TaskPanel/Margin/Box/SiteScroll/SiteList
+@onready var compass_label: Label = $Compass/Row/Label
+@onready var compass_arrow: Control = $Compass/Row/Arrow
 @onready var hint_label: Label = $HintLabel
 @onready var capture_label: Label = $CaptureLabel
 @onready var crosshair: Control = $Crosshair
@@ -81,7 +87,27 @@ var beacon: MeshInstance3D
 @onready var fade: ColorRect = $Fade
 
 
+var _exhibit := HeritageExhibit.new()
+var _displayed_site: Dictionary
+
 func _ready() -> void:
+	add_child(_exhibit)
+	_exhibit.dismissed.connect(_close_exhibit)
+	$TaskPanel/Margin/Box/Backpack.pressed.connect(_open_backpack)
+	var toggle: Button = $TaskPanel/Margin/Box/ListToggle
+	var scroll: ScrollContainer = $TaskPanel/Margin/Box/SiteScroll
+	toggle.toggled.connect(func(open: bool) -> void:
+		scroll.visible = open
+		if open:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		toggle.text = "Durakları gizle  [L]" if open else "Durakları göster  [L]"
+		$TaskPanel.reset_size.call_deferred()
+	)
+	var gallery_button := Button.new()
+	gallery_button.text = "Fotoğraf galerisi"
+	$PhotoCard/Margin/Box.add_child(gallery_button)
+	gallery_button.pressed.connect(func(): _open_gallery(_displayed_site))
+
 	Hud.show_bar(true)
 	GameState.current_scene = scene_file_path
 	$Buttons/RoomButton.pressed.connect(_on_room_pressed)
@@ -100,22 +126,30 @@ func _ready() -> void:
 	Dokular.enabled = bool(_rule("realistic_textures", true))
 	# 1) Dünya: ülke kabartması, deniz, gökyüzü, sis, ağaçlar
 	_focus(country_id)
+	_setup_minimap(country_id)
 	world.world_width = world_width
+	world.min_units_per_degree = _site_projection_scale()
 	world.land_height = LAND_H
 	world.neighbor_height = 0.5
 	world.tree_count = 4200
 	world.tree_scale = 7.0
+	if country_id in ["EGY", "JOR"]:
+		world.land_color = Color("#c4a27a")
+		world.land_texture = "toprak"
+		world.tree_count = 0
 	world.clear_radius = 46.0
-	world.sea_size = world_width * 5.0
 	world.wave_height = 0.25
-	world.fog_density = 0.0022
+	world.fog_density = 0.0015
 	world.make_camera = false
 	world.prepare(_view_rect)
-	_entry_pos = world.to_world(_entry["lonlat"])
-	_place_sites()
-	world.clear_spots.assign([_entry["lonlat"]])
-	for p in _site_pos:
-		world.clear_spots.append(world.to_lonlat(p))
+	world.sea_size = maxf(world_width, world.projected_span(_view_rect)) * 2.6
+	_entry_anchor = world.to_world(_entry["lonlat"])
+	for site in _sites:
+		_site_pos.append(world.to_world(_lonlat(site)))
+	_entry_pos = _entry_layout_position()
+	world.clear_spots.assign([world.to_lonlat(_entry_pos)])
+	for site in _sites:
+		world.clear_spots.append(_lonlat(site))
 	world.build(country_id, _view_rect, _country_polys)
 	var floor_body := StaticBody3D.new()
 	var floor_shape := CollisionShape3D.new()
@@ -134,6 +168,7 @@ func _ready() -> void:
 
 	# 3) Gezgin (birinci şahıs)
 	_build_player()
+	_sync_site_details(body.position)
 	_refresh()
 	await get_tree().process_frame
 	var tw := create_tween()
@@ -159,6 +194,17 @@ func _short(site: Dictionary) -> String:
 
 
 ## Ülkenin giriş yerini ve miras alanlarını içeren parçalarını seçer (denizaşırı topraklar hariç).
+func _site_projection_scale() -> float:
+	var factor := cos(deg_to_rad(_view_rect.get_center().y))
+	var smallest := INF
+	for i in _sites.size():
+		for j in range(i + 1, _sites.size()):
+			var delta := (_lonlat(_sites[i]) - _lonlat(_sites[j])) * Vector2(factor, 1)
+			if delta.length() > 0.0001:
+				smallest = minf(smallest, delta.length())
+	return clampf(56.0 / smallest, 490.0, 22000.0)
+
+
 func _focus(country_id: String) -> void:
 	var c := ContentDB.get_country(country_id)
 	var points: Array[Vector2] = [_entry["lonlat"]]
@@ -181,39 +227,195 @@ func _focus(country_id: String) -> void:
 	_view_rect = rect.grow(maxf(rect.size.x, rect.size.y) * 0.1)
 
 
+func _setup_minimap(country_id: String) -> void:
+	minimap.selected_id = country_id
+	minimap.markers = _map_pins()
+	minimap.resized.connect(_focus_minimap)
+	_focus_minimap.call_deferred()
+	var open_map := Button.new()
+	open_map.name = "OpenMap"
+	open_map.text = "Haritayı büyüt  [M]"
+	open_map.focus_mode = Control.FOCUS_NONE
+	open_map.add_theme_font_size_override("font_size", 15)
+	add_child(open_map)
+	move_child(open_map, minimap.get_index() + 1)
+	open_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	open_map.offset_left = -316.0
+	open_map.offset_right = -16.0
+	open_map.offset_top = 290.0
+	open_map.offset_bottom = 324.0
+	open_map.pressed.connect(_toggle_big_map)
+
+
+## Haritadaki numaralı duraklar: numara = durak sırası; renk = durum (hedef, çözüldü, açık, kilitli).
+func _map_pins() -> Array:
+	var pins: Array = []
+	for i in _sites.size():
+		var state := "acik"
+		if GameState.is_site_completed(str(_sites[i]["id"])):
+			state = "bitti"
+		elif _target_kind == i:
+			state = "hedef"
+		elif not _is_unlocked(i):
+			state = "kilitli"
+		pins.append({"lonlat": _lonlat(_sites[i]), "number": i + 1, "state": state})
+	pins.append({"lonlat": _entry["lonlat"], "number": 0, "state": "giris"})
+	return pins
+
+
+# --- Büyük harita (M) -----------------------------------------------------------------
+
+var _big_map_layer: Control
+var _big_map: WorldMap
+var _big_legend: VBoxContainer
+
+
+func _big_map_open() -> bool:
+	return _big_map_layer != null and _big_map_layer.visible
+
+
+func _toggle_big_map() -> void:
+	if _big_map_layer == null:
+		_build_big_map()
+	_big_map_layer.visible = not _big_map_layer.visible
+	if _big_map_layer.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_update_big_map()
+		_big_map.focus_rect.call_deferred(_view_rect, 0.9)
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _build_big_map() -> void:
+	_big_map_layer = Control.new()
+	_big_map_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_big_map_layer.theme = JournalTheme.make_theme()
+	add_child(_big_map_layer)
+	move_child(_big_map_layer, fade.get_index())
+	var dim := ColorRect.new()
+	dim.color = Color(0.08, 0.05, 0.03, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_big_map_layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_big_map_layer.add_child(center)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", JournalTheme.table(20, 16))
+	center.add_child(card)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	card.add_child(outer)
+	var title := Label.new()
+	title.text = "%s · Keşif haritası" % ContentDB.country_name(GameState.country_id)
+	title.add_theme_font_override("font", JournalTheme.TITLE)
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", JournalTheme.INK_RED)
+	outer.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	outer.add_child(row)
+	_big_map = WorldMap.new()
+	_big_map.interactive = false
+	_big_map.atlas_style = true
+	_big_map.inset = true
+	_big_map.show_selected_pin = false
+	_big_map.max_zoom = 400.0
+	_big_map.custom_minimum_size = Vector2(760, 500)
+	_big_map.selected_id = GameState.country_id
+	row.add_child(_big_map)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 300
+	side.add_theme_constant_override("separation", 6)
+	row.add_child(side)
+	var legend_title := Label.new()
+	legend_title.text = "Duraklar"
+	legend_title.add_theme_font_override("font", JournalTheme.EMPHASIS)
+	legend_title.add_theme_font_size_override("font_size", 22)
+	legend_title.add_theme_color_override("font_color", JournalTheme.INK)
+	side.add_child(legend_title)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 330
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side.add_child(scroll)
+	_big_legend = VBoxContainer.new()
+	_big_legend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_big_legend.add_theme_constant_override("separation", 2)
+	scroll.add_child(_big_legend)
+	var key := RichTextLabel.new()
+	key.bbcode_enabled = true
+	key.fit_content = true
+	key.scroll_active = false
+	key.add_theme_font_size_override("normal_font_size", 15)
+	key.add_theme_color_override("default_color", JournalTheme.INK_SOFT)
+	key.text = "[color=#f2b632]●[/color] Sıradaki hedef    [color=#3f8a5a]●[/color] Çözüldü\n[color=#c9b98f]●[/color] Açık    [color=#a59c8c]●[/color] Kilitli    [color=#4fb3bf]●[/color] Giriş (0)"
+	side.add_child(key)
+	var close := Button.new()
+	close.text = "Haritayı kapat  [M]"
+	close.custom_minimum_size.y = 42
+	close.pressed.connect(_toggle_big_map)
+	side.add_child(close)
+	_big_map_layer.hide()
+
+
+func _update_big_map() -> void:
+	if not _big_map_open():
+		return
+	_big_map.markers = _map_pins()
+	_big_map.traveler_lonlat = minimap.traveler_lonlat
+	_big_map.traveler_direction = minimap.traveler_direction
+	_big_map.traveler_text = "Sen buradasın"
+	for child in _big_legend.get_children():
+		child.queue_free()
+	for i in _sites.size():
+		var row := Button.new()
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.custom_minimum_size.y = 30
+		row.focus_mode = Control.FOCUS_NONE
+		row.add_theme_font_size_override("font_size", 16)
+		var completed := GameState.is_site_completed(str(_sites[i]["id"]))
+		var state := "hedef" if _target_kind == i else ("bitti" if completed else ("acik" if _is_unlocked(i) else "kilitli"))
+		row.text = "%d. %s%s" % [i + 1, _short(_sites[i]), "  ✓" if completed else ""]
+		_style_row(row, state)
+		row.pressed.connect(func(): _pin_site(i); _update_big_map())
+		_big_legend.add_child(row)
+
+
+func _focus_minimap() -> void:
+	minimap.focus_rect(_view_rect, 0.92)
+
+
 # --- Dünyayı kurma -------------------------------------------------------------------
 
-## Alanların dünyadaki yeri: gerçek konum; birbirine (ya da giriş yerine) çok yakın olanlar itilir.
-func _place_sites() -> void:
-	_site_pos.clear()
-	for site in _sites:
-		_site_pos.append(world.to_world(_lonlat(site)))
-	for step in 60:
-		var moved := false
-		for i in _site_pos.size():
-			var push := Vector3.ZERO
-			var others: Array[Vector3] = [_entry_pos]
-			for j in _site_pos.size():
-				if j != i:
-					others.append(_site_pos[j])
-			for o in others:
-				var d := _site_pos[i] - o
-				d.y = 0
-				var len := d.length()
-				if len < min_gap:
-					var dir := d.normalized() if len > 0.01 else Vector3(cos(i * 2.4), 0, sin(i * 2.4))
-					push += dir * (min_gap - len) * (0.6 if o == _entry_pos else 0.5)
-			if push != Vector3.ZERO:
-				var cand := _site_pos[i] + push
-				# Denize itilecekse yön değiştirerek karada kalmaya çalış
-				for k in 8:
-					if _on_land_poly(cand):
-						break
-					cand = _site_pos[i] + push.rotated(Vector3.UP, (k + 1) * 0.6 * (1 if k % 2 == 0 else -1))
-				_site_pos[i] = cand
-				moved = true
-		if not moved:
-			break
+## Aynı şehirde giriş dekoru anıtın üstüne gelirse yakındaki boş bir alana alınır.
+## Miras modellerinin ve veri dosyasındaki giriş koordinatlarının yeri korunur.
+func _entry_layout_position() -> Vector3:
+	const CLEARANCE := 64.0
+	var nearest := _entry_anchor
+	var distance := INF
+	for site_position in _site_pos:
+		var gap := _entry_anchor.distance_to(site_position)
+		if gap < distance:
+			distance = gap
+			nearest = site_position
+	if distance >= CLEARANCE:
+		return _entry_anchor
+	var away := (_entry_anchor - nearest).normalized() if distance > 0.01 else Vector3.FORWARD
+	var fallback := _entry_anchor
+	for ring in range(1, 4):
+		for i in 16:
+			var angle := TAU * float(i) / 16.0
+			var candidate := _entry_anchor + away.rotated(Vector3.UP, angle) * CLEARANCE * ring
+			var clear := true
+			for site_position in _site_pos:
+				if candidate.distance_to(site_position) < CLEARANCE:
+					clear = false
+					break
+			if clear and _on_land_poly(candidate):
+				return candidate
+			if clear and fallback == _entry_anchor:
+				fallback = candidate
+	return fallback
 
 
 func _on_land_poly(p: Vector3) -> bool:
@@ -231,26 +433,14 @@ func _build_sites() -> void:
 		var pos := _site_pos[i]
 		var to_prev := prev - pos
 		to_prev.y = 0
-		var front := to_prev.normalized() if to_prev.length() > 1.0 else Vector3(0, 0, 1)
+		var front := to_prev.normalized() if to_prev.length_squared() > 1.0 else Vector3.BACK
 		_site_front.append(front)
-		var model := Landmarks.build(str(site["id"]))
-		model.position = pos
-		model.rotation.y = atan2(front.x, front.z)
-		world.add_child(model)
 		var side := front.cross(Vector3.UP).normalized()
-		var npc_at := pos + front * 15.5 + side * 2.5
-		_npc_pos.append(npc_at)
-		var person := ContentDB.person_for_site(str(site["id"]))
-		_people.append(person)
-		if person.is_empty():
-			_npcs.append(null)
-		else:
-			var npc := world.add_person(ContentDB.person_look(person), Vector2.ZERO)
-			npc.position = npc_at
-			npc.scale = Vector3.ONE * person_scale
-			npc.face(front)
-			_npcs.append(npc)
-		_boards.append(_add_board(site, pos + front * 15.0 - side * 3.5, front))
+		_npc_pos.append(pos + front * 15.5 + side * 2.5)
+		_people.append(ContentDB.person_for_site(str(site["id"])))
+		_npcs.append(null)
+		_boards.append({})
+		_site_roots.append(null)
 		var name := Label3D.new()
 		name.text = _short(site).get_slice(",", 0)
 		name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -262,19 +452,96 @@ func _build_sites() -> void:
 		name.modulate = Color(1, 0.95, 0.82)
 		name.outline_modulate = Color(0.25, 0.13, 0.05)
 		name.position = pos + Vector3(0, 30, 0)
+		# Ad etiketi hedef ışık sütununun ve uzaktaki yapıların üstünde okunaklı kalsın.
+		name.no_depth_test = true
+		name.render_priority = 10
+		name.outline_render_priority = 9
+		name.hide()
 		world.add_child(name)
 		_names.append(name)
+
+		var row := Button.new()
+		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row.pressed.connect(_pin_site.bind(i))
+		row.add_theme_font_size_override("font_size", 16)
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		row.custom_minimum_size.y = 32
+		row.focus_mode = Control.FOCUS_NONE
+		site_list.add_child(row)
+		_site_rows.append(row)
 		prev = pos
+
+
+## Durak verileri, harita iğneleri ve hedefler sahne nesnelerinden bağımsızdır.
+func _sync_site_details(at: Vector3) -> void:
+	for i in _site_pos.size():
+		var offset := at - _site_pos[i]
+		var distance_sq := Vector2(offset.x, offset.z).length_squared()
+		if _site_roots[i] == null and distance_sq < SITE_LOAD_RADIUS * SITE_LOAD_RADIUS:
+			_load_site_details(i)
+		elif _site_roots[i] != null and distance_sq > SITE_UNLOAD_RADIUS * SITE_UNLOAD_RADIUS:
+			_site_roots[i].queue_free()
+			_site_roots[i] = null
+			_npcs[i] = null
+			_boards[i] = {}
+
+
+func _load_site_details(i: int) -> void:
+	var site := _sites[i]
+	var pos := _site_pos[i]
+	var front := _site_front[i]
+	var root := Node3D.new()
+	world.add_child(root)
+	_site_roots[i] = root
+	var model := Landmarks.build(str(site["id"]), str(site.get("model_profili", "")))
+	model.position = pos
+	model.rotation.y = atan2(front.x, front.z)
+	root.add_child(model)
+	if not _on_land_poly(pos):
+		# Ada sınırı harita verisinde yoksa yapının altına küçük bir zemin ekle.
+		var base := CylinderMesh.new()
+		base.top_radius = 19.0
+		base.bottom_radius = 17.0
+		base.height = LAND_H + 0.25
+		var shore := MeshInstance3D.new()
+		shore.mesh = base
+		shore.material_override = Landmarks.mat(Color("#a7a18e"))
+		shore.position.y = -base.height * 0.5 - 0.035
+		model.add_child(shore)
+	if not _people[i].is_empty():
+		var npc := world.add_person(ContentDB.person_look(_people[i]), Vector2.ZERO)
+		npc.reparent(root, false)
+		npc.position = _npc_pos[i]
+		npc.scale = Vector3.ONE * person_scale
+		npc.face(front)
+		_npcs[i] = npc
+	var side := front.cross(Vector3.UP).normalized()
+	_boards[i] = _add_board(root, site, pos + front * 15.0 - side * 3.5, front)
+	HeritageMarket.add_stalls(root, pos + front * 11.0 + side * 11.0, front, site)
+	_update_site_details(i, GameState.is_site_completed(str(site["id"])), _is_unlocked(i))
+
+
+func _update_site_details(i: int, completed: bool, unlocked: bool) -> void:
+	if _site_roots[i] == null:
+		return
+	if _npcs[i] != null:
+		_npcs[i].visible = unlocked or completed
+	var board := _boards[i]
+	var pic := board["pic"] as Sprite3D
+	if pic:
+		pic.modulate = Color.WHITE if unlocked or completed else Color(0.62, 0.55, 0.45)
+	(board["stamp"] as Sprite3D).visible = completed
+	(board["lock"] as Node3D).visible = not (unlocked or completed)
 
 
 ## Otantik bilgi panosu: taş kaide, oymalı ahşap direkler, küçük kiremit çatı, eski parşömen
 ## üstünde iğneli fotoğraf, mürekkeple yazılmış ad. Alan çözülünce pasaport damgası basılır,
 ## kilitliyken önüne "Kilitli" levhası asılır.
-func _add_board(site: Dictionary, at: Vector3, front: Vector3) -> Dictionary:
+func _add_board(parent: Node3D, site: Dictionary, at: Vector3, front: Vector3) -> Dictionary:
 	var root := Node3D.new()
 	root.position = at
 	root.rotation.y = atan2(front.x, front.z)
-	world.add_child(root)
+	parent.add_child(root)
 	var wood := Landmarks.mat(Color(0.40, 0.26, 0.15))
 	var dark_wood := Landmarks.mat(Color(0.30, 0.19, 0.11))
 	_board_box(root, Vector3(3.0, 0.4, 0.7), Vector3(0, 0.2, 0), Landmarks.mat(Landmarks.TAS))
@@ -307,45 +574,56 @@ func _add_board(site: Dictionary, at: Vector3, front: Vector3) -> Dictionary:
 	paper.shaded = true
 	paper.render_priority = 1
 	root.add_child(paper)
-	# Fotoğraf: beyaz kenarlı baskı, hafif eğik, iki raptiye
+	# Fotoğrafı bulunan alanlar baskı panosunu, diğerleri UNESCO tanıtım kartını kullanır.
 	var tex := ContentDB.site_image(site)
-	if tex == null:
-		tex = placeholder_texture
-	var holder := Node3D.new()
-	holder.position = Vector3(0, 2.78, 0.04)
-	holder.rotation_degrees.z = -1.8
-	root.add_child(holder)
-	var pw := 1.7
-	var ph := 1.0
+	var pic: Sprite3D
 	if tex:
-		var sz := tex.get_size()
-		var k := minf(pw / sz.x, ph / sz.y)
-		pw = sz.x * k
-		ph = sz.y * k
-	var print_bg := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(pw + 0.12, ph + 0.12)
-	print_bg.mesh = qm
-	print_bg.material_override = Landmarks.mat(Color(0.97, 0.95, 0.9), 0.9, false, "plain")
-	holder.add_child(print_bg)
-	var pic := Sprite3D.new()
-	pic.texture = tex
-	pic.shaded = false
-	pic.double_sided = false
-	pic.render_priority = 2
-	if tex:
-		pic.pixel_size = pw / tex.get_size().x
-	pic.position = Vector3(0, 0, 0.01)
-	holder.add_child(pic)
-	for x in [-pw / 2.0 + 0.02, pw / 2.0 - 0.02]:
-		var pin := MeshInstance3D.new()
-		var pm := SphereMesh.new()
-		pm.radius = 0.045
-		pm.height = 0.09
-		pin.mesh = pm
-		pin.material_override = Landmarks.mat(Color(0.7, 0.12, 0.1), 0.4, false, "plain")
-		pin.position = Vector3(x, ph / 2.0 + 0.02, 0.03)
-		holder.add_child(pin)
+		var holder := Node3D.new()
+		holder.position = Vector3(0, 2.78, 0.04)
+		holder.rotation_degrees.z = -1.8
+		root.add_child(holder)
+		var pw := 1.7
+		var ph := 1.0
+		if tex:
+			var sz := tex.get_size()
+			var k := minf(pw / sz.x, ph / sz.y)
+			pw = sz.x * k
+			ph = sz.y * k
+		var print_bg := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(pw + 0.12, ph + 0.12)
+		print_bg.mesh = qm
+		print_bg.material_override = Landmarks.mat(Color(0.97, 0.95, 0.9), 0.9, false, "plain")
+		holder.add_child(print_bg)
+		pic = Sprite3D.new()
+		pic.texture = tex
+		pic.shaded = false
+		pic.double_sided = false
+		pic.render_priority = 2
+		if tex:
+			pic.pixel_size = pw / tex.get_size().x
+		pic.position = Vector3(0, 0, 0.01)
+		holder.add_child(pic)
+		for x in [-pw / 2.0 + 0.02, pw / 2.0 - 0.02]:
+			var pin := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = 0.045
+			pm.height = 0.09
+			pin.mesh = pm
+			pin.material_override = Landmarks.mat(Color(0.7, 0.12, 0.1), 0.4, false, "plain")
+			pin.position = Vector3(x, ph / 2.0 + 0.02, 0.03)
+			holder.add_child(pin)
+	else:
+		var catalog_label := Label3D.new()
+		catalog_label.text = "UNESCO\n%s" % str(site.get("tur", "Dünya Mirası")).to_upper()
+		catalog_label.font = JournalTheme.font("Bold")
+		catalog_label.font_size = 63
+		catalog_label.pixel_size = 0.0027
+		catalog_label.outline_size = 0
+		catalog_label.modulate = JournalTheme.INK_SOFT
+		catalog_label.position = Vector3(0, 2.78, 0.05)
+		catalog_label.render_priority = 3
+		root.add_child(catalog_label)
 	# Mürekkeple ad ve alt satır (şehir · Dünya Mirası yılı)
 	var label := Label3D.new()
 	label.text = _short(site).get_slice(",", 0)
@@ -366,7 +644,7 @@ func _add_board(site: Dictionary, at: Vector3, front: Vector3) -> Dictionary:
 		bits.append(str(site["sehir"]))
 	if str(site.get("unesco_yili", "")) != "":
 		bits.append("Dünya Mirası %s" % str(site["unesco_yili"]))
-	sub.text = " · ".join(bits)
+	sub.text = " · ".join(bits) + "\nG · Fotoğraf galerisi"
 	sub.font = JournalTheme.font("Italic")
 	sub.font_size = 48
 	sub.outline_size = 0
@@ -419,7 +697,7 @@ func _build_entry() -> void:
 	var dir := first - _entry_pos
 	dir.y = 0
 	var front := dir.normalized() if dir.length() > 1.0 else Vector3(0, 0, -1)
-	var model := Landmarks.build_entry(str(_entry["tur"]) if str(_entry["tur"]) != "" else "havalimani")
+	var model := Landmarks.build_entry(str(_entry["tur"]), str(GameState.transport.get("vehicle_id", "")))
 	model.position = _entry_pos
 	model.rotation.y = atan2(front.x, front.z)
 	world.add_child(model)
@@ -455,10 +733,10 @@ func _build_paths() -> void:
 		var len := a.distance_to(b)
 		var dir := (b - a).normalized()
 		var side := dir.cross(Vector3.UP).normalized() * 1.6
-		var n := int(len / 3.0)
+		var n := clampi(ceili(len / 3.0), 1, 180)
 		for s in n:
-			var p0 := a + dir * (s * 3.0)
-			var p1 := a + dir * minf(len, s * 3.0 + 3.1)
+			var p0 := a.lerp(b, float(s) / n)
+			var p1 := a.lerp(b, float(s + 1) / n)
 			if not _on_land(p0) or not _on_land(p1):
 				continue
 			any = true
@@ -494,6 +772,7 @@ func _build_beacon() -> void:
 	mat.albedo_color = Color(1.0, 0.75, 0.2, 0.25)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.disable_fog = true
+	mat.render_priority = -1
 	beacon.material_override = mat
 	beacon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(beacon)
@@ -509,7 +788,14 @@ func _build_player() -> void:
 	_load_settings()
 	var look := _guide_pos - _entry_pos
 	var start := _entry_pos + look.normalized() * 26.0 if look.length() > 1.0 else _entry_pos
-	body.position = Vector3(start.x, LAND_H + 0.05, start.z)
+	var arrival := Marker3D.new()
+	arrival.name = "VarisNoktasi"
+	arrival.position = Vector3(start.x, LAND_H + 0.05, start.z)
+	world.add_child(arrival)
+	var facing := Vector3(_guide_pos.x, arrival.global_position.y, _guide_pos.z)
+	if not facing.is_equal_approx(arrival.global_position):
+		arrival.look_at(facing)
+	body.global_transform = arrival.global_transform
 	body.look_at_point(_guide_pos)
 
 
@@ -518,7 +804,7 @@ func _build_player() -> void:
 func _physics_process(_delta: float) -> void:
 	if body == null:
 		return
-	body.frozen = _busy or _paused
+	body.frozen = _busy or _paused or _exhibit.visible or Hud.is_alert_open() or _big_map_open()
 	if body.position.y < LAND_H - 0.5:   # zeminden düşerse geri koy
 		body.position.y = LAND_H + 0.05
 		body.velocity.y = 0
@@ -541,7 +827,7 @@ func _rule(key: String, fallback: Variant) -> Variant:
 	return fallback if v == null else v
 
 
-## Saklanacak yerler: alanların çevresi (meydanın hemen dışı) ve yolların kenarı; sadece karada.
+## Saklanacak yerler giriş ve miras alanlarının yürünebilir yakın çevresidir.
 func _hide_spots(count: int, seed_text: String, min_gap_m: float) -> Array[Vector3]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(GameState.country_id + seed_text)
@@ -552,20 +838,10 @@ func _hide_spots(count: int, seed_text: String, min_gap_m: float) -> Array[Vecto
 	while out.size() < count and tries < count * 60:
 		tries += 1
 		var p: Vector3
-		if rng.randf() < 0.55 and not _site_pos.is_empty():
-			# bir alanın çevresinde (yapının arkası, yanları)
-			var c: Vector3 = _site_pos[rng.randi() % _site_pos.size()]
-			var ang := rng.randf() * TAU
-			p = c + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(19.0, 34.0)
-		else:
-			# iki durak arasındaki yolun kenarında
-			var i := rng.randi() % anchors.size()
-			var j := (i + 1) % anchors.size()
-			var a: Vector3 = anchors[i]
-			var b: Vector3 = anchors[j]
-			var t := rng.randf_range(0.2, 0.8)
-			var side := (b - a).cross(Vector3.UP).normalized()
-			p = a.lerp(b, t) + side * rng.randf_range(-18.0, 18.0)
+		var center := anchors[rng.randi_range(0, anchors.size() - 1)]
+		var angle := rng.randf_range(0.0, TAU)
+		var radius := rng.randf_range(21.0, 46.0)
+		p = center + Vector3(cos(angle), 0, sin(angle)) * radius
 		p.y = LAND_H
 		if not _on_land_poly(p):
 			continue
@@ -666,10 +942,7 @@ func _build_surprises() -> void:
 
 ## Sürpriz soru havuzu: ülke soruları + o ülkenin bütün miras alanı soruları (karışık, ama her seferinde aynı sıra).
 func _surprise_pool() -> Array:
-	var pool: Array = []
-	pool.append_array(ContentDB.questions_for_country(GameState.country_id))
-	for site in _sites:
-		pool.append_array(ContentDB.questions_for_site(str(site["id"])))
+	var pool: Array = ContentDB.questions_for_country(GameState.country_id).duplicate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(GameState.country_id + "havuz")
 	for i in range(pool.size() - 1, 0, -1):
@@ -761,8 +1034,21 @@ func _show_toast(text: String) -> void:
 func _process(_delta: float) -> void:
 	if body == null:
 		return
-	# Karakterler gezgine döner
 	var me := body.position
+	_site_scan_time += _delta
+	if _site_scan_time >= SITE_SCAN_INTERVAL and not _busy and not _paused and not _exhibit.visible:
+		_site_scan_time = 0.0
+		_sync_site_details(me)
+	# Karakterler gezgine döner.
+	minimap.visible = not photo_card.visible and not _paused and not _big_map_open()
+	if has_node("OpenMap"):
+		get_node("OpenMap").visible = minimap.visible and not _exhibit.visible
+	var lonlat := world.to_lonlat(me)
+	var forward := -body.global_transform.basis.z
+	var direction := Vector2(forward.x, forward.z).normalized()
+	if minimap.visible and (minimap.traveler_lonlat.distance_to(lonlat) > 0.006 or minimap.traveler_direction.dot(direction) < 0.997):
+		minimap.traveler_lonlat = lonlat
+		minimap.traveler_direction = direction
 	for i in _npcs.size():
 		if _npcs[i] != null and me.distance_to(_npc_pos[i]) < bubble_distance:
 			_npcs[i].face(me - _npc_pos[i])
@@ -775,8 +1061,8 @@ func _process(_delta: float) -> void:
 		_names[i].visible = i == _target_kind or (d > 45.0 and d < 260.0)
 	_update_bubble()
 	_update_hint()
-	capture_label.visible = not _busy and not _paused and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	crosshair.visible = not _busy and not _paused and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	capture_label.visible = not _busy and not _paused and not _exhibit.visible and not ($TaskPanel/Margin/Box/ListToggle as Button).button_pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	crosshair.visible = not _busy and not _paused and not _exhibit.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 ## Gezgin karada mı? (Giriş yeri ve alanların çevresi her zaman yürünebilir.)
@@ -790,22 +1076,112 @@ func _on_land(p: Vector3) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _exhibit.visible or Hud.is_alert_open():
+		return
+	if _big_map_open():
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_M, KEY_ESCAPE]:
+			get_viewport().set_input_as_handled()
+			_toggle_big_map()
+		return
+	if not _busy and not _paused and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_L:
+			var toggle := $TaskPanel/Margin/Box/ListToggle as Button
+			toggle.button_pressed = not toggle.button_pressed
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_M:
+			_toggle_big_map()
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_B:
+			_open_backpack()
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode in [KEY_G, KEY_F, KEY_Y]:
+			var site_index := _nearby(24.0)
+			if site_index >= 0:
+				get_viewport().set_input_as_handled()
+				if event.physical_keycode == KEY_G:
+					_open_gallery(_sites[site_index])
+				else:
+					_exhibit.show_market(_sites[site_index], event.physical_keycode == KEY_Y)
+					Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				return
 	if event.is_action_pressed("duraklat") and not _busy:
 		get_viewport().set_input_as_handled()
 		_set_paused(not _paused)
 		return
-	if _busy or _paused:
+	if _busy or _paused or _exhibit.visible:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var index := _nearby(25.0)
+		if index >= 0:
+			var board_center := _site_pos[index] + _site_front[index] * 15.0 - _site_front[index].cross(Vector3.UP).normalized() * 3.5 + Vector3.UP * 2.5
+			var aim: Vector2 = get_viewport_rect().size * 0.5 if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else event.position
+			var stall := _stall_under_aim(index, aim)
+			if stall != -1:
+				_exhibit.show_market(_sites[index], stall == 1)
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				get_viewport().set_input_as_handled()
+				return
+			if not camera.is_position_behind(board_center) and camera.unproject_position(board_center).distance_to(aim) < 52.0:
+				_open_gallery(_sites[index])
+				get_viewport().set_input_as_handled()
+				return
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if event.is_action_pressed("konus"):
+		var near_stall := _stall_nearby()
+		if not near_stall.is_empty():
+			get_viewport().set_input_as_handled()
+			_exhibit.show_market(_sites[near_stall["site"]], near_stall["food"])
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			return
 		var n := _nearby()
 		if n != -2:
 			get_viewport().set_input_as_handled()
 			_talk_to(n)
 	elif event.is_action_pressed("hizli_git"):
 		_fast_travel()
+
+
+## Fareyle (ya da ekran ortasındaki nişangâhla) işaret edilen tezgâh: 0 hediyelik, 1 yemek, -1 yok.
+## Tabela ve tezgâhın kendisi tıklanabilir; ikisi de yakınsa ekranda nişana en yakın olan seçilir.
+func _stall_under_aim(index: int, aim: Vector2) -> int:
+	var root := _site_roots[index]
+	var market := root.get_node_or_null("Pazar") as Node3D if root else null
+	if market == null:
+		return -1
+	var best := -1
+	var best_d := 90.0
+	for food in [false, true]:
+		for point in [HeritageMarket.sign_position(market, food), HeritageMarket.stall_center(market, food)]:
+			if body.position.distance_to(point) > 18.0 or camera.is_position_behind(point):
+				continue
+			var d := camera.unproject_position(point).distance_to(aim)
+			if d < best_d:
+				best_d = d
+				best = 1 if food else 0
+	return best
+
+
+## Gezgin bir tezgâhın önündeyse {"site": i, "food": bool}; değilse boş.
+func _stall_nearby() -> Dictionary:
+	var me := body.position
+	var found := {}
+	var best_d := 3.6
+	for i in _site_roots.size():
+		var root := _site_roots[i]
+		var market := root.get_node_or_null("Pazar") as Node3D if root else null
+		if market == null:
+			continue
+		for food in [false, true]:
+			var c := HeritageMarket.stall_center(market, food)
+			var d := Vector2(me.x - c.x, me.z - c.z).length()
+			if d < best_d:
+				best_d = d
+				found = {"site": i, "food": food}
+	return found
 
 
 # --- Duraklat menüsü (Esc): devam, ayarlar, nasıl oynanır, odaya dön ---------------------
@@ -871,6 +1247,21 @@ func _build_pause_menu() -> void:
 	slider.value_changed.connect(func(v: float): body.sensitivity = v)
 	sens_row.add_child(slider)
 	box.add_child(sens_row)
+	var fov_row := HBoxContainer.new()
+	var fov_label := Label.new()
+	fov_label.text = "Kamera görüş açısı"
+	fov_label.custom_minimum_size.x = 170
+	fov_label.add_theme_color_override("font_color", Color(0.3, 0.22, 0.14))
+	fov_row.add_child(fov_label)
+	var fov_slider := HSlider.new()
+	fov_slider.min_value = 65
+	fov_slider.max_value = 95
+	fov_slider.step = 1
+	fov_slider.value = camera.fov
+	fov_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fov_slider.value_changed.connect(func(value: float): camera.fov = value)
+	fov_row.add_child(fov_slider)
+	box.add_child(fov_row)
 	var inv := CheckBox.new()
 	inv.text = "Yukarı-aşağı bakışı ters çevir"
 	inv.button_pressed = body.invert_y
@@ -910,6 +1301,7 @@ func _load_settings() -> void:
 		body.sensitivity = float(cf.get_value("kesif", "hassasiyet", body.sensitivity))
 		body.invert_y = bool(cf.get_value("kesif", "ters_y", false))
 		body.head_bob = bool(cf.get_value("kesif", "sallanma", true))
+		camera.fov = clampf(float(cf.get_value("kesif", "gorus_acisi", camera.fov)), 65, 95)
 		world.sun.shadow_enabled = bool(cf.get_value("kesif", "golgeler", false))
 
 
@@ -918,6 +1310,7 @@ func _save_settings() -> void:
 	cf.set_value("kesif", "hassasiyet", body.sensitivity)
 	cf.set_value("kesif", "ters_y", body.invert_y)
 	cf.set_value("kesif", "sallanma", body.head_bob)
+	cf.set_value("kesif", "gorus_acisi", camera.fov)
 	cf.set_value("kesif", "golgeler", world.sun.shadow_enabled)
 	cf.save(SETTINGS_PATH)
 
@@ -942,15 +1335,27 @@ func _nearby(dist := -1.0) -> int:
 
 # --- Hedef, pusula, balon -----------------------------------------------------------
 
-func _update_target() -> void:
+func _pin_site(i: int) -> void:
+	if _busy or _paused or _exhibit.visible or not _is_unlocked(i):
+		return
+	_pinned_site = -1 if _pinned_site == i else i
+	_refresh()
+
+
+func _select_target() -> void:
 	_target_kind = -2
 	if not GameState.is_site_completed(_intro_id()):
 		_target_kind = -1
+	elif _pinned_site >= 0 and _is_unlocked(_pinned_site):
+		_target_kind = _pinned_site
 	else:
 		for i in _sites.size():
 			if _is_unlocked(i) and not GameState.is_site_completed(str(_sites[i]["id"])):
 				_target_kind = i
 				break
+
+
+func _update_target() -> void:
 	var tp := _target_point()
 	var tdist := Vector2(tp.x - body.position.x, tp.z - body.position.z).length()
 	beacon.visible = _target_kind != -2 and tdist > 30.0   # yakındayken ışık sütunu gözü almasın
@@ -988,7 +1393,7 @@ func _draw_arrow() -> void:
 
 ## Yakındaki karakterin başının üstünde öyküsünü anlatan konuşma balonu.
 func _update_bubble() -> void:
-	if _busy or _paused:
+	if _busy or _paused or _exhibit.visible:
 		bubble.hide()
 		return
 	var me := body.position
@@ -1015,25 +1420,27 @@ func _update_bubble() -> void:
 		var text := "Ben %s. Bu gezide rehberinim; ülkeyi, kültürünü ve miras alanlarını birlikte tanıyacağız." % _guide_name
 		if GameState.is_site_completed(_intro_id()):
 			text = "Işık sütununu takip et! Sıradaki miras alanında seni tarihî bir karakter karşılayacak."
-		bubble.show_story("rehber" + str(GameState.is_site_completed(_intro_id())), _guide_name, text, hint)
+		bubble.show_story("rehber" + str(GameState.is_site_completed(_intro_id())), _guide_name, text, hint, HeritageGuide.image({}))
 	else:
 		var p: Dictionary = _people[best]
 		var story := str(p.get("oyku", ""))
 		if story == "":
 			story = str(p.get("tanitim", ""))
-		var head_line := str(p.get("ad", ""))
-		var extra: PackedStringArray = []
-		for key in ["unvan", "yasam"]:
-			if str(p.get(key, "")) != "":
-				extra.append(str(p[key]))
-		if not extra.is_empty():
-			head_line += " (" + ", ".join(extra) + ")"
-		bubble.show_story(str(p.get("id", best)), head_line, story, hint)
+		var head_line := ContentDB.person_life_heading(p)
+		bubble.show_story(str(p.get("id", best)), head_line, story, hint, ContentDB.person_image(p))
 	bubble.place(camera.unproject_position(at))
+	# Balon küçük haritanın ve hedef şeridinin altında kalmasın: çakışırsa yana kayar.
+	var bubble_rect := Rect2(bubble.position, bubble.size)
+	var compass_rect := ($Compass as Control).get_global_rect().grow(6.0)
+	if bubble_rect.intersects(compass_rect):
+		bubble.position.y = compass_rect.end.y + 4.0
+		bubble_rect.position = bubble.position
+	if minimap.visible and bubble_rect.intersects(minimap.get_global_rect().grow(8.0)):
+		bubble.position.x = minimap.get_global_rect().position.x - bubble.size.x - 12.0
 
 
 func _update_hint() -> void:
-	if _busy or _paused:
+	if _busy or _paused or _exhibit.visible:
 		hint_label.visible = false
 		return
 	hint_label.visible = true
@@ -1046,7 +1453,12 @@ func _update_hint() -> void:
 		else:
 			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[n]), _unlock_hint(n)]
 	else:
-		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • Esc: menü ve ayarlar"
+		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • M: harita • B: sırt çantası • Esc: menü"
+	var near_stall := _stall_nearby()
+	if not near_stall.is_empty():
+		hint_label.text = "E veya tıkla: %s" % ("Yöresel yemek büfesine bak" if near_stall["food"] else "Hediyelik eşya dükkânına bak")
+	elif _nearby(24.0) >= 0:
+		hint_label.text += "  •  G: galeri  ·  F: hediyelik  ·  Y: yöresel yemek"
 	if hint_label.text != _last_hint:
 		# Deri şerit yazı kadar geniş olsun ve ortada dursun
 		_last_hint = hint_label.text
@@ -1068,14 +1480,32 @@ func _fast_travel() -> void:
 	await tw.finished
 	var tp := _target_point()
 	var from_dir: Vector3 = (_entry_pos - _guide_pos).normalized() if _target_kind == -1 else _site_front[_target_kind]
-	var p := tp + from_dir * 7.0
-	body.position = Vector3(p.x, LAND_H + 0.05, p.z)
-	body.velocity = Vector3.ZERO
-	body.look_at_point(tp)
+	# Yeni durağın çarpışma şekilleri güvenli iniş denetiminden önce hazır olmalı.
+	_sync_site_details(tp)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	var approach := _safe_approach(tp, from_dir)
+	if approach != Vector3.INF:
+		body.global_position = approach
+		body.velocity = Vector3.ZERO
+		body.look_at_point(tp)
+	else:
+		Hud.alert("Hedefin yakınında güvenli bir iniş noktası bulunamadı. Pusulayı takip ederek yürüyebilirsin.", "Hızlı gidiş yapılamadı")
 	await get_tree().process_frame
 	tw = create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 0.45)
 	_busy = false
+
+
+func _safe_approach(target: Vector3, front: Vector3) -> Vector3:
+	var forward := Vector3(front.x, 0.0, front.z).normalized()
+	for distance in [7.0, 5.5, 4.0]:
+		for angle in [0.0, 42.0, -42.0, 90.0, -90.0, 180.0]:
+			var candidate: Vector3 = target + forward.rotated(Vector3.UP, deg_to_rad(angle)) * distance
+			candidate.y = LAND_H + 0.09
+			if body.can_spawn_at(candidate):
+				return candidate
+	return Vector3.INF
 
 
 # --- Durum ----------------------------------------------------------------------------
@@ -1095,27 +1525,22 @@ func _unlock_hint(i: int) -> String:
 
 
 func _refresh() -> void:
-	for child in site_list.get_children():
-		child.queue_free()
+	_select_target()
 	var done := 0
 	for i in _sites.size():
 		var completed := GameState.is_site_completed(str(_sites[i]["id"]))
 		var unlocked := _is_unlocked(i)
 		if completed:
 			done += 1
-		if _npcs[i] != null:
-			_npcs[i].visible = unlocked or completed
-		var b: Dictionary = _boards[i]
-		(b["pic"] as Sprite3D).modulate = Color(1, 1, 1) if unlocked or completed else Color(0.62, 0.55, 0.45)
-		(b["stamp"] as Sprite3D).visible = completed
-		(b["lock"] as Node3D).visible = not (unlocked or completed)
-		var row := Label.new()
-		row.add_theme_font_size_override("font_size", 15)
-		row.add_theme_color_override("font_color", JournalTheme.INK_GREEN if completed else (JournalTheme.INK_RED if unlocked else Color(0.52, 0.45, 0.38)))
-		row.text = "%s %d. %s" % ["✓" if completed else ("●" if unlocked else "○"), i + 1, _short(_sites[i])]
-		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		site_list.add_child(row)
+		_update_site_details(i, completed, unlocked)
+		var row := _site_rows[i]
+		row.disabled = not unlocked
+		row.text = "%s %d. %s" % ["➤" if _target_kind == i else ("✓" if completed else ("●" if unlocked else "🔒")), i + 1, _short(_sites[i])]
+		_style_row(row, "hedef" if _target_kind == i else ("bitti" if completed else ("acik" if unlocked else "kilitli")))
+		row.tooltip_text = "%s · %s" % [_short(_sites[i]), ("Otomatik hedefe dön" if _pinned_site == i else "Pusulada hedefle") if unlocked else _unlock_hint(i)]
 	progress_label.text = "Çözülen miras alanı: %d / %d" % [done, _sites.size()]
+	minimap.markers = _map_pins()
+	_update_big_map()
 	if not _coins.is_empty() or not _surprises.is_empty():
 		var got := 0
 		for c in _coins:
@@ -1126,6 +1551,25 @@ func _refresh() -> void:
 			if q["done"]:
 				asked += 1
 		progress_label.text += "\nGezi parası: %d / %d   •   Sürpriz soru: %d / %d" % [got, _coins.size(), asked, _surprises.size()]
+
+
+## Durak listesinin satırları: parşömen tablo satırı gibi; hedef altın, çözülen yeşil, kilitli soluk.
+func _style_row(row: Button, state: String) -> void:
+	var fill: Color = {"hedef": Color("#f3cf7d"), "bitti": Color("#dcebd2"), "acik": Color("#fbf0d6"), "kilitli": Color("#e9e1cf")}[state]
+	var ink: Color = {"hedef": JournalTheme.INK, "bitti": JournalTheme.INK_GREEN, "acik": JournalTheme.INK, "kilitli": Color("#8a7a66")}[state]
+	for style_name in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = fill.lightened(0.08) if style_name == "hover" else fill
+		box.border_color = Color("#c9a46e")
+		box.border_width_bottom = 1
+		box.content_margin_left = 10
+		box.content_margin_right = 8
+		box.content_margin_top = 4
+		box.content_margin_bottom = 4
+		row.add_theme_stylebox_override(style_name, box)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
+		row.add_theme_color_override(color_name, ink)
+	row.add_theme_font_override("font", JournalTheme.EMPHASIS if state == "hedef" else JournalTheme.BODY)
 
 
 # --- Diyaloglar --------------------------------------------------------------------
@@ -1151,9 +1595,11 @@ func _talk_to(i: int) -> void:
 	elif _is_unlocked(i):
 		await _talk_site(i)
 	else:
-		_begin_talk()
-		await _say({}, "%s şimdilik kilitli. Önce %s" % [_short(_sites[i]), _unlock_hint(i)])
-		_end_dialogue()
+		_busy = true
+		bubble.hide()
+		await Hud.alert("%s şimdilik kilitli.\nÖnce %s" % [_short(_sites[i]), _unlock_hint(i)], "Bu durak kilitli", "kilit")
+		_busy = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## Girişte rehber: karşılama ve ülke soruları.
@@ -1165,15 +1611,25 @@ func _talk_guide() -> void:
 	if traveler == "":
 		traveler = "gezgin"
 	if GameState.is_site_completed(_intro_id()):
-		await _say({}, "Yine merhaba, %s! Gökyüzündeki ışık sütununu ya da üstteki pusulayı takip et. T tuşuyla hedefe hızlıca gidebilirsin." % traveler)
+		var next_site := ""
+		for site in _sites:
+			if not GameState.is_site_completed(str(site["id"])):
+				next_site = _short(site)
+				break
+		if next_site != "":
+			await _say({}, "Yine merhaba, %s! Sıradaki durağın %s. Pusulayı takip et veya T ile oraya geç." % [traveler, next_site])
+		elif _sites.is_empty():
+			await _say({}, ContentDB.text("heritage_empty", {"ulke": country}))
+		else:
+			await _say({}, "%s, bu ülkedeki bütün miras duraklarını tamamladın!" % traveler)
 		_end_dialogue()
 		return
 	await _say({}, "Merhaba %s! %s ülkesine hoş geldin. Ben %s, bu yolculukta sana rehberlik edeceğim." % [traveler, country, _guide_name])
 	var arrived := "%s ile geldin. Şu an buradasın: %s." % [vehicle.get("name", "Yolculuk"), _entry["ad"]]
 	if _entry["yedek"]:
-		arrived += " Bu ülkede istediğin giriş türü yok; en yakın seçenekten başlıyoruz."
+		arrived += " Bu araç için kayıtlı bir giriş noktası bulunmadığından alternatif varış noktasından başlıyoruz."
 	await _say({}, arrived)
-	var questions := ContentDB.questions_for_country(GameState.country_id)
+	var questions := ContentDB.country_quiz(GameState.country_id)
 	var passed := true
 	if not questions.is_empty():
 		var asker := ContentDB.person_for_country(GameState.country_id)
@@ -1259,12 +1715,12 @@ func _ask(who: Dictionary, text: String, options: Array) -> int:
 
 
 func _speaker_name(who: Dictionary) -> String:
-	return _guide_name if who.is_empty() else ContentDB.person_title(who)
+	return _guide_name if who.is_empty() else ContentDB.person_life_heading(who)
 
 
 func _set_speaker(who: Dictionary) -> void:
 	if who.is_empty():
-		dialogue.set_look()
+		dialogue.set_look({}, HeritageGuide.image({}))
 	else:
 		dialogue.set_look(ContentDB.person_look(who), ContentDB.person_image(who))
 
@@ -1302,6 +1758,8 @@ func _reward(correct: int, who: Dictionary = {}) -> void:
 
 
 func _complete(i: int) -> void:
+	if _pinned_site == i:
+		_pinned_site = -1
 	GameState.complete_site(str(_sites[i]["id"]))
 	SaveManager.save_game()
 	_refresh()
@@ -1321,8 +1779,10 @@ func _sentences(text: String) -> PackedStringArray:
 
 
 func _show_photo(site: Dictionary) -> void:
+	_displayed_site = site
 	var tex := ContentDB.site_image(site)
-	photo.texture = tex if tex else placeholder_texture
+	photo.texture = tex
+	photo.visible = tex != null
 	photo_title.text = str(site.get("ad", ""))
 	var meta: PackedStringArray = []
 	for key in ["sehir", "tur"]:
@@ -1330,7 +1790,7 @@ func _show_photo(site: Dictionary) -> void:
 			meta.append(str(site[key]))
 	if meta.size() > 0:
 		photo_title.text += "\n" + " • ".join(meta)
-	credit_label.text = ContentDB.site_credit_line(site) if tex else ContentDB.text("heritage_no_photo")
+	credit_label.text = ContentDB.site_credit_line(site) if tex else "UNESCO Dünya Mirası · Temsilî 3B maket"
 	var src := str(site.get("bilgi_kaynagi", ""))
 	if src != "":
 		credit_label.text += "\nBilgi kaynağı: " + src
@@ -1352,4 +1812,23 @@ func _on_credits_pressed() -> void:
 
 func _go_to(scene_path: String) -> void:
 	if ResourceLoader.exists(scene_path):
-		get_tree().change_scene_to_file(scene_path)
+		Gecis.git(scene_path)
+
+
+func _open_gallery(site: Dictionary) -> void:
+	dialogue.set_process_unhandled_input(false)
+	_exhibit.show_gallery(site)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_exhibit() -> void:
+	dialogue.set_process_unhandled_input(true)
+	if not _busy:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _open_backpack() -> void:
+	if _busy or _paused or _exhibit.visible:
+		return
+	_exhibit.show_backpack(GameState.country_id)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

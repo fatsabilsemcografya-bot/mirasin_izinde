@@ -1,21 +1,30 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/travel/travel.gd" id="1_tv"]
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="2_map"]
+[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="3_stage"]
+
+[ext_resource type="Texture2D" path="res://assets/ui/yolculuk_gari.webp" id="Station"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Alegreya-Semibold.ttf" id="ArrivalFace"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(1, 0.98, 0.92, 0.96)
+bg_color = Color(0.976, 0.925, 0.813, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+border_color = Color(0.162, 0.256, 0.214, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [node name="Travel" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,7 +43,19 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_map")
 interactive = false
+atlas_style = true
+atlas_art = false
+lat_bottom = -90.0
 show_hover_label = false
+show_selected_pin = false
+
+[node name="VehicleModel" type="SubViewportContainer" parent="Map"]
+layout_mode = 0
+offset_right = 132.0
+offset_bottom = 89.0
+mouse_filter = 2
+script = ExtResource("3_stage")
+display = "vehicle"
 
 [node name="StatusPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -46,8 +67,9 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="StatusLabel" type="Label" parent="StatusPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.162, 0.256, 0.214, 1)
+theme_override_fonts/font = ExtResource("AtlasTitle")
+theme_override_font_sizes/font_size = 30
 text = "Yolculuk"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -66,7 +88,19 @@ offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 20
-text = "Hızlı geç ▶▶"
+text = "Hızlı geç"
+
+[node name="ArrivalBackdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("Station")
+expand_mode = 1
+stretch_mode = 6
+visible = false
+modulate = Color(0.60, 0.64, 0.59, 1)
 
 [node name="ArrivalPanel" type="PanelContainer" parent="."]
 visible = false
@@ -76,10 +110,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -340.0
-offset_top = -230.0
-offset_right = 340.0
-offset_bottom = 250.0
+offset_left = -440.0
+offset_top = -255.0
+offset_right = 440.0
+offset_bottom = 270.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -96,19 +130,25 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="ArrivalTitle" type="Label" parent="ArrivalPanel/Margin/Box"]
+theme_override_fonts/font = ExtResource("ArrivalFace")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.162, 0.256, 0.214, 1)
+theme_override_font_sizes/font_size = 54
 text = "Vardın!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="ArrivalText" type="Label" parent="ArrivalPanel/Margin/Box"]
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.25, 0.18, 0.12, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
+
+[node name="Scores" type="GridContainer" parent="ArrivalPanel/Margin/Box"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
 
 [node name="InfoLabel" type="Label" parent="ArrivalPanel/Margin/Box"]
 layout_mode = 2
@@ -131,4 +171,5 @@ text = "Odaya dön (yeni yolculuk)"
 custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Miras alanını keşfet →"
+theme_type_variation = &"PrimaryButton"
+text = "Miras alanını keşfet ›"

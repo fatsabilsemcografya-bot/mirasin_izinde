@@ -10,7 +10,7 @@ extends Control
 @export_file("*.tscn") var back_scene: String = "res://scenes/home/home.tscn"
 @export_file("*.tscn") var transport_scene: String = "res://scenes/transport/transport.tscn"
 ## Izgaradaki bir karenin boyutu (piksel).
-@export var cell_size: int = 54
+@export var cell_size: int = 48
 
 ## Elde taşınan eşya: {"id", "rotated", "from" (InventoryGrid), "from_cell", "from_rotated", "grab"}.
 var _held: Dictionary = {}
@@ -21,8 +21,7 @@ var _max_weight: float = 0.0
 @onready var weight_bar: ProgressBar = $Main/SuitcasePanel/Margin/Box/WeightBar
 @onready var weight_label: Label = $Main/SuitcasePanel/Margin/Box/WeightLabel
 @onready var think_label: Label = $Think
-@onready var help_label: Label = $Help
-@onready var info_label: Label = $BottomBar/InfoLabel
+@onready var help_label: Label = $PackingBubble/Row/Help
 @onready var held_layer: HeldItemLayer = $HeldLayer
 @onready var dim: ColorRect = $Dim
 @onready var result_panel: PanelContainer = $ResultPanel
@@ -31,7 +30,8 @@ var _max_weight: float = 0.0
 
 
 func _ready() -> void:
-	Hud.show_bar(true)
+	JournalTheme.apply_tables(self)
+	Hud.show_bar(true, true)
 	$BottomBar/BackButton.pressed.connect(_on_back_pressed)
 	$BottomBar/TravelButton.pressed.connect(_on_travel_pressed)
 	$Main/SuitcasePanel/Margin/Box/HintButton.pressed.connect(_on_hint_pressed)
@@ -52,12 +52,16 @@ func _ready() -> void:
 	suitcase.rows = ss.y
 	held_layer.cell_size = cell_size
 
-	help_label.text = ContentDB.text("wardrobe_help")
+	_say_packing("")
 	_update_think()
 	_load_layouts()
 	dim.hide()
 	result_panel.hide()
 	_sync_state(false)
+
+
+func _say_packing(message: String) -> void:
+	help_label.text = message if message != "" else ContentDB.text("wardrobe_help")
 
 
 func _update_think() -> void:
@@ -95,7 +99,7 @@ func _load_layouts() -> void:
 		if not closet.auto_place(id):
 			push_warning("Dolaba sığmayan eşya: %s (settings.json → wardrobe_grid'i büyütün)" % id)
 	if ContentDB.items.is_empty():
-		info_label.text = "data/items.json içinde eşya yok."
+		_say_packing("data/items.json içinde eşya yok.")
 
 
 # --- Fare ve klavye --------------------------------------------------------
@@ -117,7 +121,7 @@ func _on_cell_clicked(grid: InventoryGrid, cell: Vector2i, button: int) -> void:
 		}
 		_update_held_layer()
 		_update_preview()
-		info_label.text = ""
+		_say_packing("")
 	elif button == MOUSE_BUTTON_RIGHT:
 		_rotate_held()
 	else:
@@ -133,7 +137,7 @@ func _on_cell_hovered(grid: InventoryGrid, cell: Vector2i) -> void:
 		return
 	var item := ContentDB.get_item(p["id"])
 	var s := ContentDB.item_size(p["id"])
-	info_label.text = "%s: %s kg, %d×%d kare" % [item["name"], ContentDB.format_kg(item["weight"]), s.x, s.y]
+	_say_packing("%s: %s kg, %d×%d kare" % [item["name"], ContentDB.format_kg(item["weight"]), s.x, s.y])
 
 
 func _input(event: InputEvent) -> void:
@@ -166,10 +170,10 @@ func _try_drop(grid: InventoryGrid, cell: Vector2i) -> void:
 	var target: Vector2i = cell - _held["grab"]
 	var item_size := ContentDB.item_size(id, _held["rotated"])
 	if grid == suitcase and not _weight_ok(id):
-		info_label.text = "Bavul çok ağır! %s sığmıyor. Önce bir eşyayı çıkar." % ContentDB.get_item(id)["name"]
+		Hud.alert("Bavulun ağırlık sınırını aşıyor: %s sığmıyor. Önce gereksiz bir eşyayı dolaba geri koy." % ContentDB.get_item(id)["name"], "Bavul çok ağır")
 		return
 	if not grid.can_place(item_size, target):
-		info_label.text = "Buraya sığmıyor. Başka bir yer dene ya da döndür (sağ tık / R)."
+		_say_packing("Buraya sığmıyor. Başka bir yer dene ya da döndür (sağ tık / R).")
 		return
 	grid.place(id, target, _held["rotated"])
 	_held = {}
@@ -205,15 +209,15 @@ func _quick_move(grid: InventoryGrid, p: Dictionary) -> void:
 	var other := suitcase if grid == closet else closet
 	var id: String = p["id"]
 	if other == suitcase and not _weight_ok(id):
-		info_label.text = "Bavul çok ağır! %s sığmıyor." % ContentDB.get_item(id)["name"]
+		Hud.alert("Bavulun ağırlık sınırını aşıyor: %s sığmıyor. Önce gereksiz bir eşyayı dolaba geri koy." % ContentDB.get_item(id)["name"], "Bavul çok ağır")
 		return
 	grid.remove(p)
 	if other.auto_place(id):
-		info_label.text = ""
+		_say_packing("")
 		_sync_state(true)
 	else:
 		grid.place(id, p["cell"], p["rotated"])
-		info_label.text = "%s için %s içinde yer yok." % [ContentDB.get_item(id)["name"], "bavul" if other == suitcase else "dolap"]
+		_say_packing("%s için %s içinde yer yok." % [ContentDB.get_item(id)["name"], "bavul" if other == suitcase else "dolap"])
 
 
 func _weight_ok(id: String) -> bool:
@@ -253,6 +257,7 @@ func _clear_previews() -> void:
 ## Bavulun son hâlini GameState'e yazar ve ağırlık çubuğunu günceller.
 func _sync_state(changed: bool) -> void:
 	GameState.suitcase = suitcase.item_ids()
+	$Main/SuitcasePanel/Margin/Box/Header/Model.set_packed_items(GameState.suitcase.size())
 	GameState.suitcase_layout = suitcase.to_layout()
 	GameState.wardrobe_layout = closet.to_layout()
 	if changed:
@@ -270,12 +275,12 @@ func _sync_state(changed: bool) -> void:
 
 func _on_hint_pressed() -> void:
 	if GameState.country_id == "":
-		info_label.text = "Önce haritadan bir ülke seç."
+		Hud.alert("İpucunu görebilmek için önce odadaki dünya haritasından gideceğin ülkeyi seç.", "Ülke seçilmedi", "bilgi")
 		return
 	var lat := ContentDB.country_latitude(GameState.country_id)
-	info_label.text = "İpucu: %s ekvatorun %s yarım küresinde (yaklaşık %d° %s enlemi)." % [
+	_say_packing("İpucu: %s ekvatorun %s yarım küresinde (yaklaşık %d° %s enlemi)." % [
 		ContentDB.country_name(GameState.country_id), Season.hemisphere_name(lat),
-		absi(roundi(lat)), "kuzey" if lat >= 0 else "güney"]
+		absi(roundi(lat)), "kuzey" if lat >= 0 else "güney"])
 
 
 func _on_travel_pressed() -> void:
@@ -288,7 +293,7 @@ func _on_travel_pressed() -> void:
 	if GameState.suitcase.is_empty():
 		missing.append("bavula en az bir eşya koy")
 	if not missing.is_empty():
-		info_label.text = "Önce: " + ", ".join(missing) + "."
+		Hud.alert("Bavul kontrolünden önce şunları tamamla:\n•  " + "\n•  ".join(missing), "Bavul kontrolü yapılamadı")
 		return
 	var result := Season.evaluate_packing(GameState.country_id, GameState.month, GameState.suitcase)
 	GameState.packing = result
@@ -336,6 +341,6 @@ func _on_back_pressed() -> void:
 
 func _go_to(scene_path: String) -> void:
 	if not ResourceLoader.exists(scene_path):
-		info_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

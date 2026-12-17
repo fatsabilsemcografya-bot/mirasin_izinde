@@ -143,6 +143,146 @@
 				"EGY"
 			],
 			"explanation": "Nil Nehri güneyden kuzeye akar; İskenderiye Akdeniz kıyısında, Asvan güneydedir."
+		},
+		{
+			"id": "tr_ege_dogu",
+			"prompt": "Türkiye’de bu şehirleri batıdan doğuya sırala.",
+			"items": [
+				"İzmir",
+				"Ankara",
+				"Sivas",
+				"Erzurum"
+			],
+			"explanation": "İzmir Ege kıyısındadır. Ankara, Sivas ve Erzurum sırasıyla daha doğudadır.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_guney_kuzey",
+			"prompt": "Türkiye’de bu şehirleri güneyden kuzeye sırala.",
+			"items": [
+				"Antalya",
+				"Konya",
+				"Ankara",
+				"Sinop"
+			],
+			"explanation": "Antalya Akdeniz kıyısında, Sinop Karadeniz kıyısındadır.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_kuzey_guney",
+			"prompt": "Türkiye’de bu şehirleri kuzeyden güneye sırala.",
+			"items": [
+				"Samsun",
+				"Çorum",
+				"Kayseri",
+				"Mersin"
+			],
+			"explanation": "Karadeniz kıyısındaki Samsun kuzeyde, Akdeniz kıyısındaki Mersin güneydedir.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_karadeniz_bati",
+			"prompt": "Karadeniz kıyısındaki şehirleri doğudan batıya sırala.",
+			"items": [
+				"Rize",
+				"Trabzon",
+				"Giresun",
+				"Samsun"
+			],
+			"explanation": "Rize doğuda, Samsun bu listede en batıdadır.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_kurtulus",
+			"prompt": "Millî Mücadele’deki bu gelişmeleri eskiden yeniye sırala.",
+			"items": [
+				"Samsun’a çıkış",
+				"Erzurum Kongresi",
+				"Sivas Kongresi",
+				"TBMM’nin açılışı"
+			],
+			"explanation": "Samsun’a çıkış 19 Mayıs 1919’da, Erzurum ve Sivas kongreleri 1919’da, TBMM’nin açılışı 23 Nisan 1920’de gerçekleşti.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_cumhuriyet",
+			"prompt": "Bu gelişmeleri eskiden yeniye sırala.",
+			"items": [
+				"TBMM’nin açılışı",
+				"Lozan Barış Antlaşması",
+				"Cumhuriyetin ilanı",
+				"Türk harflerinin kabulü"
+			],
+			"explanation": "Sırasıyla 1920, Temmuz 1923, Ekim 1923 ve 1928.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_turkiye_ulasim",
+			"prompt": "Türkiye’de bir tren yolculuğunun bu adımlarını baştan sona sırala.",
+			"items": [
+				"Varış şehrini seç",
+				"Biletini al",
+				"Perona git",
+				"Trene bin"
+			],
+			"explanation": "Varış noktasını belirledikten sonra bilet alınır. Trene perondan binilir.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_muze_gezi",
+			"prompt": "Türkiye’de bir müze gezisi planını baştan sona sırala.",
+			"items": [
+				"Ziyaret saatini kontrol et",
+				"Müzeye ulaş",
+				"Sergiyi incele",
+				"Gezi notlarını değerlendir"
+			],
+			"explanation": "Saat kontrolü hazırlık aşamasıdır. Notlar ziyaret sonrasında değerlendirilir.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_gap_bati",
+			"prompt": "Güneydoğu Anadolu’daki bu şehirleri batıdan doğuya sırala.",
+			"items": [
+				"Gaziantep",
+				"Şanlıurfa",
+				"Diyarbakır",
+				"Siirt"
+			],
+			"explanation": "Gaziantep, Siirt’in batısında yer alır. Şanlıurfa ve Diyarbakır aradadır.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
+		},
+		{
+			"id": "tr_marmara",
+			"prompt": "Marmara Bölgesi şehir merkezlerini batıdan doğuya sırala.",
+			"items": [
+				"Edirne",
+				"Tekirdağ",
+				"İstanbul",
+				"İzmit"
+			],
+			"explanation": "Edirne bu listenin en batısında, İzmit en doğusundadır.",
+			"scope": "turkiye",
+			"countries": [],
+			"continents": []
 		}
 	]
 }

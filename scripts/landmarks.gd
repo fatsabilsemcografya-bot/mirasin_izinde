@@ -13,6 +13,8 @@
 class_name Landmarks
 extends RefCounted
 
+static var _regional_models := preload("res://scripts/landmark_regions.gd").new()
+
 static var _mats: Dictionary = {}
 
 var root: Node3D
@@ -20,6 +22,7 @@ var _body: StaticBody3D
 var _hint := ""   # _add için doku ipucu (roof/floor)
 
 # Sık kullanılan renkler
+const ROME_TOWNHOUSE := preload("res://scenes/explore/props/rome_townhouse.tscn")
 const TRAVERTEN := Color(0.86, 0.79, 0.64)
 const MERMER := Color(0.95, 0.93, 0.88)
 const TUGLA := Color(0.72, 0.39, 0.27)
@@ -33,29 +36,52 @@ const YAPRAK := Color(0.22, 0.45, 0.22)
 
 
 static func has_model(id: String) -> bool:
-	return Landmarks.new().has_method("_m_" + id)
+	return Landmarks.new().has_method("_m_" + id) or _regional_models.has_method("build_" + id)
 
 
-static func build(id: String) -> Node3D:
+static func build(id: String, profile := "") -> Node3D:
 	var b := Landmarks.new()
 	b._begin("Model_" + id)
 	if b.has_method("_m_" + id):
 		b.call("_m_" + id)
 		if b.has_method("_d_" + id):   # ayrıntılar (saçak, pencere, sütun başlığı…)
 			b.call("_d_" + id)
+	elif _regional_models.has_method("build_" + id):
+		_regional_models.call("build_" + id, b)
+	elif profile != "":
+		preload("res://scripts/heritage_profiles.gd").build(b, profile, id)
 	else:
 		b._m_genel()
 	return b.root
 
 
-static func build_entry(kind: String) -> Node3D:
+static func build_entry(kind: String, vehicle_id := "") -> Node3D:
 	var b := Landmarks.new()
 	b._begin("Giris_" + kind)
 	if b.has_method("_e_" + kind):
 		b.call("_e_" + kind)
 	else:
 		b._e_havalimani()
+	match kind:
+		"liman":
+			b._arrival_vehicle("gemi", Vector3(7.9, -0.32, 9.0), 0.0, 2.1, Vector3(4.7, 5.0, 16.6))
+		"gar":
+			var rail_id := "hizli_tren" if vehicle_id == "hizli_tren" else "tren"
+			b._arrival_vehicle(rail_id, Vector3(0, 0.13, 0.5), 90.0, 2.4, Vector3(3.3, 4.1, 18.5))
+		"sinir_kapisi":
+			b._arrival_vehicle("otobus", Vector3(3.1, 0.1, -7.5), 0.0, 1.4, Vector3(2.6, 3, 10))
+		_:
+			b._arrival_vehicle("ucak", Vector3(-7.0, 0.15, 3.0), 82.0, 1.7, Vector3(2.4, 2.6, 11.0))
 	return b.root
+
+
+func _arrival_vehicle(id: String, at: Vector3, yaw: float, scale_factor: float, collision_size: Vector3) -> void:
+	var vehicle := TravelModels.build(id)
+	vehicle.position = at
+	vehicle.scale = Vector3.ONE * scale_factor
+	vehicle.rotation_degrees.y = yaw
+	root.add_child(vehicle)
+	_collider_box(collision_size, at + Vector3.UP * (collision_size.y * 0.5), yaw)
 
 
 func _begin(name: String) -> void:
@@ -825,30 +851,6 @@ func _e_havalimani() -> void:
 	# Pist çizgileri
 	for k in 6:
 		box(Vector3(3.0, 0.03, 0.4), Vector3(-15.0 + k * 6.0, 0.07, 8.0), Color(1, 1, 1))
-	# Uçak
-	var p := Node3D.new()
-	p.position = Vector3(-6.0, 0, 3.0)
-	p.rotation_degrees.y = 80
-	root.add_child(p)
-	var white := Color(0.96, 0.96, 0.97)
-	var body := CylinderMesh.new()
-	body.top_radius = 1.0
-	body.bottom_radius = 1.0
-	body.height = 14.0
-	_add(body, Vector3(0, 2.2, 0), white, Vector3(90, 0, 0), p)
-	ball(1.0, Vector3(0, 2.2, 7.0), white, p).scale = Vector3(1, 1, 1.6)
-	box(Vector3(16.0, 0.25, 2.6), Vector3(0, 1.8, 0.5), white, 0, false, p)
-	box(Vector3(0.25, 3.0, 2.2), Vector3(0, 2.8, -6.2), Color(0.8, 0.15, 0.15), 0, false, p)
-	box(Vector3(5.0, 0.2, 1.4), Vector3(0, 2.6, -6.2), white, 0, false, p)
-	for side in [-1, 1]:
-		var eng := CylinderMesh.new()
-		eng.top_radius = 0.45
-		eng.bottom_radius = 0.45
-		eng.height = 1.8
-		_add(eng, Vector3(side * 3.5, 1.3, 1.4), Color(0.6, 0.6, 0.65), Vector3(90, 0, 0), p)
-	for k in 8:
-		box(Vector3(0.05, 0.3, 0.4), Vector3(1.0, 2.4, 4.5 - k * 1.2), Color(0.2, 0.3, 0.4), 0, false, p)
-	_collider_box(Vector3(16, 4, 14), Vector3(-6.0, 2.0, 3.0), 80)
 
 
 ## Sınır kapısı: kulübe, kalkan bariyer, sundurma ve bayrak direkleri.
@@ -882,11 +884,6 @@ func _e_gar() -> void:
 	cyl(1.0, 1.0, 0.15, Vector3(0, 7.0, -6.9), Color(1, 1, 1), 16).rotation_degrees.x = 90
 	for rail in [-0.7, 0.7]:
 		box(Vector3(30.0, 0.15, 0.12), Vector3(0, 0, 0.5 + rail), Color(0.45, 0.42, 0.4))
-	for car in 3:
-		var x := -9.0 + car * 7.5
-		box(Vector3(7.0, 3.0, 2.8), Vector3(x, 0.4, 0.5), Color(0.85, 0.2, 0.2) if car == 0 else Color(0.9, 0.9, 0.92), 0, true)
-		for w in 4:
-			box(Vector3(0.9, 0.8, 0.06), Vector3(x - 2.5 + w * 1.6, 2.0, 1.92), Color(0.25, 0.35, 0.45))
 
 
 ## Liman: iskele, deniz feneri, demirlemiş gemi.
@@ -902,19 +899,29 @@ func _e_liman() -> void:
 		cyl(1.25 - k * 0.12, 1.2 - k * 0.12, 1.0, lh + Vector3(0, 1.5 + k * 3.0, 0), Color(0.85, 0.15, 0.15), 16)
 	cyl(1.0, 1.0, 1.4, lh + Vector3(0, 11.0, 0), Color(0.95, 0.85, 0.4), 12)
 	cone(1.2, 1.2, lh + Vector3(0, 12.4, 0), Color(0.85, 0.15, 0.15), 12)
-	# Gemi (feribot)
-	var s := Vector3(8.5, -0.3, 10.0)
-	box(Vector3(5.0, 3.0, 20.0), s, Color(0.95, 0.95, 0.96), 0, true)
-	box(Vector3(5.05, 0.8, 20.05), s, Color(0.15, 0.3, 0.55))
-	box(Vector3(4.0, 2.5, 10.0), s + Vector3(0, 3.0, -1.0), Color(0.95, 0.95, 0.96))
-	for k in 8:
-		ball(0.25, s + Vector3(-2.52, 4.2, -5.0 + k * 1.2), Color(0.25, 0.35, 0.45))
-	cyl(0.7, 0.7, 2.4, s + Vector3(0, 5.5, -3.0), Color(0.85, 0.2, 0.2), 12)
 
 
 # --- AYRINTILAR (her alanın modeline sonradan eklenen süslemeler) ----------------------------
 
 func _d_kolezyum() -> void:
+	# Roma'daki anıtın çevresi, kent meydanı ve forum kalıntılarını anımsatır.
+	floor_rect(Vector2(25.0, 11.0), Vector3(0, -0.006, 22.0), Color("#bda990"))
+	for x in [-21.0, 21.0]:
+		for z in [-16.0, -7.0, 4.0, 14.0]:
+			var house := ROME_TOWNHOUSE.instantiate() as Node3D
+			house.position = Vector3(x, 0, z)
+			if x > 0:
+				house.rotation_degrees.y = -18
+			else:
+				house.rotation_degrees.y = 14
+			root.add_child(house)
+	for i in 6:
+		var x := -13.0 + i * 4.7
+		box(Vector3(2, 0.32, 2), Vector3(x, 0, -18.5), TRAVERTEN)
+		cyl(0.6, 0.50, 1.6 + i % 3, Vector3(x, 0.32, -18.5), TRAVERTEN, 12, true)
+	for x in [-16.2, 16.2]:
+		cypress(Vector3(x, 0, 19.5), 5.25)
+		cypress(Vector3(x, 0, 25.0), 6.1)
 	var a := 13.0
 	var b := 10.5
 	var segs := 40

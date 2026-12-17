@@ -31,8 +31,9 @@ var _free_ticket: bool = false
 
 
 func _ready() -> void:
-	Hud.show_bar(true)
-	$Title.text = ContentDB.text("transport_title")
+	JournalTheme.apply_tables(self)
+	Hud.show_bar(true, true)
+	$Title.text = ContentDB.text("transport_title") + "  ·  Türkiye › " + ContentDB.country_name(GameState.country_id)
 	$Help.text = ContentDB.text("transport_help")
 	$BottomBar/BackButton.pressed.connect(_go_to.bind(back_scene))
 	check_button.pressed.connect(_on_check_pressed)
@@ -45,6 +46,7 @@ func _ready() -> void:
 		return
 	if GameState.packing.is_empty():
 		prompt_label.text = "Önce bavulunu hazırla ve bavul ekranında \"Seyahat Aracı Seç\" düğmesine bas."
+		Hud.alert("Araç seçmeden önce bavulunu hazırla ve bavul ekranında \"Seyahat aracı seç\" düğmesine bas.", "Bavul hazır değil")
 		check_button.disabled = true
 		_build_vehicles()
 		return
@@ -68,23 +70,13 @@ func _ready() -> void:
 # --- Soru ------------------------------------------------------------------
 
 func _load_or_pick_question() -> void:
-	var saved := str(GameState.transport.get("question_id", ""))
-	if saved != "" and not ContentDB.get_question(saved).is_empty():
-		_question = ContentDB.get_question(saved)
+	var saved := ContentDB.get_question(str(GameState.transport.get("question_id", "")))
+	if not saved.is_empty() and (saved.get("scope", "") == "turkiye" or GameState.transport.has("ratio")):
+		_question = saved
 		_order = GameState.transport.get("order", [])
 		if _order.size() == _question["items"].size():
 			return
-	# Önce gidilen ülkeye özel sorular (countries alanında ülke kodu olanlar) sorulur;
-	# yoksa kıtaya uyan veya her yolculukta sorulabilen sorular.
-	var candidates: Array = []
-	for q in ContentDB.questions:
-		if (q.get("countries", []) as Array).has(GameState.country_id):
-			candidates.append(q)
-	if candidates.is_empty():
-		for q in ContentDB.questions:
-			var conts: Array = q.get("continents", [])
-			if (q.get("countries", []) as Array).is_empty() and (conts.is_empty() or conts.has(GameState.continent_id)):
-				candidates.append(q)
+	var candidates := ContentDB.questions.filter(func(q): return q.get("scope", "") == "turkiye")
 	if candidates.is_empty():
 		return
 	var fresh := candidates.filter(func(q): return not GameState.asked_questions.has(q["id"]))
@@ -137,7 +129,8 @@ func _build_cards() -> void:
 
 		for dir in [-1, 1]:
 			var b := Button.new()
-			b.text = "▲" if dir < 0 else "▼"
+			b.text = "↑" if dir < 0 else "↓"
+			b.accessibility_name = "Yukarı taşı" if dir < 0 else "Aşağı taşı"
 			b.custom_minimum_size = Vector2(44, 40)
 			b.add_theme_font_size_override("font_size", 18)
 			b.disabled = _answered or (dir < 0 and i == 0) or (dir > 0 and i == _order.size() - 1)
@@ -211,16 +204,12 @@ func _build_vehicles() -> void:
 			b.text = "%s   •   kilitli: en az %%%d doğru gerekir" % [v["name"], roundi(float(v["min_ratio"]) * 100.0)]
 		else:
 			b.text = "%s   •   en az %%%d doğru" % [v["name"], roundi(float(v["min_ratio"]) * 100.0)]
-		var icon_path := str(v.get("icon", ""))
-		if icon_path != "" and ResourceLoader.exists(icon_path):
-			b.icon = load(icon_path)
-			b.expand_icon = true
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color.from_string(str(v.get("color", "#888888")), Color.GRAY)
+		sb.bg_color = Color.from_string(str(v.get("color", "#888888")), Color.GRAY).lerp(Color("#142e2a"), 0.63)
 		if not unlocked:
-			sb.bg_color = sb.bg_color.lerp(Color(0.6, 0.6, 0.6), 0.75)
+			sb.bg_color = sb.bg_color.lerp(Color("#424642"), 0.65)
 		sb.set_corner_radius_all(8)
-		sb.content_margin_left = 14
+		sb.content_margin_left = 104
 		var sb_pressed := sb.duplicate()
 		sb_pressed.set_border_width_all(4)
 		sb_pressed.border_color = Color(1, 0.95, 0.4)
@@ -231,10 +220,16 @@ func _build_vehicles() -> void:
 		b.add_theme_stylebox_override("hover_pressed", sb_pressed)
 		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(key, Color.WHITE)
-		b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.75))
+		b.add_theme_color_override("font_disabled_color", Color("#e8e2d4"))
 		b.disabled = not _answered or not unlocked or GameState.money < cost
 		b.pressed.connect(_select_vehicle.bind(v["id"]))
 		vehicle_list.add_child(b)
+		var preview := PropStage.new()
+		preview.display = "vehicle"
+		preview.vehicle_id = str(v["id"])
+		preview.position = Vector2(5, 2)
+		preview.size = Vector2(91, 52)
+		b.add_child(preview)
 		if not b.disabled:
 			best = v["id"]
 			b.set_meta("vehicle_id", v["id"])
@@ -245,6 +240,7 @@ func _build_vehicles() -> void:
 		_select_vehicle(best)
 	elif _answered:
 		vehicle_info.text = "Açılan araçlar için paran yetmiyor."
+		Hud.alert("Kilidi açılan araçların biletine paran yetmiyor. Miras alanlarında soruları cevaplayarak ve gizli gezi paralarını toplayarak para kazanabilirsin.", "Gezi paran yetersiz")
 	else:
 		vehicle_info.text = "Soruyu cevapla, araçların kilidi açılsın."
 
@@ -288,6 +284,6 @@ func _on_go_pressed() -> void:
 
 func _go_to(scene_path: String) -> void:
 	if not ResourceLoader.exists(scene_path):
-		info_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

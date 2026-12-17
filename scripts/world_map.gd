@@ -13,6 +13,14 @@ signal country_hovered(id: String)
 
 ## Tıklanabilir mi? Kapalıysa harita sadece resim gibi görünür (odadaki duvar haritası).
 @export var interactive: bool = true
+@export var atlas_style := false
+@export var atlas_art := false
+@export var atlas_texture: Texture2D
+## Yüksek çözünürlüklü harita resmi (ör. 8K). Sahne açılırken beklenmez: önce küçük harita
+## görünür, büyük resim arka planda yüklenince harita kendiliğinden keskinleşir.
+@export_file("*.webp", "*.png", "*.jpg") var atlas_hd_path: String = ""
+@export var show_country_labels := false
+@export var inset := false
 @export var ocean_color: Color = Color(0.55, 0.75, 0.88)
 @export var border_color: Color = Color(0.25, 0.22, 0.2, 0.8)
 @export var hover_color: Color = Color(1.0, 1.0, 0.75)
@@ -28,6 +36,27 @@ signal country_hovered(id: String)
 @export var show_hover_label: bool = true
 ## Seçili ülkenin üstüne iğne konsun mu? (Miras haritasında kendi iğnelerimiz var.)
 @export var show_selected_pin: bool = true
+
+static var ATLAS: Texture2D:
+	get: return JournalTheme._res("res://assets/ui/dunya_atlasi.webp") as Texture2D
+const BADGE_FONT_SIZE := 17
+static var ATLAS_TITLE: Font:
+	get: return JournalTheme.EMPHASIS
+const CONTINENT_FRAMES := {
+	"kuzey_amerika": Rect2(-169, 5, 118, 78),
+	"guney_amerika": Rect2(-90, -59, 59, 76),
+	"avrupa": Rect2(-25, 30, 72, 50),
+	"afrika": Rect2(-22, -37, 76, 76),
+	"asya": Rect2(22, -12, 155, 91),
+	"okyanusya": Rect2(103, -51, 77, 54),
+	"antarktika": Rect2(-180, -90, 360, 31),
+}
+
+
+var continent_scope := "":
+	set(value):
+		continent_scope = value
+		queue_redraw()
 
 ## Seçili ülke (kırmızı çizilir ve üstüne iğne konur).
 var selected_id: String = "":
@@ -46,18 +75,31 @@ var route: PackedVector2Array = PackedVector2Array():
 	set(value):
 		route = value
 		queue_redraw()
-var traveler_lonlat: Vector2 = Vector2.INF
-var traveler_text: String = ""
+var traveler_lonlat: Vector2 = Vector2.INF:
+	set(value):
+		traveler_lonlat = value
+		_redraw_traveler()
+var traveler_text: String = "":
+	set(value):
+		traveler_text = value
+		_redraw_traveler()
+var traveler_direction := Vector2.UP:
+	set(value):
+		traveler_direction = value
+		_redraw_traveler()
+
+var _traveler_layer: Control
 
 var zoom: float = 1.0
 var view_center: Vector2 = Vector2.ZERO   # dünya koordinatı (x = boylam, y = -enlem)
 
 var _hover_id: String = ""
-var _mouse_pos: Vector2 = Vector2.ZERO
+var _mouse_pos: Vector2 = Vector2.INF
 var _dragging: bool = false
 var _drag_moved: bool = false
 var _drag_start: Vector2 = Vector2.ZERO
 var _palette: Array[Color] = []
+var _country_badges: Dictionary = {}
 ## Her ülke için önceden hesaplanmış üçgenler: id → Array of {points, indices}.
 var _meshes: Dictionary = {}
 
@@ -68,7 +110,25 @@ func _ready() -> void:
 	_palette = ContentDB.color_list("map_colors")
 	view_center = _world_bounds().get_center()
 	_build_meshes()
+	set_process(false)
+	if atlas_art and atlas_texture == null and atlas_hd_path != "":
+		Gecis.yukle(atlas_hd_path)
+		set_process(true)
+	_traveler_layer = Control.new()
+	_traveler_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_traveler_layer.draw.connect(_draw_traveler)
+	add_child(_traveler_layer)
 	resized.connect(queue_redraw)
+
+
+func _process(_delta: float) -> void:
+	# Arka planda yüklenen yüksek çözünürlüklü harita hazır olunca bir kez yerine konur.
+	if Gecis.ilerleme(atlas_hd_path) >= 1.0:
+		set_process(false)
+		var tex := Gecis.al(atlas_hd_path) as Texture2D
+		if tex:
+			atlas_texture = tex
+			queue_redraw()
 
 
 ## Boylam-enlemi bu kontrolün içindeki piksel konumuna çevirir.
@@ -126,10 +186,29 @@ func focus_country(id: String) -> void:
 	queue_redraw()
 
 
+func focus_continent(id: String) -> void:
+	var bounds: Rect2 = CONTINENT_FRAMES.get(id, Rect2())
+	if bounds.has_area():
+		focus_rect(bounds, 0.93)
+	else:
+		reset_view()
+
+
 # --- Çizim -----------------------------------------------------------------
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), ocean_color)
+	_country_badges.clear()
+	if atlas_style and not atlas_art:
+		_draw_ocean()
+	else:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#173b86") if atlas_art else ocean_color)
+	if atlas_art:
+		var world_rect := Rect2(lonlat_to_local(Vector2(-180.0, 90.0)), Vector2(360.0, 180.0) * _scale())
+		draw_texture_rect(atlas_texture if atlas_texture else ATLAS, world_rect, false)
+		if continent_scope != "":
+			draw_rect(Rect2(Vector2.ZERO, size), Color("#173b860e"))
+	if atlas_style and not inset:
+		_draw_graticule()
 	var item := get_canvas_item()
 	var s := _scale()
 	var offset := size / 2.0 - view_center * s
@@ -137,11 +216,18 @@ func _draw() -> void:
 
 	for c in ContentDB.countries:
 		var id: String = c["id"]
+		if atlas_art and id != selected_id and id != _hover_id and (continent_scope == "" or c["continent"] != continent_scope):
+			continue
 		var b: Rect2 = c["bounds"]
 		var screen_b := Rect2(Vector2(b.position.x, -b.end.y) * s + offset, b.size * s)
 		if not view_rect.intersects(screen_b):
 			continue
 		var color := _country_color(c)
+		var outside: bool = continent_scope != "" and c["continent"] != continent_scope and id != selected_id
+		if outside and not atlas_art:
+			color = color.lerp(Color("#bdb6a6"), 0.72)
+		if atlas_art:
+			color.a = 0.58 if id == selected_id or id == _hover_id else 0.12
 		for mesh in _meshes.get(id, []):
 			var pts := _transform(mesh["points"], s, offset)
 			if mesh["indices"].is_empty():
@@ -155,44 +241,218 @@ func _draw() -> void:
 			outline.append(outline[0])
 			var width := border_width
 			var line_color := border_color
+			if atlas_style:
+				width = 1.0 if not inset else 0.8
+				line_color = Color("#5b4a35", 0.75) if not inset else Color("#7d6d52", 0.8)
+				if outside:
+					line_color.a = 0.35
 			if id == selected_id:
-				width = 2.5
-				line_color = selected_color.darkened(0.5)
-			draw_polyline(outline, line_color, width)
+				width = 2.4
+				line_color = (Color("#7a4f1d") if inset else Color("#fffaf0")) if atlas_style else selected_color.darkened(0.5)
+			draw_polyline(outline, line_color, width, true)
 
 	if route.size() >= 2:
 		var line := PackedVector2Array()
 		for p in route:
 			line.append(lonlat_to_local(p))
-		_draw_dashed(line, Color(0.2, 0.15, 0.1, 0.9))
-
+		if atlas_art:
+			draw_polyline(line, Color("#162b37"), 5.0, true)
+			draw_polyline(line, Color("#f7d297"), 2.4, true)
+		else:
+			_draw_dashed(line, Color("#f6d391") if atlas_style else Color(0.2, 0.15, 0.1, 0.9))
+	var heritage_country_points: Dictionary = {}
+	var occupied: Array[Rect2] = []
+	var hovered_site := ""
+	var nearest := 9.0
+	# Numaralı duraklar önce, sıradaki hedef en üstte çizilsin.
+	var ordered: Array = []
 	for m in markers:
-		_draw_pin(lonlat_to_local(m.get("lonlat", Vector2.ZERO)), m.get("color", selected_color), str(m.get("text", "")))
+		if m.has("number") and str(m.get("state", "")) != "hedef":
+			ordered.append(m)
+	for m in markers:
+		if m.has("number") and str(m.get("state", "")) == "hedef":
+			ordered.append(m)
+	for m in markers:
+		if not m.has("number"):
+			ordered.append(m)
+	for m in ordered:
+		var point := lonlat_to_local(m.get("lonlat", Vector2.ZERO))
+		var marker_color: Color = m.get("color", selected_color)
+		if m.has("number"):
+			_draw_numbered(point, int(m["number"]), str(m.get("state", "acik")))
+			continue
+		if m.has("name"):
+			var country_id := str(m.get("country", ""))
+			if country_id != "":
+				if not heritage_country_points.has(country_id):
+					heritage_country_points[country_id] = []
+				heritage_country_points[country_id].append(point)
+				occupied.append(Rect2(point - Vector2(8, 8), Vector2(16, 16)))
+			var radius := 3.0 if inset else (4.8 if zoom >= 2.0 else 3.9)
+			draw_circle(point, radius + 2.1, Color("#263445"), true, -1.0, true)
+			draw_circle(point, radius, marker_color, true, -1.0, true)
+			if country_id != "" and not inset:
+				draw_circle(point, 1.5, Color("#fff7d5"), true, -1.0, true)
+			var distance := point.distance_to(_mouse_pos)
+			if interactive and not _dragging and Rect2(Vector2.ZERO, size).has_point(_mouse_pos) and distance < nearest:
+				nearest = distance
+				hovered_site = str(m["name"])
+		else:
+			_draw_pin(point, marker_color, str(m.get("text", "")))
 
+	var shown_countries: Array[String] = []
+	if show_country_labels and continent_scope != "":
+		shown_countries = _draw_country_labels(view_rect, heritage_country_points, occupied)
 	if show_selected_pin and selected_id != "" and ContentDB.has_country(selected_id):
 		_draw_pin(lonlat_to_local(ContentDB.get_country(selected_id)["label"]), selected_color, "")
 
-	if traveler_lonlat != Vector2.INF:
-		var p := lonlat_to_local(traveler_lonlat)
-		draw_circle(p, 13.0, Color(1, 1, 1))
-		draw_circle(p, 10.0, Color(0.15, 0.3, 0.6))
-		if traveler_text != "":
-			_draw_tag(p + Vector2(16, -10), traveler_text)
 
-	if interactive and show_hover_label and _hover_id != "" and not _dragging:
-		_draw_tag(_mouse_pos + Vector2(14, 18), ContentDB.country_name(_hover_id))
+	if hovered_site != "":
+		_draw_tag(_mouse_pos + Vector2(14, 18), hovered_site, null, "site")
+	elif interactive and show_hover_label and _hover_id != "" and not _dragging:
+		if not shown_countries.has(_hover_id):
+			var kind := "heritage" if heritage_country_points.has(_hover_id) else "default"
+			_draw_tag(_mouse_pos + Vector2(14, 18), ContentDB.country_name(_hover_id), null, kind)
+
+	if inset:
+		draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color("#9c6738"), false, 3.0)
+	_redraw_traveler()
+
+
+func _redraw_traveler() -> void:
+	if is_instance_valid(_traveler_layer):
+		_traveler_layer.queue_redraw()
+
+
+func _draw_traveler() -> void:
+	if traveler_lonlat == Vector2.INF:
+		return
+	var point := lonlat_to_local(traveler_lonlat)
+	if inset:
+		var direction := traveler_direction.normalized()
+		var wing := direction.orthogonal() * 4.5
+		_traveler_layer.draw_circle(point, 8.5, Color("#173746"), true, -1.0, true)
+		_traveler_layer.draw_colored_polygon(PackedVector2Array([
+			point + direction * 7.4, point - direction * 3.3 + wing,
+			point - direction * 2.1, point - direction * 3.3 - wing
+		]), Color("#f6ffff"))
+	elif atlas_art:
+		_traveler_layer.draw_circle(point, 6.0, Color("#f9dca6"), true, -1.0, true)
+		_traveler_layer.draw_circle(point, 3.0, Color("#254456"), true, -1.0, true)
+	else:
+		_traveler_layer.draw_circle(point, 13.0, Color.WHITE)
+		_traveler_layer.draw_circle(point, 10.0, Color("#225971"))
+		if traveler_text != "":
+			_draw_tag(point + Vector2(16, -10), traveler_text, _traveler_layer)
+
+
+## Okyanus: üstten alta koyulaşan mavi + ince enlem/boylam ağı (atlas görünümü).
+func _draw_ocean() -> void:
+	var top := Color("#2b6496") if not inset else Color("#3a75a6")
+	var bottom := Color("#1c4a78") if not inset else Color("#2c5f8e")
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
+		PackedColorArray([top, top, bottom, bottom]))
+
+
+## Numaralı durak işareti (keşif haritası): hedef altın, çözülen yeşil, açık krem, kilitli gri.
+func _draw_numbered(p: Vector2, number: int, state: String) -> void:
+	var big := size.x >= 500.0
+	var r := 13.0 if big else (8.5 if inset else 14.0)
+	var fill: Color = {"hedef": Color("#f2b632"), "bitti": Color("#3f8a5a"), "acik": Color("#fff4dc"), "kilitli": Color("#a59c8c"), "giris": Color("#4fb3bf")}.get(state, Color("#fff4dc"))
+	var ink: Color = Color("#2b1d10") if state in ["hedef", "acik"] else Color.WHITE
+	if state == "hedef":
+		draw_circle(p, r + 5.0, Color(1.0, 0.8, 0.25, 0.35), true, -1.0, true)
+	draw_circle(p + Vector2(0, 1.5), r + 1.5, Color(0, 0, 0, 0.35), true, -1.0, true)
+	draw_circle(p, r + 1.5, Color("#3b2a1a"), true, -1.0, true)
+	draw_circle(p, r, fill, true, -1.0, true)
+	var font := ATLAS_TITLE
+	var fs := 16 if big else (11 if inset else 17)
+	var text := "✓" if state == "bitti" and inset and not big else ("G" if state == "giris" else str(number))
+	if text == "✓":
+		draw_polyline(PackedVector2Array([p + Vector2(-r * 0.45, 0), p + Vector2(-r * 0.1, r * 0.4), p + Vector2(r * 0.5, -r * 0.4)]), Color.WHITE, 2.0, true)
+		return
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, p + Vector2(-w / 2.0, font.get_ascent(fs) * 0.5 - 1.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
+
+
+func _draw_graticule() -> void:
+	var ink := Color(0.8, 0.9, 0.87, 0.14)
+	var step := 30 if zoom < 2.2 else (10 if zoom < 7.0 else 2)
+	for lon in range(-180, 181, step):
+		var x := lonlat_to_local(Vector2(lon, 0)).x
+		if x >= 0.0 and x <= size.x:
+			draw_line(Vector2(x, 0), Vector2(x, size.y), ink, 1.0)
+	for lat in range(-80, 81, step):
+		var y := lonlat_to_local(Vector2(0, lat)).y
+		if y >= 0.0 and y <= size.y:
+			draw_line(Vector2(0, y), Vector2(size.x, y), ink, 1.0)
 
 
 func _country_color(c: Dictionary) -> Color:
 	var id: String = c["id"]
 	if id == selected_id:
-		return selected_color
+		if inset:
+			return Color("#f3e3b3")
+		return Color("#ffd75e") if atlas_style else selected_color
+	if inset:
+		return Color("#cfc4a6")
 	if not ContentDB.is_country_enabled(id):
 		return disabled_color
 	var base := _palette[(int(c["color_group"]) - 1) % _palette.size()] if not _palette.is_empty() else Color.BEIGE
+	if atlas_style:
+		# Eski atlas tonları: canlı renkler parşömene doğru yumuşatılır, sınırlar daha net okunur.
+		base = base.lerp(Color("#f4ead2"), 0.42).darkened(0.04)
 	if id == _hover_id and interactive:
-		return base.lerp(hover_color, 0.6)
+		return base.lerp(Color("#eafffb") if atlas_style else hover_color, 0.65)
 	return base
+
+
+func _draw_country_labels(view: Rect2, heritage_points: Dictionary, occupied: Array[Rect2]) -> Array[String]:
+	var ids := heritage_points.keys()
+	if selected_id != "":
+		ids.erase(selected_id)
+		ids.push_front(selected_id)
+	var shown: Array[String] = []
+	for id in ids:
+		var country := ContentDB.get_country(id)
+		if country.is_empty() or country["continent"] != continent_scope:
+			continue
+		var marker_points: Array = heritage_points.get(id, [])
+		var visible_points := marker_points.filter(func(point): return view.grow(-8.0).has_point(point))
+		var anchor := lonlat_to_local(country["label"])
+		if not visible_points.is_empty():
+			visible_points.sort_custom(func(a, b): return a.distance_squared_to(anchor) < b.distance_squared_to(anchor))
+			anchor = visible_points[0]
+		elif id != selected_id or not view.has_point(anchor):
+			continue
+
+		var label: String = country["name"]
+		var width := ATLAS_TITLE.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT_SIZE).x + 26.0
+		var extent := Vector2(width, ATLAS_TITLE.get_height(BADGE_FONT_SIZE) + 8.0)
+		var offsets: Array[Vector2] = [
+			Vector2(-width / 2, -extent.y - 13), Vector2(13, -extent.y / 2),
+			Vector2(-width / 2, 13), Vector2(-width - 13, -extent.y / 2),
+			Vector2(11, 16), Vector2(-width - 11, -extent.y - 16),
+			Vector2(-width / 2, -extent.y - 35), Vector2(-width / 2, 34),
+			Vector2(26, -extent.y - 17), Vector2(-width - 26, -extent.y - 17),
+			Vector2(26, 26), Vector2(-width - 26, 26),
+			Vector2(-width / 2, -extent.y - 62), Vector2(-width / 2, 57),
+		]
+		for offset in offsets:
+			var badge_rect := Rect2(anchor + offset, extent)
+			if not view.grow(-4.0).encloses(badge_rect) or occupied.any(func(old): return old.intersects(badge_rect.grow(3.0))):
+				continue
+			var edge := anchor.clamp(badge_rect.position, badge_rect.end)
+			draw_line(anchor, edge, Color("#373378"), 1.4, true)
+			var style := "selected" if id == selected_id else "heritage"
+			_draw_tag(badge_rect.position, label, null, style)
+			occupied.append(badge_rect.grow(3.0))
+			_country_badges[id] = badge_rect
+			shown.append(id)
+			break
+		if shown.size() >= 9:
+			break
+	return shown
 
 
 func _draw_pin(p: Vector2, color: Color, text_value: String) -> void:
@@ -203,19 +463,49 @@ func _draw_pin(p: Vector2, color: Color, text_value: String) -> void:
 		_draw_tag(p + Vector2(10, -34), text_value)
 
 
-## Siyah çerçeveli, krem zeminli küçük yazı etiketi.
-func _draw_tag(pos: Vector2, text_value: String) -> void:
-	var font := get_theme_default_font()
-	var fs := 16
+## Etiketin türü miras, aktif ülke ve alan adını görsel olarak ayırır.
+func _draw_tag(pos: Vector2, text_value: String, canvas: CanvasItem = null, kind := "default") -> void:
+	var target: CanvasItem = self if canvas == null else canvas
+	var font: Font = ATLAS_TITLE if atlas_art else get_theme_default_font()
+	var fs := BADGE_FONT_SIZE if atlas_art else 16
 	var tsize := font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
-	var rect := Rect2(pos, tsize + Vector2(12, 6))
-	if rect.end.x > size.x:
-		rect.position.x = size.x - rect.size.x - 2
-	if rect.end.y > size.y:
-		rect.position.y = size.y - rect.size.y - 2
-	draw_rect(rect, Color(1, 0.98, 0.9, 0.95))
-	draw_rect(rect, Color(0.2, 0.15, 0.1), false, 1.0)
-	draw_string(font, rect.position + Vector2(6, 3 + font.get_ascent(fs)), text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.15, 0.1, 0.05))
+	var rect := Rect2(pos, tsize + Vector2(26, 8))
+	rect.position.x = clampf(rect.position.x, 2.0, maxf(2.0, size.x - rect.size.x - 2.0))
+	rect.position.y = clampf(rect.position.y, 2.0, maxf(2.0, size.y - rect.size.y - 2.0))
+	var badge := StyleBoxFlat.new()
+	badge.bg_color = Color("#27255cf2")
+	badge.border_color = Color("#a498f2")
+	var ink := Color("#ffffff")
+	var accent := Color("#d6cbff")
+	match kind:
+		"heritage":
+			badge.bg_color = Color("#ffeb73")
+			badge.border_color = Color("#504084")
+			ink = Color("#252045")
+			accent = Color("#514088")
+		"selected":
+			badge.bg_color = Color("#00686d")
+			badge.border_color = Color("#d1fff4")
+			ink = Color("#ffffff")
+			accent = Color("#b7ffed")
+		"site":
+			badge.bg_color = Color("#6526aa")
+			badge.border_color = Color("#f2d2ff")
+			ink = Color("#ffffff")
+			accent = Color("#ffdaff")
+	badge.set_border_width_all(1)
+	badge.set_corner_radius_all(10)
+	badge.shadow_color = Color("#201b5955")
+	badge.shadow_size = 2
+	badge.shadow_offset = Vector2(0, 2)
+	target.draw_style_box(badge, rect)
+	var icon := rect.position + Vector2(8, rect.size.y * 0.5)
+	if kind == "heritage" or kind == "site":
+		target.draw_colored_polygon(PackedVector2Array([icon + Vector2(0, -4), icon + Vector2(4, 0), icon + Vector2(0, 4), icon + Vector2(-4, 0)]), accent)
+	else:
+		target.draw_circle(icon, 3.0, accent, true, -1.0, true)
+	target.draw_string(font, rect.position + Vector2(14, 4 + font.get_ascent(fs)), text_value,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ink)
 
 
 func _draw_dashed(points: PackedVector2Array, color: Color) -> void:
@@ -267,21 +557,36 @@ func _gui_input(event: InputEvent) -> void:
 					if was_click:
 						_mouse_pos = event.position
 						_update_hover()
-						if _hover_id != "" and ContentDB.is_country_enabled(_hover_id):
-							country_clicked.emit(_hover_id)
+						var id := _hover_id
+						var nearest := 7.0
+						for marker in markers:
+							if not marker.has("country"):
+								continue
+							var distance := lonlat_to_local(marker["lonlat"]).distance_to(_mouse_pos)
+							if distance < nearest:
+								nearest = distance
+								id = marker["country"]
+						if id != "" and ContentDB.is_country_enabled(id):
+							country_clicked.emit(id)
 					queue_redraw()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT and _hover_id != "":
-		_hover_id = ""
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_mouse_pos = Vector2.INF
 		_dragging = false
-		country_hovered.emit("")
+		if _hover_id != "":
+			_hover_id = ""
+			country_hovered.emit("")
 		queue_redraw()
 
 
 func _update_hover() -> void:
 	var id := country_at(local_to_lonlat(_mouse_pos))
+	for badge_id in _country_badges:
+		if (_country_badges[badge_id] as Rect2).has_point(_mouse_pos):
+			id = badge_id
+			break
 	if id != _hover_id:
 		_hover_id = id
 		country_hovered.emit(id)
@@ -292,6 +597,8 @@ func _update_hover() -> void:
 func country_at(lonlat: Vector2) -> String:
 	for i in range(ContentDB.countries.size() - 1, -1, -1):
 		var c: Dictionary = ContentDB.countries[i]
+		if continent_scope != "" and c["continent"] != continent_scope:
+			continue
 		var b: Rect2 = c["bounds"]
 		if not b.grow(0.01).has_point(lonlat):
 			continue
@@ -328,26 +635,15 @@ func _clamp_view() -> void:
 	view_center.y = clampf(view_center.y, minf(min_c.y, wb.get_center().y), maxf(max_c.y, wb.get_center().y))
 
 
-## Ülke çokgenlerini bir kez üçgenlere böler (her çizimde tekrar hesaplanmasın).
+## Ülke çokgenlerinin üçgenleri ContentDB'de bir kez hesaplanır ve önbellekten gelir;
+## her harita (giriş, oda, kıta, ülke, yolculuk...) aynı veriyi paylaşır.
 func _build_meshes() -> void:
-	_meshes.clear()
-	for c in ContentDB.countries:
-		var list: Array = []
-		for ring in c["polygons"]:
-			var pts := PackedVector2Array()
-			pts.resize(ring.size())
-			for i in ring.size():
-				pts[i] = Vector2(ring[i].x, -ring[i].y)
-			var indices := Geometry2D.triangulate_polygon(pts)
-			if indices.is_empty():
-				indices = _fallback_triangulate(pts)
-			list.append({"points": pts, "indices": indices})
-		_meshes[c["id"]] = list
+	_meshes = ContentDB.country_meshes()
 
 
 ## Kendine değen sınırları olan çokgenler için yedek yöntem: Delaunay üçgenlerinden
 ## ortası çokgenin içinde kalanları tutar.
-func _fallback_triangulate(pts: PackedVector2Array) -> PackedInt32Array:
+static func fallback_triangulate(pts: PackedVector2Array) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var tri := Geometry2D.triangulate_delaunay(pts)
 	for i in range(0, tri.size(), 3):

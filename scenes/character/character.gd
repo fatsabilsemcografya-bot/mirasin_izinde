@@ -29,9 +29,8 @@ extends Control
 ## Katılımcı kodu: 2–6 karakter, sadece büyük harf ve rakam (ör. A07).
 const CODE_PATTERN := "^[A-Z0-9]{2,6}$"
 
-const LOOK_PATH := "Main/LookPanel/Margin/LookBox/"
-const FIELDS_PATH := "Main/Passport/Margin/PassBox/PassRow/Fields/"
-const AVATAR_PATH := "Main/Passport/Margin/PassBox/PassRow/Photo/Avatar/"
+const LOOK_PATH := "Page/Layout/Appearance/"
+const FIELDS_PATH := "Page/Layout/Passport/"
 
 ## Her parçada kaçıncı seçeneğin seçili olduğu.
 var _choice: Dictionary = {"skin": 0, "hair": 0, "outfit": 0}
@@ -39,15 +38,14 @@ var _code_regex := RegEx.new()
 
 @onready var name_edit: LineEdit = get_node(FIELDS_PATH + "NameEdit")
 @onready var code_edit: LineEdit = get_node(FIELDS_PATH + "CodeEdit")
-@onready var head: Panel = get_node(AVATAR_PATH + "Head")
-@onready var hair: Panel = get_node(AVATAR_PATH + "Hair")
-@onready var body: Panel = get_node(AVATAR_PATH + "Body")
-@onready var info_label: Label = $BottomBar/InfoLabel
-@onready var back_button: Button = $BottomBar/BackButton
-@onready var start_button: Button = $BottomBar/StartButton
+@onready var avatar: PropStage = get_node(LOOK_PATH + "Avatar")
+@onready var info_label: Label = get_node(FIELDS_PATH + "InfoLabel")
+@onready var back_button: Button = $Page/Layout/BackButton
+@onready var start_button: Button = $Page/Layout/StartButton
 
 
 func _ready() -> void:
+	JournalTheme.apply_tables(self)
 	Hud.show_bar(false)
 	_code_regex.compile(CODE_PATTERN)
 	name_edit.max_length = max_name_length
@@ -62,6 +60,9 @@ func _ready() -> void:
 	code_edit.text_changed.connect(_on_code_changed)
 	back_button.pressed.connect(_on_back_pressed)
 	start_button.pressed.connect(_on_start_pressed)
+	# Kod kutusunda Enter'a basmak da "Yolculuğa başla" gibi çalışır.
+	code_edit.text_submitted.connect(func(_t): _on_start_pressed())
+	name_edit.text_submitted.connect(func(_t): code_edit.grab_focus())
 
 	_restore_from_state()
 	_apply_avatar()
@@ -93,15 +94,15 @@ func _cycle(part: String, step: int) -> void:
 
 ## Seçilen renkleri hem avatara hem de soldaki renk kutularına uygular.
 func _apply_avatar() -> void:
-	var targets := {"skin": head, "hair": hair, "outfit": body}
-	for part in targets:
+	var colors := {}
+	for part in _choice:
 		var options := _options(part)
 		if options.is_empty():
 			continue
-		var color: Color = options[_choice[part] % options.size()]
-		var style := targets[part].get_theme_stylebox("panel") as StyleBoxFlat
-		style.bg_color = color
+		var color := options[posmod(_choice[part], options.size())]
+		colors[part] = color
 		get_node(LOOK_PATH + _row_name(part) + "/Swatch").color = color
+	avatar.set_portrait(colors)
 
 
 ## Pasaporttan geri gelindiyse önceki seçimleri ekrana geri koyar.
@@ -127,7 +128,9 @@ func _on_field_changed(_new_text: String) -> void:
 	_update_start_button()
 
 
-## "Yolculuğa Başla" sadece ad ve kod doğru yazılınca basılabilir.
+## "Yolculuğa Başla" her zaman tıklanabilir. Ad veya kod eksikse tıklayınca
+## açılan pencere neyin eksik olduğunu söyler (eskiden düğme sahnede "kapalı" kalıyor,
+## hiçbir şey yapmıyordu). Eksik bilgi varken düğme biraz soluk görünür.
 func _update_start_button() -> void:
 	var problem := ""
 	if name_edit.text.strip_edges() == "":
@@ -135,14 +138,22 @@ func _update_start_button() -> void:
 	elif _code_regex.search(code_edit.text) == null:
 		problem = "Katılımcı kodu 2–6 harf/rakam olmalı (ör. A07)."
 	info_label.text = problem
-	start_button.disabled = problem != ""
+	_problem = problem
+	start_button.disabled = false
+	start_button.modulate.a = 0.75 if problem != "" else 1.0
 
 
 func _on_back_pressed() -> void:
 	_go_to(back_scene)
 
 
+var _problem := ""
+
+
 func _on_start_pressed() -> void:
+	if _problem != "":
+		Hud.alert(_problem + "\nBilgileri tamamlayınca yolculuğa başlayabilirsin.", "Pasaport eksik")
+		return
 	GameState.participant_code = code_edit.text
 	GameState.player = {
 		"name": name_edit.text.strip_edges(),
@@ -159,6 +170,6 @@ func _on_start_pressed() -> void:
 func _go_to(scene_path: String) -> void:
 	# Sahne henüz yapılmadıysa oyun çökmesin, ekranda uyarı görünsün.
 	if not ResourceLoader.exists(scene_path):
-		info_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

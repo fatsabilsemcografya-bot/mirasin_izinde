@@ -1,21 +1,25 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Theme" path="res://ui/atlas_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/country_select/country_select.gd" id="1_cs"]
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="2_map"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-bg_color = Color(0.45, 0.3, 0.18, 1)
+bg_color = Color(0.133, 0.153, 0.373, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.3, 0.19, 0.1, 1)
+border_color = Color(0.612, 0.404, 0.22, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [node name="CountrySelect" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,25 +36,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.96, 0.89, 0.78, 1)
+color = Color(0.957, 0.925, 0.851, 1)
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 0
 offset_left = 24.0
 offset_top = 10.0
 offset_right = 900.0
 offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
+theme_override_font_sizes/font_size = 36
 text = "Nereye gitmek istiyorsun?"
 
 [node name="Help" type="Label" parent="."]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 48.0
+offset_top = 56.0
 offset_right = 900.0
-offset_bottom = 72.0
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.278, 0.271, 0.420, 1)
 theme_override_font_sizes/font_size = 16
 text = "Bir ülkeye tıkla."
 
@@ -60,7 +65,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 78.0
+offset_top = 87.0
 offset_right = -20.0
 offset_bottom = -78.0
 grow_horizontal = 2
@@ -80,6 +85,12 @@ offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_map")
+atlas_style = true
+atlas_art = false
+show_country_labels = true
+lat_bottom = -90.0
+max_zoom = 48.0
+show_selected_pin = false
 
 [node name="ZoomBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -87,7 +98,7 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -82.0
-offset_top = 96.0
+offset_top = 103.0
 offset_right = -36.0
 offset_bottom = 246.0
 grow_horizontal = 0
@@ -109,9 +120,9 @@ text = "−"
 [node name="ZoomReset" type="Button" parent="ZoomBox"]
 custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
-tooltip_text = "Bütün dünya"
+tooltip_text = "Kıta görünümü"
 theme_override_font_sizes/font_size = 18
-text = "◎"
+text = "1×"
 
 [node name="BottomBar" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -131,13 +142,13 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "← Odaya dön"
+text = "‹  Kıtalar"
 
 [node name="SearchEdit" type="LineEdit" parent="BottomBar"]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-placeholder_text = "Ülke ara (ör. Japonya)"
+placeholder_text = "Bu kıtada ülke ara"
 
 [node name="SearchButton" type="Button" parent="BottomBar"]
 layout_mode = 2
@@ -145,15 +156,17 @@ theme_override_font_sizes/font_size = 18
 text = "Ara"
 
 [node name="InfoLabel" type="Label" parent="BottomBar"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="ConfirmButton" type="Button" parent="BottomBar"]
+theme_type_variation = &"PrimaryButton"
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20

@@ -69,7 +69,7 @@ Oyunda yalnızca serbest lisanslı resimler kullanılır: CC0, kamu malı, CC BY
 | assets/vehicles/hizli_tren.png | Araç simgesi: hizli_tren | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-1F684/ | PNG, 256x256 piksele küçültüldü |
 | assets/vehicles/ucak.png | Araç simgesi: ucak | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-2708/ | PNG, 256x256 piksele küçültüldü |
 | assets/ui/miras_yer_tutucu.png | Fotoğrafı olmayan miras alanı için simge | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-1F3DB/ | PNG, 256x256 piksele küçültüldü |
-| data/world_countries.geojson | Ülke sınırları | Natural Earth | [Kamu malı (Public domain)](https://www.naturalearthdata.com/about/terms-of-use/) | https://www.naturalearthdata.com/ | Ülke adları Türkçeye çevrildi |
+| data/world_countries.geojson | Ülke sınırları (1:50m) | Natural Earth | [Kamu malı (Public domain)](https://www.naturalearthdata.com/about/terms-of-use/) | https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/ | Ülke adları Türkçeye çevrildi |
 | assets/ui/giris_havalimani.png | Giriş noktası simgesi: havalimanı | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-2708/ | PNG, 128x128 piksele küçültüldü |
 | assets/ui/giris_sinir_kapisi.png | Giriş noktası simgesi: sınır kapısı | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-1F6C2/ | PNG, 128x128 piksele küçültüldü |
 | assets/ui/giris_liman.png | Giriş noktası simgesi: liman | OpenMoji – açık kaynak emoji projesi (HfG Schwäbisch Gmünd) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | https://openmoji.org/library/emoji-2693/ | PNG, 128x128 piksele küçültüldü |
@@ -79,3 +79,49 @@ Oyunda yalnızca serbest lisanslı resimler kullanılır: CC0, kamu malı, CC BY
 | assets/dokular/ | Yüzey dokuları: taş, tuğla, kiremit, sıva, mermer, ahşap, çimen, toprak, taş döşeme (+ normal haritaları) | Mirasın İzinde ekibi (YZ desteğiyle, Claude) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | araclar/doku_uret.py ile bilgisayarda üretildi (indirilmiş görsel yok) |  |
 | assets/ui/parsomen.png, serit.png, pano_parsomen.png, damga_cozuldu.png | Arayüz: parşömen çerçeve, deri şerit, pano parşömeni, pasaport damgası | Mirasın İzinde ekibi (YZ desteğiyle, Claude) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | araclar/doku_uret.py ile bilgisayarda üretildi |  |
 | assets/fonts/LiberationSerif-*.ttf | Yazı tipi: Liberation Serif (normal, kalın, italik) | Red Hat, Inc. ve Google | [SIL Open Font License 1.1](https://openfontlicense.org/) | https://github.com/liberationfonts/liberation-fonts | Değiştirilmedi (lisans metni assets/fonts/LIBERATION_OFL-1.1.txt) |
+| assets/ui/giris_kapak.jpg | Kapadokya esintili giriş ekranı illüstrasyonu | OpenAI ImageGen | YZ ile üretilmiş illüstrasyon |  | 16:9 oranına kırpıldı ve JPEG olarak kaydedildi |
+| assets/modeller/kenney_mini_characters/Models/GLB format/Textures/colormap.png | Kenney Mini Characters renk atlası | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | https://github.com/DanielNascimento-nscc/Unity3DPlatformerTemplate/blob/main/Assets/Models/Characters/Textures/colormap.png | Eksik doku dosyası geri eklendi |
+| assets/ui/kesif_masasi.jpg | Giriş ekranındaki dünya haritalı ceviz keşif masası | OpenAI ImageGen | YZ ile üretilmiş illüstrasyon |  | JPEG olarak dışa aktarıldı |
+| assets/fonts/InstrumentSerif-*.ttf | Başlık yazı tipi Instrument Serif | Instrument Serif Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) | https://github.com/Instrument/instrument-serif | Lisans metni InstrumentSerif-OFL.txt |
+| assets/fonts/InstrumentSans-*.ttf | Arayüz yazı tipi Instrument Sans | Instrument Sans Project Authors | [SIL Open Font License 1.1](https://openfontlicense.org/) | https://github.com/Instrument/instrument-sans | 400 ve 600 ağırlıkları değişken yazı tipinden oluşturuldu. Lisans metni InstrumentSans-OFL.txt |
+| assets/ui/dunya_atlasi.webp | 4096 × 2048 dünya atlası | Natural Earth | [Kamu malı (Public domain)](https://www.naturalearthdata.com/about/terms-of-use/) | https://www.naturalearthdata.com/downloads/10m-cultural-vectors/ | Kıta renkleri ve göl katmanı |
+| assets/ui/oda_kilimi.jpg | Hazırlık odası kilim dokusu | OpenAI ImageGen | YZ ile üretilmiş illüstrasyon |  | 3B düzleme uygulandı |
+
+## Keşif kulübü arayüzü
+
+- `ui/kesif_kulubu.webp` giriş illüstrasyonu Mirasın İzinde için OpenAI ImageGen ile hazırlandı.
+- Lexend yazı ailesi SIL Open Font License 1.1 ile kullanılır. Lisans metni `fonts/Lexend-OFL.txt` dosyasındadır. [Lexend kaynak dosyaları](https://github.com/google/fonts/tree/main/ofl/lexend)
+- Kısa yönergeler, okunabilir yazılar ve seçim göstergeleri tasarlanırken ergen kullanıcı araştırması ve Xbox oyun erişilebilirliği rehberi incelendi. [NN/g ergen kullanıcı deneyimi](https://www.nngroup.com/articles/usability-of-websites-for-teenagers/) · [Xbox metin görünümü](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101) · [Xbox kontrast rehberi](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)
+- Minecraft Education’ın sınıfa yönelik oyun akışı ve göreve giriş yaklaşımı, keşif ve hazırlık adımları için referans olarak incelendi. [Minecraft Education](https://education.minecraft.net/en-us)
+
+## Miras sergisi ve Sosyal Bilgiler
+
+- `ui/miras_sergisi.webp` kültürel miras panelleri için OpenAI ImageGen ile oluşturulmuş dekoratif illüstrasyondur.
+- `data/miras_galerileri.json` galerilerde yer alan Wikimedia Commons dosyalarının adını, eser sahibini, lisansını ve kaynak bağlantısını içerir. Fotoğraflar yeniden boyutlandırıldı ve WebP biçimine dönüştürüldü. Kaynaklar galeri içinden de açılabilir.
+- `data/sosyal_bilgiler_sorulari.csv` oyun için yazılmış 36 sorunun sınıf düzeyini, öğrenme alanını ve cevap açıklamasını içerir. Sorular MEB'in 5–7. sınıf Sosyal Bilgiler öğrenme alanlarına göre hazırlandı. [MEB öğretim programı](https://tymm.meb.gov.tr/ogretim-programlari/ders/sosyal-bilgiler-dersi)
+
+## Müze defteri teması
+
+- `ui/miras_giris.webp` giriş illüstrasyonu Mirasın İzinde için OpenAI ImageGen ile hazırlandı. Görsel, müze arşivinden esinlenen kurgusal bir sahnedir.
+- Giriş, oda, bavul ve takvim ekranlarında Instrument Serif başlık, Instrument Sans gövde yazı tipi olarak kullanılır. SIL Open Font License metinleri `fonts/` klasöründedir.
+
+## Tarihsel tipografi
+
+- Başlık ve 3B oda levhaları için Cormorant Garamond, metin ve kontroller için Alegreya kullanılır. Türkçe karakterler font dosyalarında yer alır. Her iki aile SIL Open Font License kapsamında dağıtılır. [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond) · [Alegreya](https://github.com/google/fonts/tree/main/ofl/alegreya)
+
+## Giriş haritası ve takvim
+
+- Giriş ve oda için `ui/dunya_atlasi_8k.webp` 8192 × 4096 boyutunda, Natural Earth 1:10m ülke ve göl verisinden yeniden çizildi. [Natural Earth veri lisansı](https://www.naturalearthdata.com/about/terms-of-use/)
+- `ui/takvim_masasi.webp` takvim ekranındaki ImageGen illüstrasyonudur. Defter, pusula, pergel ve çiniyi sergileyen kurgusal bir masa düzenidir.
+
+## Pasaport, ulaşım ve yöresel pazar
+
+- `ui/pasaport_masasi.webp` ve `ui/yolculuk_gari.webp` oyun için OpenAI ImageGen ile üretilmiş kurgusal mekân görselleridir. Gezgin pasaportu oyun içi bir belgedir.
+- Ahşap, taş ve taş döşeme yüzeyleri ile eşleşen normal haritaları `araclar/doku_uret.py` üzerinden 1024 × 1024 piksel olarak yeniden üretildi.
+- `data/yerel_pazar.json` her miras alanına ait yöresel örnekleri içerir. Hatıra maketleri ve kartpostallar oyun içi yorumlardır.
+
+## Koleksiyon ve karakter portreleri
+
+- `kisiler/portreler/` dizinindeki portreler OpenAI ImageGen ile üretildi. Tarihî kişilere ve dönem kıyafetlerine ait temsilî çizimlerdir.
+- `items/pazar/temsil_*.webp` OpenAI ImageGen ile üretilmiş ürün türü çizimleridir. Fotoğraf kullanılan ürün kartlarının yazarı, dosya bağlantısı ve lisansı `data/pazar_gorselleri.json` içindedir. Fotoğraflar ürünün kendisini, malzemesini veya esin kaynağını gösterir.
+- Yeni galeri fotoğraflarının lisans ve kaynak bilgileri `data/miras_galerileri.json` dosyasında ve galeri arayüzünde yer alır. UNESCO kaydı, alan açıklamalarının altında açılabilir.

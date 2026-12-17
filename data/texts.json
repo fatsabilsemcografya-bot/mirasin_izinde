@@ -3,17 +3,17 @@
 	"texts": {
 		"room_hint": "Odadaki eşyalara tıkla: harita, takvim, dolap, bavul ve kapı.",
 		"map_title": "Nereye gitmek istiyorsun?",
-		"map_help": "Bir ülkeye tıkla. Altın renkli iğneler miras alanı olan ülkeleri gösterir. Fare tekerleğiyle yakınlaştır, sürükleyerek kaydır.",
-		"calendar_title": "Ne zaman gidiyorsun?",
+		"map_help": "Altın noktalar miras alanlarını gösterir. Tekerlekle yakınlaş, sürükleyerek kaydır.",
+		"calendar_title": "Yolculuk takvimi",
 		"calendar_help": "Takvimden gidiş gününü, sağdan gezi süresini seç.",
-		"wardrobe_help": "Eşyaya tıkla, al, bavulda bir yere tıkla, bırak. Taşırken sağ tık veya R tuşu döndürür. Eşyaya sağ tıklarsan öbür tarafa hızlıca geçer.",
+		"wardrobe_help": "Eşyayı seç ve bavulda bir kareye tıkla. Döndürmek için R tuşuna bas. Hızlı taşımak için eşyaya sağ tıkla.",
 		"wardrobe_think": "{ulke} ülkesine {ay} ayında gidiyorsun. Orada hangi mevsim yaşanıyor olabilir? Bavulunu ona göre hazırla.",
 		"packing_perfect": "Harika! Bavulun {mevsim} mevsimine çok uygun.",
 		"packing_good": "Fena değil! Bavulundaki eşyaların çoğu {mevsim} mevsimine uygun.",
 		"packing_bad": "Dikkat! Gittiğin yerde {mevsim} yaşanıyor. Bavulundaki eşyaların çoğu bu mevsime uygun değil.",
 		"hemisphere_warning": "Yarım küre uyarısı: {ulke} ekvatorun {yon} yarım küresinde. Orada mevsimler Türkiye'nin tersidir! Türkiye'de kış olan ayda orada yaz yaşanır.",
 		"transport_title": "Seyahat aracını kazan!",
-		"transport_help": "Kartları ▲ ▼ düğmeleriyle doğru sıraya diz. Ne kadar çok kart doğru yerdeyse o kadar hızlı bir araçla gidersin.",
+		"transport_help": "Türkiye kartlarını sırala. Doğru yerleştirdiğin kartlar daha hızlı araçların kilidini açar.",
 		"travel_arrived": "{ulke} ülkesine vardın!",
 		"heritage_title": "Keşif Haritası: {ulke}",
 		"heritage_help": "Gezgini sarı çerçeveli fotoğrafa yürüt (ok tuşları / WASD veya haritaya tıkla), E veya Boşluk ile keşfet. Rehberin sorularını bilirsen alan yeşile döner ve sıradaki alanın kilidi açılır.",
@@ -22,7 +22,7 @@
 		"heritage_retry": "Alanın bilgisini tekrar oku ve soruları yeniden dene. Sorular bu kez farklı sırayla gelecek.",
 		"heritage_empty": "{ulke} için oyunda henüz miras alanı yok. Ekibin miras listesine (data/miras_alanlari.csv) bu ülkeden bir alan ekleyebilirsin.",
 		"heritage_no_photo": "Bu miras alanının fotoğrafı henüz eklenmedi.",
-		"credits_intro": "Oyundaki fotoğraf ve simgeler serbest lisanslıdır. Her resmin yazarı, kaynağı ve lisansı aşağıdadır. CC BY ve CC BY-SA lisanslı resimler yazarı belirtilerek kullanılabilir; CC0 ve kamu malı resimler serbesttir.",
+		"credits_intro": "Fotoğrafların, simgelerin ve giriş illüstrasyonunun kaynak bilgileri aşağıdadır. CC BY ve CC BY-SA lisanslı resimler yazarı belirtilerek kullanılabilir; CC0 ve kamu malı resimler serbesttir.",
 		"next_scene_missing": "Miras alanı sahnesi henüz hazır değil. Odaya dönüp yeni bir yolculuk planlayabilirsin."
 	}
 }

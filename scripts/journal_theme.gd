@@ -1,86 +1,181 @@
 # YZ desteğiyle oluşturuldu (Claude, Anthropic). Ekip tarafından incelenecek ve değiştirilecek.
 #
 # JournalTheme: keşif ekranındaki yönerge çerçevelerini "gezgin günlüğü" havasına getirir:
-# eski parşömen kâğıdı paneller, deri kaplı düğmeler ve şeritler, mürekkep rengi tırnaklı yazı
-# (Liberation Serif, SIL Açık Yazı Tipi Lisansı 1.1 → assets/fonts/LIBERATION_OFL-1.1.txt).
-# Görseller araclar/doku_uret.py ile üretildi: assets/ui/parsomen.png, serit.png, pano_parsomen.png,
-# damga_cozuldu.png. Renkleri değiştirmek için aşağıdaki sabitlerle oynayın.
+# Kâğıt tonlu bilgi panelleri, yeşil yön şeridi ve Instrument yazı tipleri.
 class_name JournalTheme
 extends RefCounted
 
-const INK := Color(0.29, 0.16, 0.07)          # koyu kahve mürekkep
-const INK_SOFT := Color(0.45, 0.3, 0.17)
-const INK_RED := Color(0.56, 0.15, 0.08)       # başlıklar, konuşan kişinin adı
-const INK_GREEN := Color(0.18, 0.4, 0.2)
-const BRASS := Color(0.97, 0.86, 0.6)          # deri üstündeki pirinç rengi yazı
-const PAPER := Color(0.95, 0.89, 0.74)
+const INK := Color("#30271d")
+const INK_SOFT := Color("#574839")
+const INK_RED := Color("#823c28")
+const INK_GREEN := Color("#205947")
+const BRASS := Color("#ffdfa0")
+const PAPER := Color("#fff2d7")
 
-static var _fonts: Dictionary = {}
+# Yazı tipleri ve tema "preload" yerine gerektiğinde yüklenir. Böylece proje Godot'ta ilk kez
+# açılırken (yazı tipleri henüz içe aktarılmamışken) "Parse Error" hataları çıkmaz.
+const BODY_PATH := "res://assets/fonts/Alegreya-Regular.ttf"
+const EMPHASIS_PATH := "res://assets/fonts/Alegreya-Semibold.ttf"
+const TITLE_PATH := "res://assets/fonts/CormorantGaramond-Semibold.ttf"
+const ATLAS_PATH := "res://ui/atlas_theme.tres"
+
+static var BODY: Font:
+	get: return _res(BODY_PATH) as Font
+static var EMPHASIS: Font:
+	get: return _res(EMPHASIS_PATH) as Font
+static var TITLE: Font:
+	get: return _res(TITLE_PATH) as Font
+static var ATLAS: Theme:
+	get: return _res(ATLAS_PATH) as Theme
+
+static var _cache: Dictionary = {}
 
 
-## "Regular", "Bold" veya "Italic".
+## Kaynağı bir kez yükler, sonra bellekten verir. Dosya yoksa null döner (oyun çökmez).
+static func _res(path: String) -> Resource:
+	if not _cache.has(path):
+		_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[path]
+
+
 static func font(kind := "Regular") -> Font:
-	if not _fonts.has(kind):
-		var path := "res://assets/fonts/LiberationSerif-%s.ttf" % kind
-		_fonts[kind] = load(path) if ResourceLoader.exists(path) else ThemeDB.fallback_font
-	return _fonts[kind]
+	match kind:
+		"Bold":
+			return EMPHASIS
+		_:
+			return BODY
 
 
-static func paper(pad_x := 22.0, pad_y := 16.0) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load("res://assets/ui/parsomen.png")
-	sb.set_texture_margin_all(36)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	return sb
+static func _panel(fill: Color, edge: Color, pad_x: float, pad_y: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = edge
+	style.set_border_width_all(2)
+	style.shadow_color = Color("#39221961")
+	style.shadow_size = 4
+	style.shadow_offset = Vector2(0, 3)
+	style.set_corner_radius_all(15)
+	style.content_margin_left = pad_x
+	style.content_margin_right = pad_x
+	style.content_margin_top = pad_y
+	style.content_margin_bottom = pad_y
+	return style
 
 
-static func leather(pad_x := 16.0, pad_y := 8.0, tint := Color.WHITE) -> StyleBoxTexture:
-	var sb := StyleBoxTexture.new()
-	sb.texture = load("res://assets/ui/serit.png")
-	sb.set_texture_margin_all(14)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	sb.modulate_color = tint
-	return sb
+static func paper(pad_x := 22.0, pad_y := 16.0) -> StyleBoxFlat:
+	return _panel(PAPER, Color("#9c6738"), pad_x, pad_y)
+
+
+static func leather(pad_x := 16.0, pad_y := 8.0, tint := Color.WHITE) -> StyleBoxFlat:
+	return _panel(Color("#1e4c4a") * tint, Color("#bd8c51"), pad_x, pad_y)
+
+
+## Ana eylem düğmesi: pirinç/altın zemin, koyu mürekkep yazı (her ekranda aynı görünür).
+static func style_primary(button: Button) -> void:
+	var normal := _panel(Color("#f0c776"), Color("#8a5a2b"), 22, 10)
+	normal.shadow_color = Color("#6b3f1a99")
+	var hover := _panel(Color("#f7d690"), Color("#8a5a2b"), 22, 10)
+	var pressed := _panel(Color("#dcae5c"), Color("#6b4420"), 22, 10)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", _focus_ring())
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, INK)
+	button.add_theme_font_override("font", EMPHASIS)
+
+
+static func _focus_ring() -> StyleBoxFlat:
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.set_border_width_all(3)
+	ring.border_color = Color("#2f8f83")
+	ring.set_corner_radius_all(15)
+	ring.expand_margin_left = 3
+	ring.expand_margin_right = 3
+	ring.expand_margin_top = 3
+	ring.expand_margin_bottom = 3
+	return ring
+
+
+## Okunaklı tablo/çerçeve: "Keşif Haritası" görev panosuyla aynı parşömen, koyu mürekkep yazı.
+## Ekranlardaki bütün bilgi tablolarına aynı görünüşü vermek için kullanılır.
+static func table(pad_x := 20.0, pad_y := 14.0) -> StyleBoxFlat:
+	var style := paper(pad_x, pad_y)
+	style.set_border_width_all(3)
+	style.border_color = Color("#9c6738")
+	style.shadow_size = 8
+	style.shadow_color = Color("#2a170a55")
+	return style
+
+
+## Bir kapsayıcının içindeki bütün yazıları tablo mürekkebine çevirir (açık zeminde okunaklı).
+static func ink_labels(root: Node, title_color := INK_RED) -> void:
+	for child in root.get_children():
+		if child is Label:
+			var l := child as Label
+			if not l.has_theme_color_override("font_color") or l.get_theme_color("font_color").get_luminance() > 0.55:
+				l.add_theme_color_override("font_color", INK)
+			l.remove_theme_constant_override("outline_size")
+		elif child is RichTextLabel:
+			(child as RichTextLabel).add_theme_color_override("default_color", INK)
+		if not (child is Button):
+			ink_labels(child, title_color)
+
+
+## Sahnedeki açık zeminli bütün çerçeveleri "Keşif Haritası" tablosuyla aynı parşömen görünüşe
+## getirir; içlerindeki lacivert/soluk yazıları koyu mürekkebe çevirir. Koyu (deri, ahşap) çerçevelere
+## dokunmaz. Her sahnenin _ready() fonksiyonunda bir kez çağrılır.
+static func apply_tables(root: Node) -> void:
+	for child in root.get_children():
+		if child is PanelContainer or child is Panel:
+			var c := child as Control
+			var key := "panel"
+			var box := c.get_theme_stylebox(key) as StyleBoxFlat
+			if box and box.bg_color.a > 0.5 and box.bg_color.get_luminance() > 0.72:
+				var t := table(maxf(box.content_margin_left, 14.0), maxf(box.content_margin_top, 10.0))
+				t.content_margin_right = maxf(box.content_margin_right, 14.0)
+				t.content_margin_bottom = maxf(box.content_margin_bottom, 10.0)
+				t.set_corner_radius_all(maxi(box.corner_radius_top_left, 10))
+				c.add_theme_stylebox_override(key, t)
+				_ink_inside(c)
+		apply_tables(child)
+
+
+static func _ink_inside(root: Node) -> void:
+	for child in root.get_children():
+		if child is Button or child is LineEdit:
+			continue
+		if child is Label:
+			var l := child as Label
+			var col := l.get_theme_color("font_color")
+			# Lacivert, gri ya da soluk yazılar koyu mürekkep olur; kırmızı/yeşil vurgular kalır.
+			if col.get_luminance() > 0.55 or col.b > col.r + 0.08 or absf(col.r - col.g) < 0.04:
+				l.add_theme_color_override("font_color", INK if col.get_luminance() < 0.5 or col.get_luminance() > 0.55 else INK_SOFT)
+		elif child is RichTextLabel:
+			(child as RichTextLabel).add_theme_color_override("default_color", INK)
+		_ink_inside(child)
 
 
 static func make_theme() -> Theme:
-	var t := Theme.new()
-	t.default_font = font("Regular")
-	t.default_font_size = 18
-	t.set_stylebox("normal", "Button", leather(16, 8))
-	t.set_stylebox("hover", "Button", leather(16, 8, Color(1.25, 1.18, 1.05)))
-	t.set_stylebox("pressed", "Button", leather(16, 8, Color(0.8, 0.75, 0.7)))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_stylebox("disabled", "Button", leather(16, 8, Color(0.7, 0.7, 0.7, 0.7)))
-	t.set_color("font_color", "Button", BRASS)
-	t.set_color("font_hover_color", "Button", Color(1, 0.96, 0.85))
-	t.set_color("font_pressed_color", "Button", Color(1, 0.9, 0.7))
-	t.set_color("font_focus_color", "Button", BRASS)
-	t.set_font("font", "Button", font("Bold"))
-	t.set_stylebox("panel", "PanelContainer", paper())
-	for st in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		t.set_stylebox(st, "CheckBox", StyleBoxEmpty.new())   # onay kutusu deri düğme olmasın
-	t.set_color("font_color", "CheckBox", INK)
-	t.set_color("font_hover_color", "CheckBox", INK_RED)
-	t.set_color("font_pressed_color", "CheckBox", INK)
-	t.set_color("font_focus_color", "CheckBox", INK)
-	t.set_color("font_hover_pressed_color", "CheckBox", INK_RED)
-	return t
+	var theme := ATLAS.duplicate() as Theme
+	theme.set_stylebox("panel", "PanelContainer", paper())
+	theme.set_stylebox("normal", "Button", leather())
+	theme.set_stylebox("hover", "Button", _panel(Color("#286760"), Color("#d1a76b"), 16, 8))
+	theme.set_stylebox("pressed", "Button", _panel(Color("#19413e"), Color("#ffdfa0"), 16, 8))
+	for state in ["font_color", "font_pressed_color", "font_focus_color"]:
+		theme.set_color(state, "CheckBox", INK)
+	theme.set_color("font_hover_color", "CheckBox", INK_RED)
+	return theme
 
 
 ## Keşif sahnesinin (explore.tscn) bütün çerçevelerini günlük havasına getirir.
 static func apply_explore(scene: Control) -> void:
 	scene.theme = make_theme()
-	for path in ["TaskPanel", "PhotoCard", "Dialogue"]:
+	for path in ["TaskPanel", "SidePanel", "PhotoCard", "Dialogue"]:
 		var p := scene.get_node_or_null(path) as Control
 		if p:
-			p.add_theme_stylebox_override("panel", paper(28, 22))
+			p.add_theme_stylebox_override("panel", paper(18, 14))
 	var task := scene.get_node_or_null("TaskPanel") as Control
 	if task:
 		# Görev panelinde iç kenar boşluğu zaten var; parşömen kenarına göre biraz açılır.
@@ -89,16 +184,16 @@ static func apply_explore(scene: Control) -> void:
 			for side in ["left", "right", "top", "bottom"]:
 				m.add_theme_constant_override("margin_" + side, 6)
 	_style_label(scene, "TaskPanel/Margin/Box/Title", INK_RED, "Bold")
-	_style_label(scene, "TaskPanel/Margin/Box/Progress", INK_SOFT, "Italic")
+	_style_label(scene, "TaskPanel/Margin/Box/Progress", INK_SOFT, "Note")
 	_style_label(scene, "PhotoCard/Margin/Box/PhotoTitle", INK_RED, "Bold")
-	_style_label(scene, "PhotoCard/Margin/Box/CreditLabel", INK_SOFT, "Italic")
+	_style_label(scene, "PhotoCard/Margin/Box/CreditLabel", INK_SOFT, "Note")
 	_style_label(scene, "Dialogue/Margin/HBox/Box/Speaker", INK_RED, "Bold")
 	_style_label(scene, "Dialogue/Margin/HBox/Box/Text", INK, "Regular")
-	_style_label(scene, "Dialogue/Margin/HBox/Box/Hint", INK_SOFT, "Italic")
+	_style_label(scene, "Dialogue/Margin/HBox/Box/Hint", INK_SOFT, "Note")
 	var compass := scene.get_node_or_null("Compass") as Control
 	if compass:
 		compass.add_theme_stylebox_override("panel", leather(22, 6))
-		_style_label(scene, "Compass/Label", BRASS, "Bold")
+		_style_label(scene, "Compass/Row/Label", BRASS, "Bold")
 	for path in ["HintLabel", "CaptureLabel"]:
 		var l := scene.get_node_or_null(path) as Label
 		if l:
@@ -115,7 +210,7 @@ static func apply_explore(scene: Control) -> void:
 			l.reset_size.call_deferred()
 	var bubble := scene.get_node_or_null("Bubble")
 	if bubble and bubble.has_method("set_style"):
-		bubble.set_style(paper(28, 24), PAPER.darkened(0.02), INK_SOFT, INK_RED, INK, INK_GREEN)
+		bubble.set_style(paper(28, 24), PAPER, Color("#9c6738"), INK_RED, INK, INK_GREEN)
 
 
 static func _style_label(scene: Node, path: String, color: Color, kind: String) -> void:

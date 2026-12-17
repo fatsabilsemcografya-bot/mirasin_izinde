@@ -1,77 +1,29 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/home/home.gd" id="1_home"]
-[ext_resource type="Script" path="res://scripts/room_art.gd" id="2_art"]
+[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="2_art"]
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="3_map"]
-[ext_resource type="Script" path="res://scripts/calendar_icon.gd" id="4_cal"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-bg_color = Color(0.45, 0.3, 0.18, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.3, 0.19, 0.1, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-shadow_color = Color(0, 0, 0, 0.25)
-shadow_size = 6
-shadow_offset = Vector2(4, 4)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wardrobe"]
-bg_color = Color(0.55, 0.36, 0.22, 1)
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
-border_color = Color(0.4, 0.25, 0.14, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-shadow_color = Color(0, 0, 0, 0.2)
-shadow_size = 8
-shadow_offset = Vector2(6, 4)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_door"]
-bg_color = Color(0.42, 0.28, 0.18, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_color = Color(0.3, 0.2, 0.12, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_suitcase"]
-bg_color = Color(0.7, 0.3, 0.2, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.45, 0.18, 0.12, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-shadow_color = Color(0, 0, 0, 0.25)
-shadow_size = 6
-shadow_offset = Vector2(4, 4)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plan"]
-bg_color = Color(1, 0.98, 0.92, 0.92)
+bg_color = Color(0.973, 0.933, 0.843, 0.96)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.18, 1)
+border_color = Color(0.643, 0.494, 0.314, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [node name="Home" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,7 +32,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_home")
 
-[node name="RoomArt" type="Control" parent="."]
+[node name="RoomArt" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -105,28 +57,23 @@ offset_left = 60.0
 offset_top = 200.0
 offset_right = 240.0
 offset_bottom = 548.0
+accessibility_name = "Kapı"
 tooltip_text = "Kapı: bavulun hazırsa ulaşım aracını seç ve yola çık"
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_hover_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_door")
-theme_override_styles/hover = SubResource("StyleBoxFlat_door")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_door")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_none")
-text = "Kapı"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="WallMap" type="Button" parent="Hotspots"]
 layout_mode = 0
 offset_left = 290.0
-offset_top = 96.0
+offset_top = 65.0
 offset_right = 770.0
 offset_bottom = 346.0
+accessibility_name = "Dünya haritası"
 tooltip_text = "Dünya Haritası: gideceğin ülkeyi seç"
-theme_override_styles/normal = SubResource("StyleBoxFlat_frame")
-theme_override_styles/hover = SubResource("StyleBoxFlat_frame")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_frame")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_none")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="Map" type="Control" parent="Hotspots/WallMap"]
 layout_mode = 1
@@ -134,7 +81,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = 10.0
+offset_top = 41.0
 offset_right = -10.0
 offset_bottom = -10.0
 grow_horizontal = 2
@@ -143,28 +90,22 @@ mouse_filter = 2
 script = ExtResource("3_map")
 interactive = false
 show_hover_label = false
+atlas_style = true
+atlas_art = true
+atlas_hd_path = "res://assets/ui/dunya_atlasi_8k.webp"
+lat_bottom = -60.0
 
 [node name="Calendar" type="Button" parent="Hotspots"]
 layout_mode = 0
 offset_left = 810.0
-offset_top = 90.0
-offset_right = 960.0
-offset_bottom = 290.0
+offset_top = 66.0
+offset_right = 968.0
+offset_bottom = 258.0
+accessibility_name = "Takvim"
 tooltip_text = "Duvar Takvimi: gidiş gününü ve gezi süresini seç"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_none")
-
-[node name="Icon" type="Control" parent="Hotspots/Calendar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("4_cal")
 
 [node name="Wardrobe" type="Button" parent="Hotspots"]
 layout_mode = 0
@@ -172,33 +113,23 @@ offset_left = 1010.0
 offset_top = 130.0
 offset_right = 1230.0
 offset_bottom = 548.0
+accessibility_name = "Dolap"
 tooltip_text = "Dolap: kıyafetlerini bavula yerleştir"
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_hover_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("StyleBoxFlat_wardrobe")
-theme_override_styles/hover = SubResource("StyleBoxFlat_wardrobe")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_wardrobe")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_none")
-text = "Dolap"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="Suitcase" type="Button" parent="Hotspots"]
 layout_mode = 0
-offset_left = 560.0
-offset_top = 540.0
-offset_right = 780.0
-offset_bottom = 650.0
+offset_left = 570.0
+offset_top = 505.0
+offset_right = 805.0
+offset_bottom = 633.0
+accessibility_name = "Bavul"
 tooltip_text = "Bavul: içine bak ve eşyalarını yerleştir"
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_hover_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.95, 0.85, 1)
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_suitcase")
-theme_override_styles/hover = SubResource("StyleBoxFlat_suitcase")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_suitcase")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_none")
-text = "Bavul"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="PlanPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -221,28 +152,29 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="Welcome" type="Label" parent="PlanPanel/Margin/Box"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 20
 text = "Hoş geldin, gezgin!"
 
 [node name="CountryLabel" type="Label" parent="PlanPanel/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 16
 text = "Ülke: seçilmedi"
 autowrap_mode = 3
 
 [node name="DateLabel" type="Label" parent="PlanPanel/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 16
 text = "Tarih: seçilmedi"
 autowrap_mode = 3
 
 [node name="SuitcaseLabel" type="Label" parent="PlanPanel/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 16
 text = "Bavul: boş"
 
@@ -250,16 +182,17 @@ text = "Bavul: boş"
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_left = 0.16
+anchor_right = 0.84
 anchor_bottom = 1.0
 offset_top = -62.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.25, 0.15, 0.08, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 22
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 17
 text = "Odadaki eşyalara tıkla."
 horizontal_alignment = 1
 vertical_alignment = 1

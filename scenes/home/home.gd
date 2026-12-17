@@ -6,7 +6,7 @@
 # Hangi eşyanın hangi sahneyi açacağını Inspector'dan (Home öğesine tıklayarak) değiştirebilirsiniz.
 extends Control
 
-@export_file("*.tscn") var map_scene: String = "res://scenes/country_select/country_select.tscn"
+@export_file("*.tscn") var map_scene: String = "res://scenes/continent_select/continent_select.tscn"
 @export_file("*.tscn") var calendar_scene: String = "res://scenes/calendar/calendar.tscn"
 @export_file("*.tscn") var wardrobe_scene: String = "res://scenes/wardrobe/wardrobe.tscn"
 ## Kapıdan çıkınca açılacak sahne (ulaşım aracı seçimi).
@@ -17,7 +17,6 @@ extends Control
 
 @onready var hotspots: Control = $Hotspots
 @onready var wall_map: WorldMap = $Hotspots/WallMap/Map
-@onready var calendar_icon: Control = $Hotspots/Calendar/Icon
 @onready var welcome_label: Label = $PlanPanel/Margin/Box/Welcome
 @onready var country_label: Label = $PlanPanel/Margin/Box/CountryLabel
 @onready var date_label: Label = $PlanPanel/Margin/Box/DateLabel
@@ -26,12 +25,14 @@ extends Control
 
 
 func _ready() -> void:
-	Hud.show_bar(true)
+	JournalTheme.apply_tables(self)
+	Hud.show_bar(true, true)
+	hint_label.add_theme_stylebox_override("normal", JournalTheme.leather(16, 6))
 	# Bir yolculuk bittiyse odaya dönünce yeni yolculuk planlanır (para, puan ve bavul kalır).
 	if GameState.trip_state == "arrived":
 		GameState.reset_trip()
 
-	$Hotspots/WallMap.pressed.connect(_go_to.bind(map_scene))
+	$Hotspots/WallMap.pressed.connect(_open_atlas)
 	$Hotspots/Calendar.pressed.connect(_go_to.bind(calendar_scene))
 	$Hotspots/Wardrobe.pressed.connect(_go_to.bind(wardrobe_scene))
 	$Hotspots/Suitcase.pressed.connect(_go_to.bind(wardrobe_scene))
@@ -49,6 +50,11 @@ func _ready() -> void:
 	wall_map.selected_id = GameState.country_id
 	_update_plan()
 	hint_label.text = ContentDB.text("room_hint")
+
+
+func _open_atlas() -> void:
+	GameState.atlas_continent_id = GameState.continent_id
+	_go_to(map_scene)
 
 
 func _update_plan() -> void:
@@ -87,7 +93,7 @@ func _on_door_pressed() -> void:
 	if GameState.suitcase.is_empty():
 		missing.append("dolaptan bavulunu hazırla")
 	if not missing.is_empty():
-		hint_label.text = "Yola çıkmadan önce: " + ", ".join(missing) + "."
+		Hud.alert("Yola çıkmadan önce şunları tamamla:\n•  " + "\n•  ".join(missing), "Yolculuğa henüz hazır değilsin")
 		return
 	if GameState.packing.is_empty():
 		# Bavul hazır ama kontrol edilmedi: bavul ekranında "Seyahat Aracı Seç"e basılmalı.
@@ -99,6 +105,6 @@ func _on_door_pressed() -> void:
 func _go_to(scene_path: String) -> void:
 	# Sahne henüz yapılmadıysa oyun çökmesin, ekranda uyarı görünsün.
 	if not ResourceLoader.exists(scene_path):
-		hint_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

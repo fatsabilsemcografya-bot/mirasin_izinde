@@ -13,6 +13,7 @@ extends Node3D
 ## Gidilen ülkenin yüksekliği ve rengi.
 @export var land_height: float = 0.45
 @export var land_color: Color = Color(0.48, 0.7, 0.36)
+@export var land_texture := "cimen"
 @export var neighbor_height: float = 0.18
 @export var neighbor_color: Color = Color(0.82, 0.78, 0.66)
 @export var sea_color: Color = Color(0.16, 0.48, 0.72)
@@ -53,12 +54,17 @@ func _ready() -> void:
 	_white = ImageTexture.create_from_image(img)
 
 
+## Bir enlem derecesi başına en az bu kadar dünya birimi kullanılır.
+## Küçük ölçekli ülke sahnelerinde kıyı ile iç bölgelerin ayrımını korur.
+var min_units_per_degree := 0.0
+
+
 ## Ölçeği ayarlar (build bunu kendisi de çağırır; to_world'ü build'den önce kullanmak için).
 func prepare(view: Rect2) -> void:
 	_lon0 = view.get_center().x
 	_lat0 = view.get_center().y
 	_coslat = cos(deg_to_rad(_lat0))
-	_k = world_width / maxf(view.size.x * _coslat, view.size.y * 1.3)
+	_k = maxf(min_units_per_degree, world_width / maxf(0.01, maxf(view.size.x * _coslat, view.size.y * 1.3)))
 
 
 ## Dünyayı kurar: view = gösterilecek boylam/enlem dikdörtgeni, polys = yürünebilir ülke halkaları.
@@ -81,6 +87,10 @@ func build(country_id: String, view: Rect2, polys: Array) -> void:
 	camera.far = 400.0
 	add_child(camera)
 	camera.make_current()
+
+
+func projected_span(view: Rect2) -> float:
+	return maxf(view.size.x * _coslat, view.size.y) * _k
 
 
 func to_world(lonlat: Vector2, y := -1.0) -> Vector3:
@@ -158,8 +168,8 @@ func _build_environment() -> void:
 func _build_sea() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(sea_size, sea_size)
-	plane.subdivide_width = 120
-	plane.subdivide_depth = 120
+	plane.subdivide_width = 104
+	plane.subdivide_depth = 104
 	var mat := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = """
@@ -175,7 +185,8 @@ void vertex() {
 	VERTEX.y += wave * wave_h;
 }
 void fragment() {
-	ALBEDO = mix(deep.rgb, shallow.rgb, wave * 0.25 + 0.4);
+	float ripple = sin(VERTEX.x * 0.12 + TIME) * sin(VERTEX.z * 0.09 - TIME) * 0.1;
+	ALBEDO = mix(deep.rgb, shallow.rgb, clamp(wave * 0.18 + ripple + 0.42, 0.0, 1.0));
 	ROUGHNESS = 0.4;
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
@@ -208,7 +219,9 @@ func _build_country(c: Dictionary, mine: bool) -> void:
 			pts.append(Vector2(w.x, w.z))
 		if pts.size() < 3:
 			continue
-		var idx := Geometry2D.triangulate_polygon(pts)
+		var idx := Geometry2D.triangulate_polygon(ring)
+		if idx.is_empty():
+			idx = WorldMap.fallback_triangulate(ring)
 		if idx.is_empty():
 			continue
 		any = true
@@ -238,7 +251,7 @@ func _build_country(c: Dictionary, mine: bool) -> void:
 	mat.vertex_color_is_srgb = true
 	mat.roughness = 0.95
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	Dokular.apply(mat, "cimen")   # çimen dokusu (köşe rengiyle çarpılır)
+	Dokular.apply(mat, land_texture if mine else "cimen")
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
@@ -251,14 +264,24 @@ var clear_spots: Array[Vector2] = []
 
 func _scatter_trees(view: Rect2, polys: Array) -> void:
 	var spots: Array[Vector3] = []
+	var centers: Array[Vector3] = []
+	for point in clear_spots:
+		centers.append(to_world(point))
+	var nearby_count := mini(tree_count, centers.size() * 44)
 	var tries := 0
 	while spots.size() < tree_count and tries < tree_count * 30:
 		tries += 1
 		var ll := Vector2(_rng.randf_range(view.position.x, view.end.x), _rng.randf_range(view.position.y, view.end.y))
 		var w := to_world(ll)
+		if spots.size() < nearby_count and tries < nearby_count * 9:
+			var center := centers[tries % centers.size()]
+			var angle := _rng.randf_range(0.0, TAU)
+			var distance := _rng.randf_range(clear_radius + 9.0, clear_radius + 98.0)
+			w = center + Vector3(cos(angle), 0.0, sin(angle)) * distance
+			ll = to_lonlat(w)
 		var blocked := false
-		for c in clear_spots:
-			if to_world(c).distance_to(w) < clear_radius:
+		for c in centers:
+			if c.distance_to(w) < clear_radius:
 				blocked = true
 		if blocked:
 			continue
@@ -272,8 +295,8 @@ func _scatter_trees(view: Rect2, polys: Array) -> void:
 	var crown := SphereMesh.new()
 	crown.radius = 0.36
 	crown.height = 0.78
-	crown.radial_segments = 14
-	crown.rings = 8
+	crown.radial_segments = 10
+	crown.rings = 5
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.06
 	trunk.bottom_radius = 0.08

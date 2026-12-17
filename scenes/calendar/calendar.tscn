@@ -1,13 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/calendar/calendar.gd" id="1_cal"]
-[ext_resource type="Script" path="res://scripts/room_art.gd" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/miras_sergisi.webp" id="ExhibitArt"]
+[ext_resource type="Texture2D" path="res://assets/ui/takvim_masasi.webp" id="3_stage"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
 content_margin_top = 0.0
-bg_color = Color(0.99, 0.98, 0.95, 1)
+bg_color = Color(0.984, 0.937, 0.859, 1)
 border_width_top = 56
-border_color = Color(0.78, 0.24, 0.2, 1)
+border_width_left = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.204, 0.325, 0.286, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -17,18 +24,19 @@ shadow_size = 10
 shadow_offset = Vector2(6, 6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side"]
-bg_color = Color(1, 0.98, 0.92, 0.95)
+bg_color = Color(0.961, 0.918, 0.827, 0.98)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.45, 0.3, 0.18, 1)
+border_color = Color(0.643, 0.494, 0.314, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [node name="Calendar" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -37,34 +45,41 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cal")
 
-[node name="RoomArt" type="Control" parent="."]
+[node name="RoomArt" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("2_art")
-floor_line = 0.92
+texture = ExtResource("ExhibitArt")
+expand_mode = 1
+stretch_mode = 6
+modulate = Color(0.72, 0.78, 0.73, 1)
+
+[node name="HeaderShade" type="ColorRect" parent="."]
+anchor_right = 1.0
+offset_bottom = 82.0
+mouse_filter = 2
+color = Color(0.047, 0.106, 0.090, 0.93)
 
 [node name="Title" type="Label" parent="."]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 0
 offset_left = 24.0
 offset_top = 10.0
 offset_right = 900.0
 offset_bottom = 48.0
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 30
-text = "Ne zaman gidiyorsun?"
+theme_override_colors/font_color = Color(1.000, 0.945, 0.839, 1)
+theme_override_font_sizes/font_size = 42
+text = "Yolculuk takvimi"
 
 [node name="Help" type="Label" parent="."]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 48.0
+offset_top = 54.0
 offset_right = 900.0
 offset_bottom = 72.0
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
+theme_override_colors/font_color = Color(1.000, 0.945, 0.839, 1)
 theme_override_font_sizes/font_size = 16
 text = "Takvimden gidiş gününü seç."
 
@@ -97,13 +112,14 @@ layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Önceki ay"
 theme_override_font_sizes/font_size = 22
-text = "◀"
+text = "<"
 
 [node name="MonthTitle" type="Label" parent="Page/Margin/Box/Header"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 38
 text = "Ocak 2027"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -114,25 +130,15 @@ layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "Sonraki ay"
 theme_override_font_sizes/font_size = 22
-text = "▶"
+text = ">"
 
-[node name="Picture" type="ColorRect" parent="Page/Margin/Box"]
+[node name="Picture" type="TextureRect" parent="Page/Margin/Box"]
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
-color = Color(0.75, 0.86, 0.92, 1)
-
-[node name="PictureLabel" type="Label" parent="Page/Margin/Box/Picture"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.3, 0.4, 0.5, 1)
-theme_override_font_sizes/font_size = 16
-text = "(Takvim resmi: öğrenciler kendi çizimlerini koyacak)"
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
+texture = ExtResource("3_stage")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="WeekdayRow" type="GridContainer" parent="Page/Margin/Box"]
 layout_mode = 2
@@ -167,8 +173,9 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="DurationTitle" type="Label" parent="Side/Margin/Box"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 24
 text = "Gezi süresi"
 
@@ -178,14 +185,14 @@ theme_override_constants/separation = 10
 
 [node name="StartLabel" type="Label" parent="Side/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 20
 text = "Gidiş:"
 autowrap_mode = 3
 
 [node name="EndLabel" type="Label" parent="Side/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.2, 0.12, 1)
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 20
 text = "Dönüş:"
 autowrap_mode = 3
@@ -193,7 +200,7 @@ autowrap_mode = 3
 [node name="InfoLabel" type="Label" parent="Side/Margin/Box"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.6, 0.2, 0.15, 1)
+theme_override_colors/font_color = Color(0.506, 0.243, 0.169, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
@@ -201,6 +208,7 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
+theme_type_variation = &"PrimaryButton"
 disabled = true
 text = "Tarihi kaydet"
 
@@ -208,4 +216,4 @@ text = "Tarihi kaydet"
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "← Odaya dön"
+text = "‹ Odaya dön"

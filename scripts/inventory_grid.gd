@@ -208,9 +208,12 @@ static func draw_item(canvas: CanvasItem, id: String, pos: Vector2, item_size: V
 	var icon := ContentDB.item_icon(id)
 	if icon:
 		# Fotoğraflı eşya: açık zemin, kenarı eşyanın rengi.
-		var paper := Color(0.98, 0.95, 0.89) if not highlight else Color(1, 1, 0.93)
-		canvas.draw_rect(rect, paper)
-		canvas.draw_rect(rect, color.darkened(0.2), false, 3.0)
+		var tile := StyleBoxFlat.new()
+		tile.bg_color = Color("#fcf0da") if not highlight else Color("#ffe6a4")
+		tile.border_color = color.darkened(0.2)
+		tile.set_border_width_all(2)
+		tile.set_corner_radius_all(7)
+		canvas.draw_style_box(tile, rect)
 		# Resim kutuya oranı bozulmadan sığdırılır; kutu yatay, resim dikse (ya da tersi) 90° döndürülür.
 		var area := rect.grow(-5)
 		var tex_size := Vector2(icon.get_width(), icon.get_height())
@@ -227,7 +230,7 @@ static func draw_item(canvas: CanvasItem, id: String, pos: Vector2, item_size: V
 		return
 	canvas.draw_rect(rect, color)
 	canvas.draw_rect(rect, color.darkened(0.55), false, 2.0)
-	var font := ThemeDB.fallback_font
+	var font := JournalTheme.EMPHASIS
 	var fs := 14 if item_size.x > 1 else 10
 	var text_value := str(ContentDB.get_item(id).get("name", id))
 	var text_col := Color(0.08, 0.06, 0.05) if color.get_luminance() > 0.45 else Color(1, 0.98, 0.94)

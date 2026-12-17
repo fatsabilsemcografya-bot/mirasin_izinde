@@ -67,6 +67,14 @@ func setup(look: Dictionary, backpack := false) -> void:
 		torso = _mesh(_capsule(0.19, 0.5), outfit)
 		torso.position.y = 0.58
 	_body.add_child(torso)
+	if robe and look.has("heritage_trim"):
+		var trim: Color = look["heritage_trim"]
+		var belt := _mesh(_cyl(0.213, 0.222, 0.045), trim.darkened(0.16))
+		belt.position.y = 0.49
+		_body.add_child(belt)
+		var seam := _mesh(_box(Vector3(0.027, 0.42, 0.03)), trim)
+		seam.position = Vector3(0.026, 0.443, 0.207)
+		_body.add_child(seam)
 	# Kollar
 	for side in [-1, 1]:
 		var arm := _mesh(_capsule(0.06, 0.34), outfit.darkened(0.1))

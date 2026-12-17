@@ -1,20 +1,24 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Theme" path="res://ui/atlas_theme.tres" id="AtlasTheme"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/credits/credits.gd" id="1_cr"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(1, 0.98, 0.92, 0.97)
+bg_color = Color(0.965, 0.949, 1.000, 0.97)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+border_color = Color(0.125, 0.133, 0.325, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [node name="Credits" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -57,9 +61,10 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Panel/Margin/Box"]
+theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
+theme_override_font_sizes/font_size = 34
 text = "Görsel Kaynakları ve Lisanslar"
 horizontal_alignment = 1
 
@@ -77,4 +82,4 @@ custom_minimum_size = Vector2(240, 50)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20
-text = "◀ Geri"
+text = "‹ Geri"

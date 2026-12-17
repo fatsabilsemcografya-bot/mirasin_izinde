@@ -127,6 +127,7 @@ func load_all() -> void:
 	image_credits = read_csv(IMAGE_CREDITS_PATH)
 	_load_site_questions()
 	country_questions = _load_questions(COUNTRY_QUESTIONS_PATH, "ulke_kodu")
+	_load_school_questions()
 	entry_points = read_csv(ENTRY_POINTS_PATH)
 	people = _load_people()
 
@@ -300,11 +301,51 @@ func site_lonlat(site: Dictionary) -> Vector2:
 
 ## Miras alanının dedektif soruları. Her biri: soru, dogru_cevap, yanlislar (liste), aciklama.
 func questions_for_site(site_id: String) -> Array:
-	return site_questions.get(site_id, [])
+	var site: Dictionary = _sites_by_id.get(site_id, {})
+	if site.is_empty():
+		return []
+	var first := "doga" if str(site.get("tur", "")) == "Doğal" else "miras"
+	var bridge := ["harita", "ekonomi", "kaynak", "toplum"]
+	return [_school_question(first, site_id), _school_question(bridge[posmod(hash(site_id), bridge.size())], site_id)]
 
 
-func questions_for_country(country_id: String) -> Array:
-	return country_questions.get(country_id, [])
+func questions_for_country(_country_id: String) -> Array:
+	return school_questions
+
+
+## Ülke rehberi programdaki farklı öğrenme alanlarını bir araya getirir.
+func country_quiz(country_id: String) -> Array:
+	var selected: Array = []
+	for area in ["harita", "toplum", "ekonomi", "kaynak"]:
+		selected.append(_school_question(area, country_id))
+	selected.shuffle()
+	return selected
+
+
+var school_questions: Array = []
+var _school_by_area: Dictionary = {}
+
+
+func _load_school_questions() -> void:
+	for row in read_csv("res://data/sosyal_bilgiler_sorulari.csv"):
+		var area := str(row["kategori"])
+		var q := {
+			"soru": str(row["soru"]),
+			"dogru_cevap": str(row["dogru_cevap"]),
+			"yanlislar": [row["yanlis_1"], row["yanlis_2"], row["yanlis_3"]],
+			"aciklama": str(row["aciklama"]),
+			"sinif": int(row["sinif"]),
+			"ogrenme_alani": str(row["ogrenme_alani"]),
+		}
+		school_questions.append(q)
+		if not _school_by_area.has(area):
+			_school_by_area[area] = []
+		_school_by_area[area].append(q)
+
+
+func _school_question(area: String, seed: String) -> Dictionary:
+	var pool: Array = _school_by_area[area]
+	return pool[posmod(hash(seed + area), pool.size())]
 
 
 ## Ülkeye bu araçla gelinince başlanacak yer: {"tur", "ad", "lonlat", "yedek"}.
@@ -501,6 +542,7 @@ func _load_questions(path: String, key_column: String) -> Dictionary:
 			"yanlislar": wrong,
 			"aciklama": str(row.get("aciklama", "")),
 			"durum": str(row.get("durum", "")),
+			"kategori": str(row.get("kategori", "genel")),
 		}
 		if not out.has(site_id):
 			out[site_id] = []
@@ -543,10 +585,80 @@ func _check_vehicle(entry: Dictionary) -> String:
 
 # --- Dosya okuma -----------------------------------------------------------
 
+## Harita önbelleği: 2 MB'lık GeoJSON her açılışta yeniden okunup çözülmesin diye,
+## ilk açılışta hazırlanan ülke sınırları ve üçgenlenmiş harita şekilleri bilgisayara
+## (user:// klasörüne) küçük bir ikili dosya olarak kaydedilir. Sonraki açılışlarda bu dosya
+## milisaniyeler içinde okunur. world_countries.geojson değişirse (MD5 parmak izi tutmaz)
+## önbellek kendiliğinden yenilenir; elle silmeye gerek yoktur.
+const MAP_CACHE_PATH := "user://harita_onbellegi.bin"
+const MAP_CACHE_VERSION := 1
+var _country_meshes: Dictionary = {}
+
+
+## Ülkelerin çizime hazır üçgenleri (WorldMap kullanır). Bir kez hesaplanır, tüm haritalar paylaşır.
+func country_meshes() -> Dictionary:
+	if _country_meshes.is_empty() and not countries.is_empty():
+		_build_country_meshes()
+	return _country_meshes
+
+
+func _build_country_meshes() -> void:
+	_country_meshes.clear()
+	for c in countries:
+		var list: Array = []
+		for ring in c["polygons"]:
+			var pts := PackedVector2Array()
+			pts.resize(ring.size())
+			for i in ring.size():
+				pts[i] = Vector2(ring[i].x, -ring[i].y)
+			var indices := Geometry2D.triangulate_polygon(pts)
+			if indices.is_empty():
+				indices = WorldMap.fallback_triangulate(pts)
+			list.append({"points": pts, "indices": indices})
+		_country_meshes[c["id"]] = list
+
+
+func _map_cache_key() -> String:
+	return "%d|%s" % [MAP_CACHE_VERSION, FileAccess.get_md5(COUNTRIES_PATH)]
+
+
+func _read_map_cache(key: String) -> bool:
+	if not FileAccess.file_exists(MAP_CACHE_PATH):
+		return false
+	var bytes := FileAccess.get_file_as_bytes(MAP_CACHE_PATH)
+	if bytes.is_empty():
+		return false
+	var data: Variant = bytes_to_var(bytes)
+	if typeof(data) != TYPE_DICTIONARY or str(data.get("key", "")) != key:
+		return false
+	var list: Array = data.get("countries", [])
+	if list.is_empty():
+		return false
+	for c in list:
+		var polys: Array[PackedVector2Array] = []
+		polys.assign(c["polygons"])
+		c["polygons"] = polys
+		countries.append(c)
+		_countries_by_id[c["id"]] = c
+	_country_meshes = data.get("meshes", {})
+	return true
+
+
+func _write_map_cache(key: String) -> void:
+	var file := FileAccess.open(MAP_CACHE_PATH, FileAccess.WRITE)
+	if file == null:
+		return  # Yazılamazsa sorun değil: oyun önbelleksiz de çalışır.
+	file.store_buffer(var_to_bytes({"key": key, "countries": countries, "meshes": _country_meshes}))
+
+
 ## GeoJSON'daki ülkeleri okur. Sadece dış sınırlar kullanılır (iç halkalar atlanır).
 func _load_countries() -> void:
 	countries.clear()
 	_countries_by_id.clear()
+	_country_meshes.clear()
+	var cache_key := _map_cache_key()
+	if _read_map_cache(cache_key):
+		return
 	var data := _read_dict(COUNTRIES_PATH)
 	for feature in data.get("features", []):
 		if typeof(feature) != TYPE_DICTIONARY:
@@ -594,6 +706,9 @@ func _load_countries() -> void:
 		_countries_by_id[id] = country
 	if countries.is_empty():
 		push_error("Ülke haritası boş: %s okunamadı." % COUNTRIES_PATH)
+		return
+	_build_country_meshes()
+	_write_map_cache(cache_key)
 
 
 func _ring_bounds(ring: PackedVector2Array) -> Rect2:
@@ -686,7 +801,7 @@ func person_for_site(site_id: String) -> Dictionary:
 	for p in people:
 		if str(p.get("miras_id", "")) == site_id:
 			return p
-	return {}
+	return HeritageGuide.fictional(get_site(site_id))
 
 
 ## Ülke sorularını soracak kişi: miras_id'si boş, ülke kodu tutan satır (yoksa boş).
@@ -707,6 +822,9 @@ func person_look(p: Dictionary) -> Dictionary:
 			look[pair[1]] = Color.html(v)
 		elif pair[0] in ["sapka", "sakal"]:
 			look[pair[1]] = Color(0, 0, 0, 0)
+	if not str(p.get("miras_id", "")).is_empty() and look["robe"]:
+		look["model"] = ""
+		look["heritage_trim"] = Color("#d3b479")
 	return look
 
 
@@ -720,7 +838,7 @@ func person_title(p: Dictionary) -> String:
 func person_image(p: Dictionary) -> Texture2D:
 	var file := str(p.get("gorsel", ""))
 	if file == "":
-		return null
+		return HeritageGuide.image(p)
 	return load_image(file if file.begins_with("res://") else "res://assets/kisiler/" + file)
 
 
@@ -744,3 +862,24 @@ func model_path(name: String) -> String:
 			if ResourceLoader.exists(path):
 				return path
 	return ""
+
+
+func person_life_heading(person: Dictionary) -> String:
+	var name := str(person.get("ad", ""))
+	var life := str(person.get("yasam", ""))
+	return name if life.is_empty() else "%s · %s" % [name, life]
+
+
+var _heritage_photos: Dictionary = {}
+var _heritage_photos_loaded := false
+
+
+func photos_for_site(site_id: String) -> Array:
+	if not _heritage_photos_loaded:
+		_heritage_photos_loaded = true
+		var path := "res://data/miras_galerileri.json"
+		if FileAccess.file_exists(path):
+			var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if data is Dictionary:
+				_heritage_photos = data
+	return _heritage_photos.get(site_id, [])

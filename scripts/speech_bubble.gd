@@ -9,12 +9,13 @@
 class_name SpeechBubble
 extends Control
 
-@export var max_width: float = 400.0
+@export var max_width: float = 520.0
 @export var letters_per_second: float = 40.0
 @export var fill: Color = Color(1, 1, 1, 0.97)
 @export var border: Color = Color(0.2, 0.15, 0.1)
 
 var _panel: PanelContainer
+var _portrait: TextureRect
 var _title: Label
 var _text: Label
 var _hint: Label
@@ -40,14 +41,27 @@ func _ready() -> void:
 	sb.shadow_size = 6
 	_panel.add_theme_stylebox_override("panel", sb)
 	add_child(_panel)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	_panel.add_child(row)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(88, 104)
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.hide()
+	row.add_child(_portrait)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 4)
-	_panel.add_child(box)
+	row.add_child(box)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", 19)
 	_title.add_theme_color_override("font_color", Color(0.62, 0.3, 0.1))
-	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_title.custom_minimum_size.x = max_width - 32
 	box.add_child(_title)
 	_text = Label.new()
@@ -73,16 +87,20 @@ func set_style(sb: StyleBox, fill_color: Color, border_color: Color, title_color
 	_title.add_theme_font_override("font", JournalTheme.font("Bold"))
 	_text.add_theme_color_override("font_color", text_color)
 	_hint.add_theme_color_override("font_color", hint_color)
-	_hint.add_theme_font_override("font", JournalTheme.font("Italic"))
+	_hint.add_theme_font_override("font", JournalTheme.font())
 	queue_redraw()
 
 
 ## Öyküyü gösterir. key değişmedikçe yazı baştan başlamaz.
-func show_story(key: String, title: String, text: String, hint := "") -> void:
+func show_story(key: String, title: String, text: String, hint := "", picture: Texture2D = null) -> void:
 	_hint.text = hint
 	_hint.visible = hint != ""
 	if key != _key:
 		_key = key
+		_portrait.texture = picture
+		_portrait.visible = picture != null
+		_title.custom_minimum_size.x = max_width - (132 if picture else 32)
+		_text.custom_minimum_size.x = _title.custom_minimum_size.x
 		_title.text = title
 		_text.text = text
 		if _tween:

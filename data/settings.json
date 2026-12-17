@@ -9,6 +9,6 @@
 	"max_weight": 10,
 	"suitcase_grid": [8, 5],
 	"wardrobe_grid": [10, 7],
-	"map_colors": ["#f4c26b", "#a8d08d", "#f29e8e", "#c7a5e0", "#f7e08a", "#e8a7c8", "#b9c98a"],
+	"map_colors": ["#ffe171", "#aff779", "#ff9ab1", "#9588ff", "#ffc07c", "#e5a6ff", "#63efd8"],
 	"heritage_rules": { "pass_ratio": 0.5, "points_per_correct": 10, "money_per_correct": 50, "score_key": "bilgi", "unlock_in_order": true, "guide_name": "Rehber Ada", "player_model": "character-male-a", "guide_model": "character-female-b", "view": "birinci_sahis", "coin_count": 20, "coin_value": 20, "surprise_count": 6, "surprise_points": 15, "surprise_money": 40, "realistic_textures": true }
 }

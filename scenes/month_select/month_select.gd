@@ -20,6 +20,8 @@ var _group := ButtonGroup.new()
 
 
 func _ready() -> void:
+	theme = JournalTheme.make_theme()
+	JournalTheme.apply_tables(self)
 	$BottomBar/BackButton.pressed.connect(_go_to.bind(back_scene))
 	confirm_button.pressed.connect(_on_confirm_pressed)
 
@@ -57,6 +59,6 @@ func _on_confirm_pressed() -> void:
 func _go_to(scene_path: String) -> void:
 	# Sahne henüz yapılmadıysa oyun çökmesin, ekranda uyarı görünsün.
 	if not ResourceLoader.exists(scene_path):
-		info_label.text = "Bu sahne henüz hazır değil: %s" % scene_path.get_file()
+		Hud.alert("Bu sahne henüz hazır değil: %s" % scene_path.get_file(), "Sahne bulunamadı")
 		return
-	get_tree().change_scene_to_file(scene_path)
+	Gecis.git(scene_path)

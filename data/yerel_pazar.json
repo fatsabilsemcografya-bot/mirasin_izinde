@@ -1,0 +1,632 @@
+{
+ "ayasofya": [
+  "İstanbul çini kartı",
+  "Simit",
+  "Balık ekmek"
+ ],
+ "goreme": [
+  "Avanos çömleği",
+  "Testi kebabı",
+  "Nevşehir mantısı"
+ ],
+ "gobeklitepe": [
+  "Urfa keçe motifi",
+  "Urfa kebabı",
+  "Lebeni"
+ ],
+ "kolezyum": [
+  "Roma mozaik panosu",
+  "Supplì",
+  "Cacio e pepe"
+ ],
+ "pisa": [
+  "Pisa kulesi minyatürü",
+  "Cecina",
+  "Torta co’ bischeri"
+ ],
+ "floransa": [
+  "Floransa mermer desenli kâğıt",
+  "Ribollita",
+  "Schiacciata"
+ ],
+ "venedik": [
+  "Murano cam boncuğu",
+  "Sarde in saor",
+  "Baccalà mantecato"
+ ],
+ "pompeii": [
+  "Pompeii duvar resmi baskısı",
+  "Napoli pizzası",
+  "Sfogliatella"
+ ],
+ "alberobello": [
+  "Trullo minyatürü",
+  "Orecchiette",
+  "Taralli"
+ ],
+ "milano_grazie": [
+  "Milano gravürü",
+  "Risotto alla milanese",
+  "Panettone"
+ ],
+ "akropolis": [
+  "Attika seramik kopyası",
+  "Spanakopita",
+  "Souvlaki"
+ ],
+ "mont_saint_michel": [
+  "Körfez taş baskısı",
+  "Normandiya elmalı tartı",
+  "Galette"
+ ],
+ "giza": [
+  "Piramit minyatürü",
+  "Ta’ameya",
+  "Koşari"
+ ],
+ "petra": [
+  "Petra kum şişesi",
+  "Mansaf",
+  "Şırak ekmeği"
+ ],
+ "tac_mahal": [
+  "Agra taş kakma kutusu",
+  "Agra pethası",
+  "Bedai"
+ ],
+ "cin_seddi": [
+  "Çin Seddi hatıra baskısı",
+  "Jiaozi",
+  "Mantou"
+ ],
+ "himeji": [
+  "Himeji kalesi kâğıt maketi",
+  "Himeji oden",
+  "Anago meshi"
+ ],
+ "angkor": [
+  "Angkor taş oyma kopyası",
+  "Balıklı amok",
+  "Nom banh chok"
+ ],
+ "machu_picchu": [
+  "Cusco And dokuması",
+  "Choclo con queso",
+  "Chairo"
+ ],
+ "chichen_itza": [
+  "Yucatán henequen dokuması",
+  "Cochinita pibil",
+  "Sopa de lima"
+ ],
+ "sidney_opera": [
+  "Opera Binası minyatürü",
+  "Avustralya usulü etli turta",
+  "Lamington"
+ ],
+ "kilimanjaro": [
+  "Chagga sepeti",
+  "Mtori",
+  "Ugali"
+ ],
+ "iguazu": [
+  "Misiones mate kabı",
+  "Chipá",
+  "Reviro"
+ ],
+ "geiranger": [
+  "Fiyort ahşap maketi",
+  "Fiskesuppe",
+  "Svele"
+ ],
+ "segovia": [
+  "Su kemeri minyatürü",
+  "Cochinillo asado",
+  "Ponche segoviano"
+ ],
+ "toledo": [
+  "Toledo kakma desenli kutu",
+  "Mazapán",
+  "Carcamusas"
+ ],
+ "cordoba": [
+  "Córdoba deri işlemeli defter",
+  "Salmorejo",
+  "Flamenquín"
+ ],
+ "sevilla": [
+  "Triana seramik karosu",
+  "Espinacas con garbanzos",
+  "Tortas de aceite"
+ ],
+ "alhambra": [
+  "Granada taracea kutusu",
+  "Tortilla del Sacromonte",
+  "Pionono"
+ ],
+ "sagrada_familia": [
+  "Trencadís mozaik levhası",
+  "Pa amb tomàquet",
+  "Crema catalana"
+ ],
+ "santiago": [
+  "Santiago deniz kabuğu rozeti",
+  "Tarta de Santiago",
+  "Empanada gallega"
+ ],
+ "unesco_730": [
+  "Crespi dokuma deseni",
+  "Polenta",
+  "Taleggio"
+ ],
+ "unesco_398": [
+  "Castel del Monte maketi",
+  "Burrata",
+  "Focaccia barese"
+ ],
+ "unesco_830": [
+  "Vietri seramik tabağı",
+  "Delizia al limone",
+  "Scialatielli"
+ ],
+ "unesco_831": [
+  "Tapınaklar Vadisi maketi",
+  "Caponata",
+  "Cannolo"
+ ],
+ "unesco_94": [
+  "Valcamonica kaya deseni baskısı",
+  "Casoncelli",
+  "Polenta taragna"
+ ],
+ "unesco_316": [
+  "Burgos katedral maketi",
+  "Queso de Burgos",
+  "Morcilla de Burgos"
+ ],
+ "unesco_318": [
+  "Escorial cephe gravürü",
+  "Cocido madrileño",
+  "Rosquillas"
+ ],
+ "unesco_312": [
+  "Asturias ahşap kaşığı",
+  "Fabada asturiana",
+  "Arroz con leche"
+ ],
+ "unesco_380": [
+  "La Gomera hasır örmesi",
+  "Almogrote",
+  "Papas arrugadas"
+ ],
+ "unesco_384": [
+  "Cáceres taş kabartma kopyası",
+  "Torta del Casar",
+  "Migas extremeñas"
+ ],
+ "unesco_381": [
+  "Salamanca taş oyma baskısı",
+  "Hornazo",
+  "Chanfaina"
+ ],
+ "unesco_81": [
+  "Chartres vitray motifi",
+  "Pâté de Chartres",
+  "Tarte Tatin"
+ ],
+ "unesco_83": [
+  "Versay bahçe gravürü",
+  "Paris-Brest",
+  "Fransız soğan çorbası"
+ ],
+ "unesco_160": [
+  "Fontainebleau gravürü",
+  "Fontainebleau tatlısı",
+  "Brie de Melun"
+ ],
+ "unesco_162": [
+  "Amiens vitray kartı",
+  "Macaron d’Amiens",
+  "Ficelle picarde"
+ ],
+ "unesco_164": [
+  "Arles kumaş deseni",
+  "Gardiane de taureau",
+  "Fougasse"
+ ],
+ "unesco_344": [
+  "Pont du Gard maketi",
+  "Brandade de Nîmes",
+  "Pélardon"
+ ],
+ "unesco_369": [
+  "Bazalt sütun maketi",
+  "Ulster fry",
+  "Soda farl"
+ ],
+ "unesco_370": [
+  "Durham taş desen baskısı",
+  "Pease pudding",
+  "Stottie ekmeği"
+ ],
+ "unesco_371": [
+  "Ironbridge döküm maketi",
+  "Shrewsbury bisküvisi",
+  "Shropshire Blue"
+ ],
+ "unesco_387": [
+  "Hebridler tüvit örneği",
+  "İskoç yulaf keki",
+  "Cullen skink"
+ ],
+ "unesco_425": [
+  "Blenheim bahçe gravürü",
+  "Banbury cake",
+  "Oxford marmeladı"
+ ],
+ "unesco_428": [
+  "Bath taş maskesi kopyası",
+  "Sally Lunn çöreği",
+  "Bath bun"
+ ],
+ "unesco_430": [
+  "Hadrian Duvarı minyatürü",
+  "Pan haggerty",
+  "Northumberland stottie"
+ ],
+ "unesco_3": [
+  "Aachen katedral mozaik baskısı",
+  "Aachener Printen",
+  "Rheinischer Sauerbraten"
+ ],
+ "unesco_168": [
+  "Speyer taş kabartma kopyası",
+  "Pfälzer Saumagen",
+  "Dampfnudel"
+ ],
+ "unesco_271": [
+  "Wies ahşap bezeme kopyası",
+  "Allgäuer Kässpatzen",
+  "Brezel"
+ ],
+ "unesco_272": [
+  "Lübeck liman gravürü",
+  "Lübecker Marzipan",
+  "Labskaus"
+ ],
+ "unesco_532": [
+  "Sanssouci bahçe planı baskısı",
+  "Berliner Pfannkuchen",
+  "Brandenburg patates çorbası"
+ ],
+ "unesco_515": [
+  "Lorsch kapı maketi",
+  "Handkäs mit Musik",
+  "Grüne Soße"
+ ],
+ "unesco_624": [
+  "Bamberg kent gravürü",
+  "Bamberger Hörnla",
+  "Bamberger Zwiebel"
+ ],
+ "unesco_87": [
+  "Teb papirüs baskısı",
+  "Ful medames",
+  "Aish baladi"
+ ],
+ "unesco_89": [
+  "Kahire metal desenli levha",
+  "Koşari",
+  "Ta’ameya"
+ ],
+ "unesco_90": [
+  "Ebu Mina seramik kopyası",
+  "İskenderiye usulü balık",
+  "Sayadeya"
+ ],
+ "unesco_954": [
+  "Sina Bedevi dokuması",
+  "Bedevi yassı ekmeği",
+  "Sina usulü kuzu"
+ ],
+ "unesco_1186": [
+  "Balina Vadisi fosil maketi",
+  "Feyyum hurması",
+  "Feteer meshaltet"
+ ],
+ "unesco_88": [
+  "Nübye hasır sepeti",
+  "Kisra",
+  "Nübye hurması"
+ ],
+ "unesco_1295": [
+  "Mombasa işlemeli kapı minyatürü",
+  "Swahili pilavı",
+  "Mahamri"
+ ],
+ "unesco_1060": [
+  "Rift Vadisi kuş baskısı",
+  "Mursik",
+  "Ugali"
+ ],
+ "unesco_1055": [
+  "Lamu oyma ahşap kapısı",
+  "Samaki wa kupaka",
+  "Mahamri"
+ ],
+ "unesco_800": [
+  "Kenya Dağı bitki baskısı",
+  "Irio",
+  "Mukimo"
+ ],
+ "unesco_1231": [
+  "Kıyı hasır sepeti",
+  "Wali wa nazi",
+  "Swahili pilavı"
+ ],
+ "unesco_1450": [
+  "Thimlich Ohinga taş duvar maketi",
+  "Ugali",
+  "Göl tilapyası"
+ ],
+ "unesco_170": [
+  "Fez zellij karosu",
+  "Bastilla",
+  "Sellou"
+ ],
+ "unesco_331": [
+  "Marakeş deri işçiliği örneği",
+  "Tanjia",
+  "Msemen"
+ ],
+ "unesco_444": [
+  "Ksar toprak yapı maketi",
+  "Tajin",
+  "Arpa ekmeği"
+ ],
+ "unesco_793": [
+  "Meknes metal kakma desenli levha",
+  "Kuskus",
+  "Zeytinli tavuk tajini"
+ ],
+ "unesco_836": [
+  "Volubilis mozaik kopyası",
+  "Kuskus",
+  "Harira"
+ ],
+ "unesco_837": [
+  "Tetuan nakış örneği",
+  "Tetuan pastillası",
+  "Kaab el ghazal"
+ ],
+ "unesco_753": [
+  "Essaouira tuya ağacı kutusu",
+  "Izgara sardalya",
+  "Balık tajini"
+ ],
+ "unesco_9": [
+  "Simien dağ manzarası baskısı",
+  "İnjera",
+  "Shiro"
+ ],
+ "unesco_18": [
+  "Lalibela kaya kilisesi maketi",
+  "İnjera",
+  "Doro wat"
+ ],
+ "unesco_19": [
+  "Gondar desenli dokuma",
+  "Doro wat",
+  "Tibs"
+ ],
+ "unesco_15": [
+  "Aksum dikilitaş maketi",
+  "Tihlo",
+  "İnjera"
+ ],
+ "unesco_10": [
+  "Awash fosil maketi",
+  "Somali usulü canjeero",
+  "Sambusa"
+ ],
+ "unesco_12": [
+  "Tiya taş deseni baskısı",
+  "Kocho",
+  "İnjera"
+ ],
+ "unesco_1333": [
+  "Konso taş teras maketi",
+  "Moringa yaprağı yemeği",
+  "Sorgum lapası"
+ ],
+ "unesco_102": [
+  "Kale seramik bezeme kopyası",
+  "Chakhchoukha",
+  "Kesra"
+ ],
+ "unesco_179": [
+  "Tassili kaya resmi baskısı",
+  "Taguella",
+  "Hurmalı çay"
+ ],
+ "unesco_188": [
+  "M’Zab dokuma örneği",
+  "Ghardaïa hurması",
+  "Kuskus"
+ ],
+ "unesco_191": [
+  "Djémila mozaik kartı",
+  "Chakhchoukha",
+  "Kesra"
+ ],
+ "unesco_193": [
+  "Tipasa deniz mozaik baskısı",
+  "Balık kuskusu",
+  "Bourek"
+ ],
+ "unesco_194": [
+  "Timgad kent planı baskısı",
+  "Aurès chakhchoukhası",
+  "Kesra"
+ ],
+ "unesco_565": [
+  "Kasbah bakır işçiliği örneği",
+  "Rechta",
+  "Bourek"
+ ],
+ "unesco_1519": [
+  "Afrodisias mermer kabartma kopyası",
+  "Aydın inciri",
+  "Çine köftesi"
+ ],
+ "unesco_448": [
+  "Nemrut heykel başı maketi",
+  "Adıyaman çiğ köftesi",
+  "Besni üzümü"
+ ],
+ "unesco_358": [
+  "Divriği taş oyma desen baskısı",
+  "Divriği pilavı",
+  "Sivas köftesi"
+ ],
+ "unesco_1018": [
+  "Efes sütun maketi",
+  "İzmir boyozu",
+  "Tire köftesi"
+ ],
+ "unesco_1669": [
+  "Frig geometrik desenli dokuma",
+  "Ankara tava",
+  "Beypazarı kurusu"
+ ],
+ "unesco_485": [
+  "Traverten teras maketi",
+  "Denizli kebabı",
+  "Tavas baklavası"
+ ],
+ "unesco_662": [
+  "Yakushima sedir ağacı baskısı",
+  "Satsuma-age",
+  "Uçan balık kızartması"
+ ],
+ "unesco_663": [
+  "Shirakami kayın ormanı kartı",
+  "Kiritanpo",
+  "Senbei-jiru"
+ ],
+ "unesco_775": [
+  "Hiroşima kâğıt turnası",
+  "Hiroşima okonomiyakisi",
+  "Momiji manjū"
+ ],
+ "unesco_870": [
+  "Nara geyik gravürü",
+  "Kakinoha-zushi",
+  "Miwa sōmen"
+ ],
+ "unesco_776": [
+  "Itsukuşima torii maketi",
+  "Anago meshi",
+  "Momiji manjū"
+ ],
+ "unesco_1362": [
+  "Ogasavara deniz yaşamı kartı",
+  "Shima-zushi",
+  "Tutku meyvesi"
+ ],
+ "unesco_113": [
+  "Ziggurat tuğla deseni maketi",
+  "Ghalieh mahi",
+  "Fırında hurma"
+ ],
+ "unesco_114": [
+  "Persepolis kabartma kopyası",
+  "Kalam polo",
+  "Şiraz faloodehi"
+ ],
+ "unesco_115": [
+  "İsfahan minakâri tabağı",
+  "Beryani",
+  "Gaz"
+ ],
+ "unesco_1077": [
+  "Takht-e Soleyman seramik deseni",
+  "Dovğa çorbası",
+  "Azerbaycan usulü dolma"
+ ],
+ "unesco_1106": [
+  "Pasargadae taş rölyef kopyası",
+  "Kalam polo",
+  "Şiraz salatası"
+ ],
+ "unesco_1188": [
+  "Soltaniyeh kubbe maketi",
+  "Zencan usulü âş",
+  "Zencan parmak helvası"
+ ],
+ "unesco_1222": [
+  "Bisotun yazıt maketi",
+  "Dande kebabı",
+  "Nan-e berenji"
+ ],
+ "unesco_242": [
+  "Ajanta duvar resmi baskısı",
+  "Puran poli",
+  "Poha"
+ ],
+ "unesco_243": [
+  "Ellora kaya tapınağı maketi",
+  "Misal pav",
+  "Bhakri"
+ ],
+ "unesco_251": [
+  "Agra mermer kakma kutusu",
+  "Agra pethası",
+  "Bedai"
+ ],
+ "unesco_246": [
+  "Konark taş tekerlek maketi",
+  "Dalma",
+  "Chhena poda"
+ ],
+ "unesco_249": [
+  "Mahabalipuram taş oyma maketi",
+  "Dosa",
+  "Sambar"
+ ],
+ "unesco_337": [
+  "Assam dokuma gamosası",
+  "Khar",
+  "Assam pirinç keki"
+ ],
+ "unesco_441": [
+  "Pişmiş toprak savaşçı maketi",
+  "Biangbiang eriştesi",
+  "Roujiamo"
+ ],
+ "unesco_440": [
+  "Dunhuang duvar resmi baskısı",
+  "Dunhuang eriştesi",
+  "Kayısılı içecek"
+ ],
+ "unesco_437": [
+  "Tai Dağı taş yazıt baskısı",
+  "Shandong jianbingi",
+  "Tatlı ekşi sazan"
+ ],
+ "unesco_547": [
+  "Huangshan mürekkep resmi",
+  "Huizhou kokulu mandarin balığı",
+  "Huangshan shaobing"
+ ],
+ "unesco_778": [
+  "Lushan dağ baskısı",
+  "Jiangxi pirinç eriştesi",
+  "Lushan bulut çayı"
+ ],
+ "unesco_812": [
+  "Pingyao lake kutusu",
+  "Pingyao sığır eti",
+  "Shanxi bıçak eriştesi"
+ ]
+}

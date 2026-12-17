@@ -1,0 +1,122 @@
+[gd_resource type="Theme" load_steps=9 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Alegreya-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/Alegreya-Semibold.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.749, 0.608, 0.392, 1)
+shadow_color = Color(0.106, 0.133, 0.094, 1)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+bg_color = Color(0.157, 0.271, 0.243, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 13.0
+content_margin_right = 13.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.749, 0.608, 0.392, 1)
+bg_color = Color(0.220, 0.388, 0.333, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 13.0
+content_margin_right = 13.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+bg_color = Color(0.286, 0.290, 0.259, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 13.0
+content_margin_right = 13.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.973, 0.871, 0.600, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="Input"]
+bg_color = Color(1.000, 0.957, 0.871, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.675, 0.522, 0.329, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+content_margin_left = 14.0
+content_margin_right = 14.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="Primary"]
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.749, 0.608, 0.392, 1)
+shadow_color = Color(0.424, 0.267, 0.157, 1)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
+bg_color = Color(0.933, 0.784, 0.502, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+content_margin_left = 18.0
+content_margin_right = 18.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 18
+Button/fonts/font = ExtResource("2_font")
+Button/colors/font_color = Color(0.989, 0.964, 0.908, 1)
+Button/colors/font_hover_color = Color(1, 0.977, 0.928, 1)
+Button/colors/font_pressed_color = Color(1, 0.977, 0.928, 1)
+Button/colors/font_focus_color = Color(1, 0.977, 0.928, 1)
+Button/colors/font_disabled_color = Color(0.86, 0.89, 0.85, 1)
+Button/styles/normal = SubResource("Button")
+Button/styles/hover = SubResource("Hover")
+Button/styles/pressed = SubResource("Hover")
+Button/styles/focus = SubResource("Focus")
+Button/styles/disabled = SubResource("Disabled")
+LineEdit/colors/font_color = Color(0.220, 0.180, 0.133, 1)
+LineEdit/colors/font_placeholder_color = Color(0.35, 0.40, 0.37, 1)
+LineEdit/colors/caret_color = Color(0.16, 0.36, 0.32, 1)
+LineEdit/colors/selection_color = Color(0.17, 0.37, 0.33, 1)
+LineEdit/styles/normal = SubResource("Input")
+LineEdit/styles/focus = SubResource("Focus")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/colors/font_color = Color(0.180, 0.157, 0.114, 1)
+PrimaryButton/colors/font_focus_color = Color(0.180, 0.157, 0.114, 1)
+PrimaryButton/styles/normal = SubResource("Primary")

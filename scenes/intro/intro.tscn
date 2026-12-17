@@ -1,138 +1,149 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
 
 [ext_resource type="Script" path="res://scenes/intro/intro.gd" id="1_intro"]
-[ext_resource type="Script" path="res://scripts/room_art.gd" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/miras_giris.webp" id="2_art"]
+[ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="3_title"]
+
+[ext_resource type="Script" path="res://scripts/world_map.gd" id="MapScript"]
+[ext_resource type="Texture2D" path="res://assets/ui/dunya_atlasi.webp" id="AtlasSmall"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_howto"]
-bg_color = Color(0.98, 0.96, 0.9, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.36, 0.2, 0.12, 1)
+bg_color = Color(0.961, 0.918, 0.827, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
-corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
 
 [node name="Intro" type="Control"]
+theme = ExtResource("AtlasTheme")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 script = ExtResource("1_intro")
 
-[node name="RoomArt" type="Control" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("2_art")
+texture = ExtResource("2_art")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="MenuRule" type="ColorRect" parent="."]
+offset_left = 60.0
+offset_top = 118.0
+offset_right = 62.0
+offset_bottom = 595.0
 mouse_filter = 2
-color = Color(0.957, 0.925, 0.851, 0.72)
+color = Color(0.76, 0.58, 0.33, 0.85)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="MarginContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = 86.0
+offset_top = 56.0
+offset_right = 475.0
+offset_bottom = -48.0
+mouse_filter = 2
 
 [node name="Menu" type="VBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
+alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Center/Menu"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 72
-text = "MİRASIN İZİNDE"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.975, 0.945, 0.869, 1)
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 104
+theme_override_constants/line_spacing = -18
+text = "Mirasın
+İzinde"
 
 [node name="Subtitle" type="Label" parent="Center/Menu"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 1)
-theme_override_font_sizes/font_size = 24
-text = "Bavulunu hazırla, dünyanın mirasını keşfet"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.910, 0.843, 0.714, 1)
+theme_override_font_sizes/font_size = 21
+text = "Bir keşif yolculuğuna çık. Dünyanın kültürel mirasını yerinde tanı."
+autowrap_mode = 2
 
 [node name="Spacer" type="Control" parent="Center/Menu"]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
+mouse_filter = 2
 
 [node name="NewButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(340, 58)
+custom_minimum_size = Vector2(338, 51)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
-text = "Yeni Yolculuk"
+size_flags_horizontal = 0
+theme_type_variation = &"PrimaryButton"
+text = "Yeni yolculuk   ›"
 
 [node name="ContinueButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(340, 58)
+custom_minimum_size = Vector2(338, 51)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
-text = "Devam Et"
+size_flags_horizontal = 0
+text = "Devam et"
 
-[node name="HowToButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(340, 58)
+[node name="Links" type="HBoxContainer" parent="Center/Menu"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
-text = "Nasıl Oynanır?"
+theme_override_constants/separation = 13
 
-[node name="CreditsButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(340, 58)
+[node name="HowToButton" type="Button" parent="Center/Menu/Links"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
-text = "Görsel Kaynakları"
+flat = true
+text = "Nasıl oynanır?"
 
-[node name="QuitButton" type="Button" parent="Center/Menu"]
-custom_minimum_size = Vector2(340, 58)
+[node name="CreditsButton" type="Button" parent="Center/Menu/Links"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 26
+flat = true
+text = "Görsel kaynakları"
+
+[node name="QuitButton" type="Button" parent="Center/Menu/Links"]
+layout_mode = 2
+flat = true
 text = "Çıkış"
 
 [node name="InfoLabel" type="Label" parent="Center/Menu"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.2, 0.15, 1)
-theme_override_font_sizes/font_size = 18
-horizontal_alignment = 1
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -40.0
-offset_right = -16.0
-offset_bottom = -12.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.45, 0.33, 0.25, 0.8)
+theme_override_colors/font_color = Color(1, 0.75, 0.63, 1)
 theme_override_font_sizes/font_size = 16
-text = "Sürüm 0.1"
-horizontal_alignment = 2
+
+[node name="AtlasCard" type="PanelContainer" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -308.0
+offset_top = -190.0
+offset_right = -25.0
+offset_bottom = -22.0
+
+[node name="Margin" type="MarginContainer" parent="AtlasCard"]
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 7
+
+[node name="Box" type="VBoxContainer" parent="AtlasCard/Margin"]
+
+[node name="Picture" type="TextureRect" parent="AtlasCard/Margin/Box"]
+custom_minimum_size = Vector2(0, 110)
+size_flags_vertical = 3
+mouse_filter = 2
+texture = ExtResource("AtlasSmall")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Open" type="Button" parent="AtlasCard/Margin/Box"]
+text = "Dünya haritasını aç"
 
 [node name="Dim" type="ColorRect" parent="."]
 visible = false
@@ -173,23 +184,22 @@ theme_override_constants/separation = 16
 
 [node name="HowToTitle" type="Label" parent="HowToPanel/Margin/Box"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.2, 0.12, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.10, 0.19, 0.17, 1)
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 44
 text = "Nasıl Oynanır?"
 horizontal_alignment = 1
 
 [node name="HowToText" type="RichTextLabel" parent="HowToPanel/Margin/Box"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/default_color = Color(0.3, 0.2, 0.15, 1)
+theme_override_colors/default_color = Color(0.10, 0.19, 0.17, 1)
 theme_override_font_sizes/normal_font_size = 20
-text = "[EKİP BU METNİ YAZACAK]
-
-1. Gezgin pasaportunu oluştur.
-2. Bir kıta ve yolculuk ayını seç.
-3. O ayın iklimine göre bavulunu hazırla.
-4. Kaç gün gezeceğine karar ver.
-5. Miras alanlarını keşfet, soruları cevapla."
+text = "1. Gezgin pasaportunu oluştur.
+2. Odadaki dünya haritasından bir ülke, takvimden gidiş tarihini ve gezi süresini seç.
+3. Gideceğin yerin mevsimine göre bavulunu hazırla. Soruyu yanıtla ve bir ulaşım aracı seç.
+4. Varınca WASD veya ok tuşlarıyla yürü, E ile konuş ve T ile sıradaki hedefe git.
+5. Miras alanlarındaki soruları yanıtlayarak keşfe devam et."
 
 [node name="CloseButton" type="Button" parent="HowToPanel/Margin/Box"]
 custom_minimum_size = Vector2(200, 48)
@@ -197,3 +207,47 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 22
 text = "Kapat"
+
+
+[node name="AtlasPopup" type="PopupPanel" parent="."]
+size = Vector2i(1080, 640)
+theme = ExtResource("AtlasTheme")
+
+[node name="Box" type="VBoxContainer" parent="AtlasPopup"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1064.0
+offset_bottom = 628.0
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="AtlasPopup/Box"]
+
+[node name="Title" type="Label" parent="AtlasPopup/Box/Header"]
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 34
+text = "Dünya haritası"
+
+[node name="ZoomOut" type="Button" parent="AtlasPopup/Box/Header"]
+text = "−"
+accessibility_name = "Uzaklaştır"
+
+[node name="ZoomIn" type="Button" parent="AtlasPopup/Box/Header"]
+text = "+"
+accessibility_name = "Yakınlaştır"
+
+[node name="Close" type="Button" parent="AtlasPopup/Box/Header"]
+text = "Kapat"
+
+[node name="Map" type="Control" parent="AtlasPopup/Box"]
+custom_minimum_size = Vector2(0, 530)
+size_flags_vertical = 3
+clip_contents = true
+script = ExtResource("MapScript")
+atlas_art = true
+atlas_hd_path = "res://assets/ui/dunya_atlasi_8k.webp"
+show_hover_label = false
+show_selected_pin = false
+
+[node name="Help" type="Label" parent="AtlasPopup/Box"]
+text = "Haritayı sürükleyerek gez. Yakınlaştırmak için + düğmesini veya fare tekerleğini kullan."

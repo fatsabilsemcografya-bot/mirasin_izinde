@@ -33,6 +33,7 @@ var _eye: float = 1.6
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var capsule: CollisionShape3D = $CollisionShape3D
 
 
 func _ready() -> void:
@@ -78,6 +79,18 @@ func _physics_process(delta: float) -> void:
 		_bob_t = lerpf(_bob_t, roundf(_bob_t / PI) * PI, minf(1.0, delta * 6.0))
 	head.position.y = _eye + (sin(_bob_t * BOB_FREQ) * BOB_AMP if head_bob else 0.0)
 	head.position.x = cos(_bob_t * BOB_FREQ * 0.5) * BOB_AMP * 0.6 if head_bob else 0.0
+
+
+## Oyuncunun kapsülü yeni konumda herhangi bir sabit engelle çakışıyor mu?
+func can_spawn_at(point: Vector3) -> bool:
+	if can_stand.is_valid() and not can_stand.call(point):
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule.shape
+	query.transform = Transform3D(global_basis, point) * capsule.transform
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 ## Bakışı bir noktaya çevirir (başlangıçta ve hızlı gidişte).

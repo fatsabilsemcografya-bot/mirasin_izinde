@@ -29,6 +29,7 @@ var player: Dictionary = {}
 ## Haritadan seçilen ülkenin kodu (ör. "JPN") ve kıtası.
 var country_id: String = ""
 var continent_id: String = ""
+var atlas_continent_id: String = ""
 
 ## Takvimden seçilen gidiş günü. month: 1 = Ocak ... 12 = Aralık, 0 = seçilmedi.
 var year: int = 0
@@ -55,6 +56,7 @@ var trip_state: String = "planning"
 var visited_sites: Array = []
 ## Sorularını çözüp tamamlanan miras alanları (pasaport damgaları). Yolculuklar arasında kalır.
 var completed_sites: Array = []
+var market_log: Array = []
 
 ## Daha önce sorulan sorular (aynı soru üst üste gelmesin).
 var asked_questions: Array = []
@@ -79,6 +81,7 @@ func reset() -> void:
 	asked_questions = []
 	visited_sites = []
 	completed_sites = []
+	market_log = []
 	suitcase = []
 	suitcase_layout = []
 	wardrobe_layout = []
@@ -91,6 +94,7 @@ func reset() -> void:
 func reset_trip() -> void:
 	country_id = ""
 	continent_id = ""
+	atlas_continent_id = ""
 	year = 0
 	month = 0
 	day = 0
@@ -171,6 +175,7 @@ func to_dict() -> Dictionary:
 		"asked_questions": asked_questions,
 		"visited_sites": visited_sites,
 		"completed_sites": completed_sites,
+		"market_log": market_log,
 		"money": money,
 		"scores": scores,
 		"current_scene": current_scene,
@@ -197,6 +202,7 @@ func from_dict(data: Dictionary) -> void:
 	asked_questions = data.get("asked_questions", asked_questions)
 	visited_sites = data.get("visited_sites", visited_sites)
 	completed_sites = data.get("completed_sites", completed_sites)
+	market_log = data.get("market_log", [])
 	money = int(data.get("money", money))
 	scores.merge(data.get("scores", {}), true)
 	current_scene = str(data.get("current_scene", current_scene))
@@ -221,3 +227,10 @@ func complete_site(id: String) -> void:
 func add_score(key: String, amount: int) -> void:
 	scores[key] = int(scores.get(key, 0)) + amount
 	stats_changed.emit()
+
+func buy_market_item(id: String, cost: int) -> bool:
+	if cost <= 0 or money < cost or market_log.has(id):
+		return false
+	market_log.append(id)
+	add_money(-cost)
+	return true

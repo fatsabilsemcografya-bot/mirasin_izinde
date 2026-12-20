@@ -104,6 +104,11 @@ var _country_badges: Dictionary = {}
 var _meshes: Dictionary = {}
 
 
+static var _atlas_hd_cache: Dictionary = {}
+static var _tag_styles: Dictionary = {}
+var _color_buf := PackedColorArray()
+
+
 func _ready() -> void:
 	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_STOP if interactive else Control.MOUSE_FILTER_IGNORE
@@ -112,8 +117,11 @@ func _ready() -> void:
 	_build_meshes()
 	set_process(false)
 	if atlas_art and atlas_texture == null and atlas_hd_path != "":
-		Gecis.yukle(atlas_hd_path)
-		set_process(true)
+		if _atlas_hd_cache.has(atlas_hd_path):
+			atlas_texture = _atlas_hd_cache[atlas_hd_path]
+		else:
+			Gecis.yukle(atlas_hd_path)
+			set_process(true)
 	_traveler_layer = Control.new()
 	_traveler_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_traveler_layer.draw.connect(_draw_traveler)
@@ -127,6 +135,7 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		var tex := Gecis.al(atlas_hd_path) as Texture2D
 		if tex:
+			_atlas_hd_cache[atlas_hd_path] = tex
 			atlas_texture = tex
 			queue_redraw()
 
@@ -230,15 +239,14 @@ func _draw() -> void:
 			color.a = 0.58 if id == selected_id or id == _hover_id else 0.12
 		for mesh in _meshes.get(id, []):
 			var pts := _transform(mesh["points"], s, offset)
-			if mesh["indices"].is_empty():
+			if not mesh["indices"].is_empty():
+				if _color_buf.size() != pts.size():
+					_color_buf.resize(pts.size())
+				_color_buf.fill(color)
+				RenderingServer.canvas_item_add_triangle_array(item, mesh["indices"], pts, _color_buf)
+			if pts.is_empty():
 				continue
-			var colors := PackedColorArray()
-			colors.resize(pts.size())
-			colors.fill(color)
-			RenderingServer.canvas_item_add_triangle_array(item, mesh["indices"], pts, colors)
-		for mesh in _meshes.get(id, []):
-			var outline := _transform(mesh["points"], s, offset)
-			outline.append(outline[0])
+			pts.append(pts[0])
 			var width := border_width
 			var line_color := border_color
 			if atlas_style:
@@ -249,7 +257,7 @@ func _draw() -> void:
 			if id == selected_id:
 				width = 2.4
 				line_color = (Color("#7a4f1d") if inset else Color("#fffaf0")) if atlas_style else selected_color.darkened(0.5)
-			draw_polyline(outline, line_color, width, true)
+			draw_polyline(pts, line_color, width, true)
 
 	if route.size() >= 2:
 		var line := PackedVector2Array()
@@ -474,32 +482,40 @@ func _draw_tag(pos: Vector2, text_value: String, canvas: CanvasItem = null, kind
 	var rect := Rect2(pos, tsize + Vector2(26, 8))
 	rect.position.x = clampf(rect.position.x, 2.0, maxf(2.0, size.x - rect.size.x - 2.0))
 	rect.position.y = clampf(rect.position.y, 2.0, maxf(2.0, size.y - rect.size.y - 2.0))
-	var badge := StyleBoxFlat.new()
-	badge.bg_color = Color("#27255cf2")
-	badge.border_color = Color("#a498f2")
 	var ink := Color("#ffffff")
 	var accent := Color("#d6cbff")
 	match kind:
 		"heritage":
-			badge.bg_color = Color("#ffeb73")
-			badge.border_color = Color("#504084")
 			ink = Color("#252045")
 			accent = Color("#514088")
 		"selected":
-			badge.bg_color = Color("#00686d")
-			badge.border_color = Color("#d1fff4")
 			ink = Color("#ffffff")
 			accent = Color("#b7ffed")
 		"site":
-			badge.bg_color = Color("#6526aa")
-			badge.border_color = Color("#f2d2ff")
 			ink = Color("#ffffff")
 			accent = Color("#ffdaff")
-	badge.set_border_width_all(1)
-	badge.set_corner_radius_all(10)
-	badge.shadow_color = Color("#201b5955")
-	badge.shadow_size = 2
-	badge.shadow_offset = Vector2(0, 2)
+	var badge: StyleBoxFlat = _tag_styles.get(kind)
+	if badge == null:
+		badge = StyleBoxFlat.new()
+		match kind:
+			"heritage":
+				badge.bg_color = Color("#ffeb73")
+				badge.border_color = Color("#504084")
+			"selected":
+				badge.bg_color = Color("#00686d")
+				badge.border_color = Color("#d1fff4")
+			"site":
+				badge.bg_color = Color("#6526aa")
+				badge.border_color = Color("#f2d2ff")
+			_:
+				badge.bg_color = Color("#27255cf2")
+				badge.border_color = Color("#a498f2")
+		badge.set_border_width_all(1)
+		badge.set_corner_radius_all(10)
+		badge.shadow_color = Color("#201b5955")
+		badge.shadow_size = 2
+		badge.shadow_offset = Vector2(0, 2)
+		_tag_styles[kind] = badge
 	target.draw_style_box(badge, rect)
 	var icon := rect.position + Vector2(8, rect.size.y * 0.5)
 	if kind == "heritage" or kind == "site":

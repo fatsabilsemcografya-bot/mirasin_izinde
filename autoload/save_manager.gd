@@ -16,7 +16,7 @@ func save_game() -> bool:
 	if file == null:
 		push_error("Kayıt yazılamadı: %s" % error_string(FileAccess.get_open_error()))
 		return false
-	file.store_string(JSON.stringify(GameState.to_dict(), "\t"))
+	file.store_string(JSON.stringify(GameState.to_dict()))
 	return true
 
 

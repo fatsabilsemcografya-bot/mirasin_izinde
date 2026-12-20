@@ -27,6 +27,7 @@ const SITE_QUESTIONS_PATH := "res://data/miras_sorulari.csv"
 const COUNTRY_QUESTIONS_PATH := "res://data/ulke_sorulari.csv"
 const ENTRY_POINTS_PATH := "res://data/giris_noktalari.csv"
 const PEOPLE_PATH := "res://data/kisiler.csv"
+const GAMES_PATH := "res://data/cocuk_oyunlari.csv"
 ## Giriş yeri türleri ve ekranda görünen adları.
 const ENTRY_TYPES := {"havalimani": "havalimanı", "sinir_kapisi": "sınır kapısı", "gar": "gar", "liman": "liman"}
 ## Gidilen ülkede aracın giriş yeri yoksa sırayla denenecek yerler (ör. adaya otobüsle: feribotla limana).
@@ -98,6 +99,8 @@ var site_questions: Dictionary = {}
 var country_questions: Dictionary = {}
 ## Giriş yerleri (giris_noktalari.csv).
 var entry_points: Array[Dictionary] = []
+## Geleneksel çocuk oyunları (data/cocuk_oyunlari.csv).
+var children_games: Array[Dictionary] = []
 ## Ülkeyle / miras alanıyla özdeşleşmiş kişiler (data/kisiler.csv): soruları onlar sorar.
 var people: Array[Dictionary] = []
 
@@ -140,6 +143,7 @@ func load_all() -> void:
 	country_questions = _load_questions(COUNTRY_QUESTIONS_PATH, "ulke_kodu")
 	_load_school_questions()
 	entry_points = read_csv(ENTRY_POINTS_PATH)
+	children_games = read_csv(GAMES_PATH)
 	people = _load_people()
 
 
@@ -585,6 +589,15 @@ func entry_point(country_id: String, vehicle_id: String) -> Dictionary:
 				return {"tur": kind, "ad": str(e.get("ad", "")), "lonlat": p, "yedek": kind != wanted, "istenen": wanted}
 	return {"tur": "", "ad": "Şehir merkezi", "lonlat": get_country(country_id).get("label", Vector2.ZERO),
 			"yedek": true, "istenen": wanted}
+
+
+## Ülkenin geleneksel çocuk oyunları (dosyadaki sırayla).
+func games_for_country(country_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for g in children_games:
+		if str(g.get("ulke_kodu", "")).to_upper() == country_id and str(g.get("id", "")) != "":
+			out.append(g)
+	return out
 
 
 ## Yolculuğun bittiği yer: iki araçlı rotada son aracın vardığı yer (GameState.transport.arrival),

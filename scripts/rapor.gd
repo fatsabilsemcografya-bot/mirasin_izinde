@@ -128,6 +128,7 @@ static func export_json() -> String:
 		"gecilen_ulkeler": GameState.gates_passed,
 		"tamamlanan_alanlar": GameState.completed_sites.filter(func(s): return not str(s).contains(":")),
 		"puanlar": GameState.scores,
+		"cocuk_oyunlari_en_iyi_puan": GameState.game_scores,
 		"oyun_ici_cevaplar": GameState.answer_log,
 	}
 	return _write("%s.json" % _base_name(), JSON.stringify(data, "\t"))

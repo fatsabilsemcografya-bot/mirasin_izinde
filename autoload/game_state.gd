@@ -70,6 +70,8 @@ var question_stats: Dictionary = {}
 var answer_log: Array = []
 ## Bölüm sonu sorularını geçilen ülkeler (sırayla) ve geçilmesi beklenen ülke.
 var gates_passed: Array = []
+## Geleneksel çocuk oyunlarında en iyi puanlar: {oyun_id: 0..100}.
+var game_scores: Dictionary = {}
 var gate_pending: String = ""
 ## Ön test ve son test sonuçları: {"tarih", "maddeler": [{"id", "kod", "secilen", "dogru_cevap", "dogru_mu", "sure_ms"}], "dogru", "toplam"}.
 var pretest: Dictionary = {}
@@ -97,6 +99,7 @@ func reset() -> void:
 	question_stats = {}
 	answer_log = []
 	gates_passed = []
+	game_scores = {}
 	gate_pending = ""
 	pretest = {}
 	posttest = {}
@@ -198,6 +201,7 @@ func to_dict() -> Dictionary:
 		"question_stats": question_stats,
 		"answer_log": answer_log,
 		"gates_passed": gates_passed,
+		"game_scores": game_scores,
 		"gate_pending": gate_pending,
 		"pretest": pretest,
 		"posttest": posttest,
@@ -232,6 +236,7 @@ func from_dict(data: Dictionary) -> void:
 	question_stats = data.get("question_stats", {})
 	answer_log = data.get("answer_log", [])
 	gates_passed = data.get("gates_passed", [])
+	game_scores = data.get("game_scores", {})
 	gate_pending = str(data.get("gate_pending", ""))
 	pretest = data.get("pretest", {})
 	posttest = data.get("posttest", {})

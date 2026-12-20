@@ -5,6 +5,8 @@ extends SubViewportContainer
 
 @export_enum("intro", "room", "closet", "suitcase", "vehicle", "portrait") var display := "room"
 @export var vehicle_id := "gemi"
+## Yolculuk haritası için yukarıdan (eğik) bakış; set_pose ile araç rota yönüne döner.
+@export var top_view := false
 
 const TEAL := Color("#3d6e5a")
 const WOOD := Color("#805532")
@@ -79,9 +81,14 @@ func _ready() -> void:
 			_camera.size = 1.52
 			TravelModels.cylinder(_root, 0.46, 0.085, Vector3.ZERO, Color("#b69a65"))
 		"vehicle":
-			_camera.position = Vector3(10, 7, 6)
-			_camera.look_at(Vector3(0, 1.3, 0))
-			_camera.size = 5.25
+			if top_view:
+				_camera.position = Vector3(0, 15, 6.5)
+				_camera.look_at(Vector3(0, 0.6, 0))
+				_camera.size = 11.5
+			else:
+				_camera.position = Vector3(10, 7, 6)
+				_camera.look_at(Vector3(0, 1.3, 0))
+				_camera.size = 5.25
 			set_vehicle(vehicle_id)
 	resized.connect(_redraw)
 
@@ -106,6 +113,14 @@ func set_vehicle(id: String) -> void:
 		_prop.free()
 	_prop = TravelModels.build(id)
 	_root.add_child(_prop)
+	_redraw()
+
+
+## Aracı döndürür: yaw = rota yönü (radyan, ekranda), roll = yalpa, pitch = burun yukarı/aşağı.
+func set_pose(yaw: float, roll := 0.0, pitch := 0.0) -> void:
+	if not is_instance_valid(_prop):
+		return
+	_prop.rotation = Vector3(pitch, yaw, roll)
 	_redraw()
 
 

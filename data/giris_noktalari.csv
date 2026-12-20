@@ -65,3 +65,19 @@ MAR;havalimani;Kazablanka V. Muhammed Havalimanı;33.367500;-7.589970;OURAIRPORT
 ETH;havalimani;Addis Ababa Bole Havalimanı;8.977890;38.799301;OURAIRPORTS
 DZA;havalimani;Cezayir Huari Bumedyen Havalimanı;36.693886;3.214531;OURAIRPORTS
 IRN;havalimani;Tahran İmam Humeyni Havalimanı;35.416100;51.152199;OURAIRPORTS
+GBR;gar;Londra St Pancras Garı;51.5308;-0.1238;ORNEK
+GBR;sinir_kapisi;Folkestone Manş Tüneli Terminali;51.0946;1.1361;ORNEK
+GBR;liman;Dover Limanı;51.1236;1.3214;ORNEK
+DEU;gar;Berlin Merkez Garı;52.5251;13.3694;ORNEK
+DEU;sinir_kapisi;Salzburg–Freilassing Sınır Kapısı;47.8370;12.9770;ORNEK
+DEU;liman;Hamburg Limanı;53.5410;9.9660;ORNEK
+KEN;gar;Nairobi Garı (Mombasa–Nairobi demiryolu);-1.3615;36.9150;ORNEK
+KEN;liman;Mombasa Limanı;-4.0600;39.6560;ORNEK
+MAR;gar;Kazablanka Voyageurs Garı;33.5900;-7.5910;ORNEK
+MAR;liman;Tanca Med Limanı;35.8930;-5.5000;ORNEK
+ETH;gar;Addis Ababa Lebu Garı;8.9200;38.6880;ORNEK
+DZA;gar;Cezayir Ağa Garı;36.7610;3.0560;ORNEK
+DZA;liman;Cezayir Limanı;36.7700;3.0700;ORNEK
+IRN;gar;Tahran Garı;35.6610;51.3980;ORNEK
+IRN;sinir_kapisi;Gürbulak–Bazargan Sınır Kapısı;39.3930;44.3930;ORNEK
+IRN;liman;Bender Abbas Şehit Recai Limanı;27.1080;56.0610;ORNEK

@@ -587,6 +587,16 @@ func entry_point(country_id: String, vehicle_id: String) -> Dictionary:
 			"yedek": true, "istenen": wanted}
 
 
+## Yolculuğun bittiği yer: iki araçlı rotada son aracın vardığı yer (GameState.transport.arrival),
+## yoksa aracın giriş yeri.
+func arrival_entry(country_id: String) -> Dictionary:
+	var a = GameState.transport.get("arrival", {})
+	if typeof(a) == TYPE_DICTIONARY and a.has("lon") and str(a.get("tur", "")) != "":
+		return {"tur": str(a["tur"]), "ad": str(a.get("ad", "")), "lonlat": Vector2(float(a["lon"]), float(a["lat"])),
+			"yedek": false, "istenen": str(a["tur"])}
+	return entry_point(country_id, str(GameState.transport.get("vehicle_id", "ucak")))
+
+
 ## Miras alanı kuralları (settings.json → heritage_rules); eksik ayar varsa varsayılan kullanılır.
 func heritage_rule(key: String) -> Variant:
 	var rules: Dictionary = DEFAULT_SETTINGS["heritage_rules"].duplicate()

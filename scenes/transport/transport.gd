@@ -177,107 +177,213 @@ func _show_result() -> void:
 		n, right, roundi(_ratio * 100.0), str(_question.get("explanation", ""))]
 
 
-# --- Araçlar ---------------------------------------------------------------
+# --- Yolculuk seçenekleri ----------------------------------------------------
+# Her seçenek tek araçlı ya da iki araçlı (aktarmalı) gerçek bir rotadır (scripts/rota.gd).
+# Seçeneğin bütün araçlarının kilidi açık olmalı, bilet parası yetmeli ve yolculuk gezi süresine sığmalı.
+
+var _options: Array = []
+var _gift_id: String = ""
+
+
+func _wrap_vehicle_list() -> void:
+	if vehicle_list.get_parent() is ScrollContainer:
+		return
+	var box := vehicle_list.get_parent()
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, 262)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	box.move_child(scroll, vehicle_list.get_index())
+	vehicle_list.reparent(scroll, false)
+	vehicle_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vehicle_info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	vehicle_info.add_theme_font_size_override("font_size", 15)
+	var title := box.get_node_or_null("VehicleTitle") as Label
+	if title:
+		title.text = "Yolculuk seçenekleri (gerçek rotalar)"
+
 
 func _build_vehicles() -> void:
+	_wrap_vehicle_list()
 	for child in vehicle_list.get_children():
 		child.queue_free()
 	_selected_vehicle = ""
+	_options = Rota.options(GameState.country_id)
+	# Önce yapılabilenler, sonra süreye göre.
+	_free_ticket = false
+	_gift_id = ""
+	if _answered:
+		var usable := _options.filter(func(o): return _state(o) in ["ok", "money"])
+		if usable.is_empty() or usable.all(func(o): return _state(o) == "money"):
+			_free_ticket = true
+			# Paran yetmiyorsa açık olan seçeneklerin en ucuzu; hiçbiri yoksa uçak hediye edilir.
+			var pool := usable if not usable.is_empty() else _options.filter(func(o): return o["ok"] and o["vehicles"] == ["ucak"])
+			pool.sort_custom(func(a, b): return int(a["cost"]) < int(b["cost"]))
+			if not pool.is_empty():
+				_gift_id = pool[0]["id"]
+	var rank := {"ok": 0, "money": 1, "sure": 2, "kilit": 3, "yok": 4}
+	_options.sort_custom(func(a, b):
+		var ra: int = -1 if a["id"] == _gift_id else rank[_state(a)]
+		var rb: int = -1 if b["id"] == _gift_id else rank[_state(b)]
+		if ra != rb:
+			return ra < rb
+		return int(a.get("days", 99)) < int(b.get("days", 99)))
 	var best := ""
-	var any_affordable := false
-	for v in ContentDB.vehicles:
-		if _unlocked(v) and GameState.money >= int(v["cost"]):
-			any_affordable = true
-	_free_ticket = _answered and not any_affordable
-	for v in ContentDB.vehicles:
-		var unlocked := _unlocked(v)
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = _vehicle_group
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 56)
-		b.add_theme_font_size_override("font_size", 18)
-		var cost := _cost(v)
-		if unlocked:
-			b.text = "%s   •   %d gün   •   %d %s" % [v["name"], int(v["days"]), cost, "para"]
-		elif _answered:
-			b.text = "%s   •   kilitli: en az %%%d doğru gerekir" % [v["name"], roundi(float(v["min_ratio"]) * 100.0)]
-		else:
-			b.text = "%s   •   en az %%%d doğru" % [v["name"], roundi(float(v["min_ratio"]) * 100.0)]
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color.from_string(str(v.get("color", "#888888")), Color.GRAY).lerp(Color("#142e2a"), 0.63)
-		if not unlocked:
-			sb.bg_color = sb.bg_color.lerp(Color("#424642"), 0.65)
-		sb.set_corner_radius_all(8)
-		sb.content_margin_left = 104
-		var sb_pressed := sb.duplicate()
-		sb_pressed.set_border_width_all(4)
-		sb_pressed.border_color = Color(1, 0.95, 0.4)
-		b.add_theme_stylebox_override("normal", sb)
-		b.add_theme_stylebox_override("hover", sb)
-		b.add_theme_stylebox_override("disabled", sb)
-		b.add_theme_stylebox_override("pressed", sb_pressed)
-		b.add_theme_stylebox_override("hover_pressed", sb_pressed)
-		for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-			b.add_theme_color_override(key, Color.WHITE)
-		b.add_theme_color_override("font_disabled_color", Color("#e8e2d4"))
-		b.disabled = not _answered or not unlocked or GameState.money < cost
-		b.pressed.connect(_select_vehicle.bind(v["id"]))
+	for o in _options:
+		var b := _option_button(o)
 		vehicle_list.add_child(b)
-		var preview := PropStage.new()
-		preview.display = "vehicle"
-		preview.vehicle_id = str(v["id"])
-		preview.position = Vector2(5, 2)
-		preview.size = Vector2(91, 52)
-		b.add_child(preview)
-		if not b.disabled:
-			best = v["id"]
-			b.set_meta("vehicle_id", v["id"])
+		if not b.disabled and best == "":
+			best = o["id"]
 	if best != "":
 		for b in vehicle_list.get_children():
-			if b.get_meta("vehicle_id", "") == best:
+			if b.get_meta("route_id", "") == best:
 				b.button_pressed = true
 		_select_vehicle(best)
 	elif _answered:
-		vehicle_info.text = "Açılan araçlar için paran yetmiyor."
-		Hud.alert("Kilidi açılan araçların biletine paran yetmiyor. Miras alanlarında soruları cevaplayarak ve gizli gezi paralarını toplayarak para kazanabilirsin.", "Gezi paran yetersiz")
+		vehicle_info.text = "Bu ülkeye uygun bir yolculuk seçeneği bulunamadı."
 	else:
-		vehicle_info.text = "Soruyu cevapla, araçların kilidi açılsın."
+		vehicle_info.text = "Soruyu cevapla, araçların kilidi açılsın. Uçak dünyanın yuvarlaklığına göre en kısa yoldan (büyük daire) uçar; gemi boğazlardan ve kanallardan, tren ve otobüs kara yollarından gider."
 
 
-func _unlocked(v: Dictionary) -> bool:
-	return _answered and _ratio + 0.0001 >= float(v["min_ratio"])
+## Seçeneğin durumu: ok, kilit, para, sure, yok
+func _state(o: Dictionary) -> String:
+	if not o["ok"]:
+		return "yok"
+	if not _answered or _ratio + 0.0001 < float(o["min_ratio"]):
+		return "kilit"
+	var trip := GameState.duration_days
+	if trip > 0 and int(o["days"]) >= trip:
+		return "sure"
+	if GameState.money < int(o["cost"]):
+		return "money"
+	return "ok"
 
 
-func _cost(v: Dictionary) -> int:
-	return 0 if _free_ticket else int(v["cost"])
+func _option_button(o: Dictionary) -> Button:
+	var state := _state(o)
+	var gift: bool = o["id"] == _gift_id
+	var b := Button.new()
+	b.toggle_mode = true
+	b.button_group = _vehicle_group
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 62)
+	b.add_theme_font_size_override("font_size", 16)
+	b.set_meta("route_id", o["id"])
+	var head := Rota.vehicles_label(o)
+	var line2 := ""
+	match "gift" if gift else state:
+		"gift":
+			line2 = Rota.path_label(o)
+		"yok":
+			line2 = str(o["neden"])
+		"kilit":
+			line2 = ("kilitli: en az %%%d doğru gerekir" if _answered else "en az %%%d doğru") % roundi(float(o["min_ratio"]) * 100.0)
+		"sure":
+			line2 = "%d gün sürer: %d günlük gezine sığmaz" % [int(o["days"]), GameState.duration_days]
+		_:
+			line2 = Rota.path_label(o)
+	if o["ok"]:
+		head += "   •   %d gün   •   %s km   •   %s" % [int(o["days"]), _thousands(int(o["km"])),
+			"hediye" if gift else "%d para" % int(o["cost"])]
+	b.text = head + "\n" + line2
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.clip_text = true
+	var base := Color.from_string(str(ContentDB.get_vehicle(o["vehicles"][-1]).get("color", "#888888")), Color.GRAY)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = base.lerp(Color("#142e2a"), 0.63)
+	var usable: bool = state == "ok" or gift
+	if not usable:
+		sb.bg_color = sb.bg_color.lerp(Color("#424642"), 0.7)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = 12 + 74 * o["vehicles"].size()
+	var sb_pressed := sb.duplicate()
+	sb_pressed.set_border_width_all(4)
+	sb_pressed.border_color = Color(1, 0.95, 0.4)
+	for key in ["normal", "hover", "disabled", "focus"]:
+		b.add_theme_stylebox_override(key, sb)
+	b.add_theme_stylebox_override("pressed", sb_pressed)
+	b.add_theme_stylebox_override("hover_pressed", sb_pressed)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(key, Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", Color("#d9d3c4"))
+	b.disabled = not usable
+	b.pressed.connect(_select_vehicle.bind(o["id"]))
+	for i in o["vehicles"].size():
+		var preview := PropStage.new()
+		preview.display = "vehicle"
+		preview.vehicle_id = str(o["vehicles"][i])
+		preview.position = Vector2(6 + i * 74, 6)
+		preview.size = Vector2(72, 50)
+		b.add_child(preview)
+		if i > 0:
+			var plus := Label.new()
+			plus.text = "+"
+			plus.position = Vector2(i * 74 - 2, 14)
+			plus.add_theme_font_size_override("font_size", 20)
+			plus.add_theme_color_override("font_color", Color("#f3d28c"))
+			b.add_child(plus)
+	return b
+
+
+func _thousands(n: int) -> String:
+	var s := str(n)
+	var out := ""
+	while s.length() > 3:
+		out = "." + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return s + out
+
+
+func _option(id: String) -> Dictionary:
+	for o in _options:
+		if o["id"] == id:
+			return o
+	return {}
+
+
+func _cost(o: Dictionary) -> int:
+	return 0 if (_free_ticket and o.get("id", "") == _gift_id) else int(o.get("cost", 0))
 
 
 func _select_vehicle(id: String) -> void:
 	_selected_vehicle = id
-	var v := ContentDB.get_vehicle(id)
+	var o := _option(id)
+	if o.is_empty():
+		return
 	var lines: PackedStringArray = []
-	lines.append("%s: yolculuk %d gün sürer, bilet %d para." % [v["name"], int(v["days"]), _cost(v)])
-	if str(v.get("note", "")) != "":
-		lines.append(str(v["note"]))
-	if int(v.get("bonus", 0)) != 0:
-		lines.append("Bu araçla +%d puan." % int(v["bonus"]))
-	if _free_ticket:
-		lines.append("Paran yetmediği için bu bilet hediye!")
+	var legs: PackedStringArray = []
+	for l in o["legs"]:
+		legs.append("%s: %s › %s (%s km, %d gün)" % [ContentDB.get_vehicle(l["vehicle"]).get("name", ""),
+			l["from_name"], l["to_name"], _thousands(int(l["km"])), int(l["days"])])
+	lines.append("\n".join(legs))
+	if str(o.get("note", "")) != "":
+		lines.append(str(o["note"]))
+	if int(o.get("bonus", 0)) != 0:
+		lines.append("Bu yolculukla +%d puan (düşük karbon)." % int(o["bonus"]))
+	if _free_ticket and id == _gift_id:
+		lines.append("Paran ya da açılan araçlar yetmediği için bu bilet hediye!")
 	var trip := GameState.duration_days
 	if trip > 0:
-		lines.append("Gezinin %d gününden %d gün yolda geçecek." % [trip, mini(int(v["days"]), trip)])
+		lines.append("Gezinin %d gününden %d günü yolda geçecek." % [trip, mini(int(o["days"]), trip)])
 	vehicle_info.text = "\n".join(lines)
 	go_button.disabled = false
 
 
 func _on_go_pressed() -> void:
-	var v := ContentDB.get_vehicle(_selected_vehicle)
-	if v.is_empty():
+	var o := _option(_selected_vehicle)
+	if o.is_empty():
 		return
-	GameState.add_money(-_cost(v))
-	GameState.set_score("planlama", roundi(_ratio * 100.0) + int(v.get("bonus", 0)))
-	GameState.transport["vehicle_id"] = _selected_vehicle
+	GameState.add_money(-_cost(o))
+	GameState.set_score("planlama", roundi(_ratio * 100.0) + int(o.get("bonus", 0)))
+	var arrival: Dictionary = o["arrival"]
+	GameState.transport["route_id"] = o["id"]
+	GameState.transport["vehicles"] = o["vehicles"]
+	GameState.transport["vehicle_id"] = o["vehicles"][-1]
+	GameState.transport["days"] = int(o["days"])
+	GameState.transport["km"] = int(o["km"])
+	GameState.transport["arrival"] = {"tur": str(arrival.get("tur", "")), "ad": str(arrival.get("ad", "")),
+		"lon": arrival["lonlat"].x, "lat": arrival["lonlat"].y}
 	SaveManager.save_game()
 	_go_to(travel_scene)
 

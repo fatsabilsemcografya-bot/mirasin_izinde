@@ -120,7 +120,7 @@ func _ready() -> void:
 	var country_id := GameState.country_id
 	title_label.text = ContentDB.text("heritage_title", {"ulke": ContentDB.country_name(country_id)})
 	_sites = ContentDB.sites_for_country(country_id)
-	_entry = ContentDB.entry_point(country_id, str(GameState.transport.get("vehicle_id", "ucak")))
+	_entry = ContentDB.arrival_entry(country_id)
 
 	JournalTheme.apply_explore(self)
 	Dokular.enabled = bool(_rule("realistic_textures", true))

@@ -46,7 +46,7 @@ var wardrobe_layout: Array = []
 ## Son bavul kontrolünün sonucu (Season.evaluate_packing döndürür). Bavul değişince silinir.
 var packing: Dictionary = {}
 
-## Ulaşım adımı: {"question_id", "order", "ratio", "vehicle_id"}.
+## Ulaşım adımı: {"question_id", "order", "ratio", "vehicle_id" (son araç), "route_id", "vehicles", "days", "km", "arrival"}.
 var transport: Dictionary = {}
 
 ## "planning" (hazırlanıyor) veya "arrived" (vardı).

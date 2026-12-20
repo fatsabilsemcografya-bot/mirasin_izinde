@@ -11,7 +11,7 @@
 		"packing_perfect": "Harika! Bavulun {mevsim} mevsimine çok uygun.",
 		"packing_good": "Fena değil! Bavulundaki eşyaların çoğu {mevsim} mevsimine uygun.",
 		"packing_bad": "Dikkat! Gittiğin yerde {mevsim} yaşanıyor. Bavulundaki eşyaların çoğu bu mevsime uygun değil.",
-		"hemisphere_warning": "Yarım küre uyarısı: {ulke} ekvatorun {yon} yarım küresinde. Orada mevsimler Türkiye'nin tersidir! Türkiye'de kış olan ayda orada yaz yaşanır.",
+		"hemisphere_warning": "Yarım küre uyarısı: {ulke} ekvatorun {yon} yarım küresinde, Türkiye ise kuzey yarım kürede. Ekvatorun farklı taraflarındaki yerlerde mevsimler terstir: Türkiye'de kış olan ayda orada yaz yaşanır.",
 		"transport_title": "Seyahat aracını kazan!",
 		"transport_help": "Türkiye kartlarını sırala. Doğru yerleştirdiğin kartlar daha hızlı araçların kilidini açar.",
 		"travel_arrived": "{ulke} ülkesine vardın!",
@@ -23,6 +23,7 @@
 		"heritage_empty": "{ulke} için oyunda henüz miras alanı yok. Ekibin miras listesine (data/miras_alanlari.csv) bu ülkeden bir alan ekleyebilirsin.",
 		"heritage_no_photo": "Bu miras alanının fotoğrafı henüz eklenmedi.",
 		"credits_intro": "Fotoğrafların, simgelerin ve giriş illüstrasyonunun kaynak bilgileri aşağıdadır. CC BY ve CC BY-SA lisanslı resimler yazarı belirtilerek kullanılabilir; CC0 ve kamu malı resimler serbesttir.",
-		"next_scene_missing": "Miras alanı sahnesi henüz hazır değil. Odaya dönüp yeni bir yolculuk planlayabilirsin."
+		"next_scene_missing": "Miras alanı sahnesi henüz hazır değil. Odaya dönüp yeni bir yolculuk planlayabilirsin.",
+		"season_same_side": "Mevsim ipucu: {ulke} de Türkiye gibi ekvatorun {yon} yarım küresindedir, bu yüzden {ay} ayında orada da {mevsim} yaşanır. Aynı yarım küredeki ülkelerde mevsimler aynı aylara denk gelir; sıcaklık farkını enlem, yükselti ve denize uzaklık belirler."
 	}
 }

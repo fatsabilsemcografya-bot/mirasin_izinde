@@ -28,3 +28,4 @@ desktop.ini
 # Python araçları
 __pycache__/
 *.pyc
+.test/

@@ -5,7 +5,7 @@
 *.translation
 export.cfg
 export_credentials.cfg
-export_presets.cfg
+# export_presets.cfg artık depoda (Web ön ayarı). Şifre/anahtar yalnızca export_credentials.cfg içinde.
 
 # Godot editor / derlenmiş çıktılar
 *.exe

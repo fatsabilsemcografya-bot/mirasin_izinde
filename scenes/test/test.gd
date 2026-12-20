@@ -60,7 +60,7 @@ func _run_pre() -> void:
 	var csv := Rapor.export_csv()
 	var msg := "Ön testi tamamladın. Teşekkürler!\n\nŞimdi odana geçiyorsun: haritadan bir ülke seç, takvimden tarihini belirle ve bavulunu hazırla."
 	if csv != "":
-		msg += "\n\n(Öğretmen notu: sonuçlar kaydedildi → %s)" % csv.get_base_dir()
+		msg += "\n\n(Öğretmen notu: sonuçlar kaydedildi → %s)" % Rapor.saved_where(csv)
 	await QuizPanel.message(self, "Ön Test", msg, ["Odaya geç"])
 	GameState.current_scene = HOME
 	SaveManager.save_game()
@@ -79,7 +79,8 @@ func _run_post() -> void:
 	GameState.posttest = res
 	SaveManager.save_game()
 	Rapor.export_csv()
-	Rapor.export_json()
+	if not Rapor.is_web():  # Web'de art arda iki indirme tarayıcı uyarısı açar; JSON düğmeyle indirilir.
+		Rapor.export_json()
 	_show_report()
 
 
@@ -133,8 +134,12 @@ func _show_report() -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(buttons)
-	for spec in [["CSV olarak kaydet", _save_csv], ["JSON olarak kaydet", _save_json],
-			["Klasörü aç", Rapor.open_folder], ["Odaya dön", func(): Gecis.git(HOME)]]:
+	var specs := [["CSV olarak kaydet", _save_csv], ["JSON olarak kaydet", _save_json],
+			["Klasörü aç", Rapor.open_folder], ["Odaya dön", func(): Gecis.git(HOME)]]
+	if Rapor.is_web():
+		# Tarayıcıda klasör açılamaz; dosyalar İndirilenler klasörüne iner.
+		specs = [["CSV indir", _save_csv], ["JSON indir", _save_json], ["Odaya dön", func(): Gecis.git(HOME)]]
+	for spec in specs:
 		var b := Button.new()
 		b.text = spec[0]
 		b.custom_minimum_size = Vector2(190, 46)
@@ -155,9 +160,9 @@ func _text(t: String, size: int, bold := false) -> Label:
 
 func _save_csv() -> void:
 	var p := Rapor.export_csv()
-	_status.text = ("Kaydedildi: " + p) if p != "" else "CSV dosyası yazılamadı."
+	_status.text = ("Kaydedildi: " + (Rapor.saved_where(p) if Rapor.is_web() else p)) if p != "" else "CSV dosyası yazılamadı."
 
 
 func _save_json() -> void:
 	var p := Rapor.export_json()
-	_status.text = ("Kaydedildi: " + p) if p != "" else "JSON dosyası yazılamadı."
+	_status.text = ("Kaydedildi: " + (Rapor.saved_where(p) if Rapor.is_web() else p)) if p != "" else "JSON dosyası yazılamadı."

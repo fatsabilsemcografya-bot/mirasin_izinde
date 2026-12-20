@@ -79,7 +79,7 @@ Kod değiştirmeden içerik değiştirmek için bu dosyaları Not Defteri veya V
 | `giris_noktalari.csv` | Her ülkenin havalimanı, sınır kapısı, garı, limanı: ad, enlem, boylam (**örnek**, 55 satır) |
 | `settings.json` | Başlangıç parası, seçilebilecek ülkeler (`enabled_countries`), takvim yılı, gezi süreleri, bavul ve dolap ızgara boyutu, ağırlık sınırı, harita renkleri |
 | `texts.json` | Oyundaki uzun metinler (ipuçları, bavul sonucu, yarım küre uyarısı…) |
-| `world_countries.geojson` | Ülke sınırları (Natural Earth 1:50m, kamu malı). Ülke adları Türkçe. |
+| `world_countries.geojson` | Ülke sınırları (Natural Earth 1:10m, yaklaşık 1 km sadeleştirme, kamu malı). Ülke adları Türkçe. |
 | `continents.json` | Kıta adları |
 | `miras_alanlari.csv` | **Miras listesi**: her satır bir miras alanı (ülke kodu, ad, şehir, **enlem/boylam**, tür, UNESCO yılı, kısa bilgi, fotoğraf ve lisansı). Excel'de açılır. Satır sırası = haritada açılma sırası. **Listede 126 alan bulunur.** `ogrenci_kaynagi` alanı Excel dosyasını, sayfasını ve satırını gösterir. |
 | `miras_sorulari.csv` | **Dedektif soruları**: her satır bir soru (`miras_id`, soru, doğru cevap, 1-3 yanlış şık, açıklama). Öğrenci listesinden eklenen her yeni durakta en az bir soru bulunur. |

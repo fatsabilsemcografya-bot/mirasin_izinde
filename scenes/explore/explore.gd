@@ -1859,7 +1859,11 @@ func _station_spot(anchor: Vector3, ref: int) -> Vector3:
 			p.y = LAND_H
 			if not _on_land_poly(p):
 				continue
+			# Peron, bilet gişesi ve tabela da karada kalsın (kıyıda suya taşmasın).
 			var ok := true
+			for k in 8:
+				if not _on_land_poly(p + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 8.0) * 11.0):
+					ok = false
 			for sp in _site_pos:
 				if Vector2(p.x - sp.x, p.z - sp.z).length() < 22.0:
 					ok = false

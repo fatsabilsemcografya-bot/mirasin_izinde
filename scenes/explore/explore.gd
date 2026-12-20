@@ -120,7 +120,7 @@ func _ready() -> void:
 	var country_id := GameState.country_id
 	title_label.text = ContentDB.text("heritage_title", {"ulke": ContentDB.country_name(country_id)})
 	_sites = ContentDB.sites_for_country(country_id)
-	_entry = ContentDB.entry_point(country_id, str(GameState.transport.get("vehicle_id", "ucak")))
+	_entry = ContentDB.arrival_entry(country_id)
 
 	JournalTheme.apply_explore(self)
 	Dokular.enabled = bool(_rule("realistic_textures", true))
@@ -163,6 +163,7 @@ func _ready() -> void:
 	_build_entry()
 	_build_paths()
 	_build_beacon()
+	_build_playgrounds()
 	_build_coins()
 	_build_surprises()
 
@@ -260,6 +261,9 @@ func _map_pins() -> Array:
 			state = "kilitli"
 		pins.append({"lonlat": _lonlat(_sites[i]), "number": i + 1, "state": state})
 	pins.append({"lonlat": _entry["lonlat"], "number": 0, "state": "giris"})
+	for pg in _playgrounds:
+		var played := GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", "")))
+		pins.append({"lonlat": world.to_lonlat(pg["pos"]), "number": 0, "state": "oyunbitti" if played else "oyun"})
 	return pins
 
 
@@ -378,6 +382,13 @@ func _update_big_map() -> void:
 		row.text = "%d. %s%s" % [i + 1, _short(_sites[i]), "  ✓" if completed else ""]
 		_style_row(row, state)
 		row.pressed.connect(func(): _pin_site(i); _update_big_map())
+		_big_legend.add_child(row)
+	for pg in _playgrounds:
+		var row := Label.new()
+		var played := GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", "")))
+		row.text = "Ç  Çocuk oyunu: %s%s" % [pg["game"].get("ad", ""), "  ✓" if played else ""]
+		row.add_theme_font_size_override("font_size", 15)
+		row.add_theme_color_override("font_color", Color("#6d3f74"))
 		_big_legend.add_child(row)
 
 
@@ -834,6 +845,8 @@ func _hide_spots(count: int, seed_text: String, min_gap_m: float) -> Array[Vecto
 	var out: Array[Vector3] = []
 	var anchors: Array[Vector3] = [_entry_pos]
 	anchors.append_array(_site_pos)
+	for pg in _playgrounds:
+		anchors.append(pg["pos"])
 	var tries := 0
 	while out.size() < count and tries < count * 60:
 		tries += 1
@@ -988,7 +1001,9 @@ func _ask_surprise(q: Dictionary) -> void:
 	box.visible = false   # kutu kameraya çok yakın; soru sırasında gizle
 	var asker := {}
 	await _say(asker, "Sürpriz soru! Doğru bilirsen ek puan ve gezi parası kazanırsın.")
-	var correct := await _ask_questions([q["q"]], asker)
+	var fresh := ContentDB.pick(_surprise_pool(), 1)
+	var question: Dictionary = fresh[0] if not fresh.is_empty() else q["q"]
+	var correct := await _ask_questions([question], asker, "surpriz")
 	if correct > 0:
 		q["done"] = true
 		(q["node"] as Node3D).visible = false
@@ -1005,6 +1020,169 @@ func _ask_surprise(q: Dictionary) -> void:
 		box.visible = true
 		q["cool"] = 6.0   # hemen yeniden açılmasın; biraz uzaklaşıp yeniden deneyebilir
 		await _say(asker, "Olsun! Soru işareti burada kalıyor; alanları gezdikten sonra yeniden dene.")
+	_end_dialogue()
+
+
+# --- Çocuk oyunları -------------------------------------------------------------
+# Miras alanları arasındaki yolların kenarına o ülkenin geleneksel çocuk oyunları yerleşir
+# (data/cocuk_oyunlari.csv). Gezgin oyun alanına gidip E'ye basınca oyun açılır (scripts/cocuk_oyunu.gd).
+
+var _playgrounds: Array[Dictionary] = []
+
+
+func _build_playgrounds() -> void:
+	var games := ContentDB.games_for_country(GameState.country_id)
+	if games.is_empty():
+		return
+	var pts: Array[Vector3] = [_entry_pos]
+	for i in _site_pos.size():
+		pts.append(_site_pos[i] + _site_front[i] * 17.0)
+	# Önce alanlar arası yollar (1-2, 2-3...), sonra girişten ilk alana giden yol.
+	var segments: Array = []
+	for k in range(1, pts.size() - 1):
+		segments.append([pts[k], pts[k + 1]])
+	if pts.size() >= 2:
+		segments.append([pts[0], pts[1]])
+	var gi := 0
+	var used: Array[Vector3] = []
+	for seg in segments:
+		if gi >= games.size():
+			break
+		var spot := _playground_spot(seg[0], seg[1], used)
+		if spot == Vector3.INF:
+			continue
+		_add_playground(games[gi], spot, seg[0], seg[1])
+		used.append(spot)
+		gi += 1
+	# Yol yetmezse (ör. tek alanlı ülke) girişin ve alanların çevresine.
+	if gi < games.size():
+		var extra := _hide_spots(games.size() - gi, "cocuk_oyunu", 30.0)
+		for p in extra:
+			if gi >= games.size():
+				break
+			_add_playground(games[gi], p, p + Vector3(0, 0, 1), p)
+			gi += 1
+
+
+func _playground_spot(a: Vector3, b: Vector3, used: Array[Vector3]) -> Vector3:
+	var dir := (b - a)
+	dir.y = 0
+	if dir.length() < 30.0:
+		return Vector3.INF
+	var side := dir.normalized().cross(Vector3.UP)
+	for t in [0.5, 0.35, 0.65, 0.25, 0.75]:
+		for off in [11.0, -11.0, 15.0, -15.0]:
+			var p: Vector3 = a.lerp(b, t) + side * off
+			p.y = LAND_H
+			if not _on_land_poly(p):
+				continue
+			var ok := true
+			for sp in _site_pos:
+				if Vector2(p.x - sp.x, p.z - sp.z).length() < 26.0:
+					ok = false
+			if Vector2(p.x - _entry_pos.x, p.z - _entry_pos.z).length() < 26.0:
+				ok = false
+			for u in used:
+				if u.distance_to(p) < 24.0:
+					ok = false
+			if ok:
+				return p
+	return Vector3.INF
+
+
+func _add_playground(game: Dictionary, pos: Vector3, a: Vector3, b: Vector3) -> void:
+	# Oyun alanının girişi yola baksın.
+	var mid := a.lerp(b, 0.5)
+	var front := Vector3(mid.x - pos.x, 0, mid.z - pos.z)
+	if front.length() < 0.5:
+		front = Vector3.BACK
+	var node := OyunAlani.build(game, front.normalized())
+	node.position = Vector3(pos.x, LAND_H, pos.z)
+	world.add_child(node)
+	# Oynayan çocuklar
+	var kids := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(game.get("id", "")))
+	for k in 2:
+		var kid := Chibi3D.new()
+		world.add_child(kid)
+		kid.setup({"skin": Color(0.55, 0.38, 0.25).lerp(Color(0.92, 0.75, 0.6), rng.randf()),
+			"hair": Color(0.1, 0.07, 0.05).lerp(Color(0.5, 0.33, 0.15), rng.randf()),
+			"outfit": Color.from_hsv(rng.randf(), 0.55, 0.75)})
+		kid.scale = Vector3.ONE * 0.72
+		var ang := node.rotation.y + (1.0 if k == 0 else -1.0) * 1.1
+		kid.position = node.position + Vector3(sin(ang), 0, cos(ang)) * 4.2
+		kid.face(node.position - kid.position)
+		kids.append(kid)
+	var title := Label3D.new()
+	title.text = "Çocuk oyunu: %s" % str(game.get("ad", ""))
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	title.fixed_size = true
+	title.pixel_size = 0.0006
+	title.font_size = 40
+	title.outline_size = 12
+	title.font = JournalTheme.font("Bold")
+	title.modulate = Color(1.0, 0.9, 0.55)
+	title.outline_modulate = Color(0.25, 0.13, 0.05)
+	title.position = node.position + Vector3(0, 7.5, 0)
+	title.no_depth_test = true
+	title.render_priority = 9
+	title.outline_render_priority = 8
+	title.hide()
+	world.add_child(title)
+	_playgrounds.append({"game": game, "pos": node.position, "node": node, "kids": kids, "title": title})
+
+
+func _playground_nearby(dist := 9.0) -> int:
+	if body == null:
+		return -1
+	var me := body.position
+	var best := -1
+	var best_d := dist
+	for i in _playgrounds.size():
+		var p: Vector3 = _playgrounds[i]["pos"]
+		var d := Vector2(me.x - p.x, me.z - p.z).length()
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+func _update_playgrounds() -> void:
+	if body == null:
+		return
+	var me := body.position
+	for pg in _playgrounds:
+		var p: Vector3 = pg["pos"]
+		var d := Vector2(me.x - p.x, me.z - p.z).length()
+		(pg["title"] as Label3D).visible = d > 14.0 and d < 140.0
+		if d < 30.0:
+			for kid in pg["kids"]:
+				(kid as Chibi3D).face(me - (kid as Node3D).position)
+
+
+func _play_children_game(i: int) -> void:
+	var pg: Dictionary = _playgrounds[i]
+	var game: Dictionary = pg["game"]
+	var id := str(game.get("id", ""))
+	_begin_talk()
+	var score := await CocukOyunu.run(self, game)
+	if score >= 0:
+		var best := int(GameState.game_scores.get(id, -1))
+		var key := "oyun:%s" % id
+		if score > best:
+			GameState.game_scores[id] = score
+		if score >= 40 and not GameState.is_site_completed(key):
+			var pts := roundi(float(game.get("puan", 20)) * score / 100.0)
+			var money := roundi(float(game.get("para", 30)) * score / 100.0)
+			GameState.add_score(str(ContentDB.heritage_rule("score_key")), pts)
+			GameState.add_money(money)
+			GameState.complete_site(key)
+			_show_toast("+%d puan  ·  +%d %s" % [pts, money, ContentDB.setting("currency")])
+		elif score < 40 and not GameState.is_site_completed(key):
+			_show_toast("Puan kazanmak için en az 40 gerekli. Yeniden dene!")
+		SaveManager.save_game()
+		_refresh()
 	_end_dialogue()
 
 
@@ -1056,6 +1234,7 @@ func _process(_delta: float) -> void:
 		_guide.face(me - _guide_pos)
 	_update_target()
 	_update_pickups(_delta)
+	_update_playgrounds()
 	for i in _names.size():   # uzaktan ad: sadece hedef ve orta uzaklıktaki alanlar
 		var d := Vector2(me.x - _site_pos[i].x, me.z - _site_pos[i].z).length()
 		_names[i].visible = i == _target_kind or (d > 45.0 and d < 260.0)
@@ -1131,6 +1310,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if event.is_action_pressed("konus"):
+		var pg := _playground_nearby()
+		if pg >= 0 and _nearby() == -2:
+			get_viewport().set_input_as_handled()
+			_play_children_game(pg)
+			return
 		var near_stall := _stall_nearby()
 		if not near_stall.is_empty():
 			get_viewport().set_input_as_handled()
@@ -1454,6 +1638,11 @@ func _update_hint() -> void:
 			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[n]), _unlock_hint(n)]
 	else:
 		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • M: harita • B: sırt çantası • Esc: menü"
+	var pg := _playground_nearby()
+	if pg >= 0 and n == -2:
+		var g: Dictionary = _playgrounds[pg]["game"]
+		var best := int(GameState.game_scores.get(str(g.get("id", "")), -1))
+		hint_label.text = "E: Çocuk oyunu oyna: %s%s" % [g.get("ad", ""), ("  (en iyi puanın %d)" % best) if best >= 0 else ""]
 	var near_stall := _stall_nearby()
 	if not near_stall.is_empty():
 		hint_label.text = "E veya tıkla: %s" % ("Yöresel yemek büfesine bak" if near_stall["food"] else "Hediyelik eşya dükkânına bak")
@@ -1551,6 +1740,12 @@ func _refresh() -> void:
 			if q["done"]:
 				asked += 1
 		progress_label.text += "\nGezi parası: %d / %d   •   Sürpriz soru: %d / %d" % [got, _coins.size(), asked, _surprises.size()]
+	if not _playgrounds.is_empty():
+		var played := 0
+		for pg in _playgrounds:
+			if GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", ""))):
+				played += 1
+		progress_label.text += "\nÇocuk oyunları: %d / %d" % [played, _playgrounds.size()]
 
 
 ## Durak listesinin satırları: parşömen tablo satırı gibi; hedef altın, çözülen yeşil, kilitli soluk.
@@ -1622,6 +1817,7 @@ func _talk_guide() -> void:
 			await _say({}, ContentDB.text("heritage_empty", {"ulke": country}))
 		else:
 			await _say({}, "%s, bu ülkedeki bütün miras duraklarını tamamladın!" % traveler)
+			await _offer_gate()
 		_end_dialogue()
 		return
 	await _say({}, "Merhaba %s! %s ülkesine hoş geldin. Ben %s, bu yolculukta sana rehberlik edeceğim." % [traveler, country, _guide_name])
@@ -1637,7 +1833,7 @@ func _talk_guide() -> void:
 			await _say({}, "Miras alanlarını gezmeden önce seni biriyle tanıştırayım: %s." % asker["ad"])
 			await _say(asker, str(asker.get("oyku", asker.get("tanitim", ""))) if str(asker.get("oyku", "")) != "" else str(asker.get("tanitim", "")))
 		await _say(asker, "Bakalım %s hakkında neler biliyorsun." % country)
-		var correct := await _ask_questions(questions, asker)
+		var correct := await _ask_questions(questions, asker, "ulke")
 		passed = float(correct) / questions.size() >= float(ContentDB.heritage_rule("pass_ratio"))
 		if passed:
 			await _reward(correct, asker)
@@ -1673,7 +1869,7 @@ func _talk_site(i: int) -> void:
 			await _say(who, sentence)
 		if str(site.get("unesco_yili", "")) != "":
 			await _say(who, "Bu alan %s yılında UNESCO Dünya Mirası Listesi'ne girdi." % site["unesco_yili"])
-	var questions := ContentDB.questions_for_site(id)
+	var questions := ContentDB.site_quiz(id)
 	if done:
 		if questions.is_empty():
 			_end_dialogue()
@@ -1688,7 +1884,7 @@ func _talk_site(i: int) -> void:
 		_end_dialogue()
 		return
 	await _say(who, "Şimdi dedektiflik zamanı! Anlattıklarımı dinledin mi, bakalım.")
-	var correct := await _ask_questions(questions, who)
+	var correct := await _ask_questions(questions, who, "miras:" + id)
 	var passed := float(correct) / questions.size() >= float(ContentDB.heritage_rule("pass_ratio"))
 	if passed:
 		await _say(who, "%d sorudan %d tanesini bildin. %s çözüldü!" % [questions.size(), correct, name])
@@ -1699,6 +1895,7 @@ func _talk_site(i: int) -> void:
 				await _say({}, "Sıradaki durağımız: %s. Işık sütunu artık orada; T tuşuyla da gidebilirsin." % _short(_sites[i + 1]))
 			else:
 				await _say({}, ContentDB.text("heritage_all_done", {"ulke": ContentDB.country_name(GameState.country_id)}))
+				await _offer_gate()
 	else:
 		await _say(who, "%d sorudan %d tanesini bildin. %s" % [questions.size(), correct, ContentDB.text("heritage_retry")])
 	_end_dialogue()
@@ -1725,16 +1922,19 @@ func _set_speaker(who: Dictionary) -> void:
 		dialogue.set_look(ContentDB.person_look(who), ContentDB.person_image(who))
 
 
-func _ask_questions(questions: Array, who: Dictionary = {}) -> int:
+func _ask_questions(questions: Array, who: Dictionary = {}, context := "oyun") -> int:
 	var list := questions.duplicate()
 	list.shuffle()
 	var correct := 0
 	for q in list:
 		var options: Array = [q["dogru_cevap"]] + q["yanlislar"]
 		options.shuffle()
+		var started := Time.get_ticks_msec()
 		var pick := await _ask(who, str(q["soru"]), options)
 		var explain := str(q["aciklama"])
-		if str(options[pick]) == str(q["dogru_cevap"]):
+		var ok := str(options[pick]) == str(q["dogru_cevap"])
+		GameState.record_answer(q, str(options[pick]), ok, context, Time.get_ticks_msec() - started)
+		if ok:
 			correct += 1
 			await _say(who, "Doğru! " + explain)
 		else:
@@ -1795,6 +1995,21 @@ func _show_photo(site: Dictionary) -> void:
 	if src != "":
 		credit_label.text += "\nBilgi kaynağı: " + src
 	photo_card.show()
+
+
+## Bütün alanlar bitince (veya odaya dönmeden önce) bölüm sonu sorularını önerir.
+func _offer_gate() -> void:
+	var c := GameState.country_id
+	if GameState.gates_passed.has(c):
+		return
+	var pick := await _ask({}, "Yeni bir ülkeye gitmeden önce bu ülkenin bölüm sonu sorularını çözmelisin. Şimdi çözmek ister misin?", ["Evet, şimdi çözeyim", "Daha sonra (odada da çözebilirim)"])
+	if pick != 0:
+		return
+	dialogue.close()
+	var ok := await BolumSonu.run(self, c)
+	if not ok:
+		await Hud.alert("Bu kez yeterli doğru yapamadın. Alanları tekrar gezip bilgileri oku; odaya dönünce ya da rehberle konuşunca yeniden deneyebilirsin. Sorular her seferinde değişir.", "Bölüm sonu", "bilgi")
+	_refresh()
 
 
 func _on_room_pressed() -> void:

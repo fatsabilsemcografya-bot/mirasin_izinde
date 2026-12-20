@@ -14,6 +14,11 @@ class_name Landmarks
 extends RefCounted
 
 static var _regional_models := preload("res://scripts/landmark_regions.gd").new()
+## Öğrenci listesindeki alanların alana özgü modelleri (Faz 5, 2026-12-20).
+static var _site_models: Array = [
+	load("res://scripts/landmark_sites_avrupa.gd").new(),
+	load("res://scripts/landmark_sites_afrika_asya.gd").new(),
+]
 
 static var _mats: Dictionary = {}
 
@@ -36,7 +41,7 @@ const YAPRAK := Color(0.22, 0.45, 0.22)
 
 
 static func has_model(id: String) -> bool:
-	return Landmarks.new().has_method("_m_" + id) or _regional_models.has_method("build_" + id)
+	return Landmarks.new().has_method("_m_" + id) or _regional_models.has_method("build_" + id) or _site_model(id) != null
 
 
 static func build(id: String, profile := "") -> Node3D:
@@ -48,11 +53,20 @@ static func build(id: String, profile := "") -> Node3D:
 			b.call("_d_" + id)
 	elif _regional_models.has_method("build_" + id):
 		_regional_models.call("build_" + id, b)
+	elif _site_model(id) != null:
+		_site_model(id).call("build_" + id, b)
 	elif profile != "":
 		preload("res://scripts/heritage_profiles.gd").build(b, profile, id)
 	else:
 		b._m_genel()
 	return b.root
+
+
+static func _site_model(id: String) -> Object:
+	for m in _site_models:
+		if m != null and m.has_method("build_" + id):
+			return m
+	return null
 
 
 static func build_entry(kind: String, vehicle_id := "") -> Node3D:

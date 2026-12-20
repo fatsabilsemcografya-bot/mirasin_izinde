@@ -277,10 +277,10 @@ func _on_hint_pressed() -> void:
 	if GameState.country_id == "":
 		Hud.alert("İpucunu görebilmek için önce odadaki dünya haritasından gideceğin ülkeyi seç.", "Ülke seçilmedi", "bilgi")
 		return
-	var lat := ContentDB.country_latitude(GameState.country_id)
-	_say_packing("İpucu: %s ekvatorun %s yarım küresinde (yaklaşık %d° %s enlemi)." % [
-		ContentDB.country_name(GameState.country_id), Season.hemisphere_name(lat),
-		absi(roundi(lat)), "kuzey" if lat >= 0 else "güney"])
+	var label: Vector2 = ContentDB.get_country(GameState.country_id).get("label", Vector2.ZERO)
+	_say_packing("İpucu: %s, ekvatorun %s yarım küresinde (yaklaşık %d° %s enlemi, %d° %s boylamı). Mevsimleri ekvatorun hangi tarafında olduğu belirler; doğu ya da batıda olmak mevsimi değiştirmez." % [
+		ContentDB.country_name(GameState.country_id), Season.hemisphere_name(label.y),
+		absi(roundi(label.y)), Season.hemisphere_name(label.y), absi(roundi(label.x)), Season.east_west_name(label.x)])
 
 
 func _on_travel_pressed() -> void:
@@ -316,6 +316,11 @@ func _show_result(result: Dictionary) -> void:
 		lines.append("")
 		lines.append("[color=#e65100]" + ContentDB.text("hemisphere_warning", {
 			"ulke": country, "yon": Season.hemisphere_name(result["latitude"])}) + "[/color]")
+	elif result.get("season_error", false) and not result.get("different_hemisphere", false) and result["season"] in ["kis", "ilkbahar", "yaz", "sonbahar"]:
+		lines.append("")
+		lines.append("[color=#e65100]" + ContentDB.text("season_same_side", {
+			"ulke": country, "yon": Season.hemisphere_name(result["latitude"]), "ay": GameState.month_name(),
+			"mevsim": season_name}) + "[/color]")
 	lines.append("")
 	lines.append("[b]Hazırlık puanı: %d[/b]" % result["points"])
 	result_text.text = "\n".join(lines)

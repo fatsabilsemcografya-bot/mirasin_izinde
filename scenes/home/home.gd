@@ -28,8 +28,11 @@ func _ready() -> void:
 	JournalTheme.apply_tables(self)
 	Hud.show_bar(true, true)
 	hint_label.add_theme_stylebox_override("normal", JournalTheme.leather(16, 6))
-	# Bir yolculuk bittiyse odaya dönünce yeni yolculuk planlanır (para, puan ve bavul kalır).
-	if GameState.trip_state == "arrived":
+	_add_test_buttons()
+	# Bir yolculuk bittiyse odaya dönünce önce bölüm sonu soruları, sonra yeni yolculuk planı.
+	if GameState.gate_pending != "":
+		_gate_then_reset.call_deferred()
+	elif GameState.trip_state == "arrived":
 		GameState.reset_trip()
 
 	$Hotspots/WallMap.pressed.connect(_open_atlas)
@@ -52,7 +55,67 @@ func _ready() -> void:
 	hint_label.text = ContentDB.text("room_hint")
 
 
+## Son test ve sonuç düğmeleri (plan panelinin altında).
+func _add_test_buttons() -> void:
+	var box := $PlanPanel/Margin/Box
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	box.add_child(row)
+	var post := Button.new()
+	post.text = "Son test"
+	post.tooltip_text = "Oyunda ulaştığın konulardan son testi çöz ve ön testle karşılaştır."
+	post.pressed.connect(_open_test.bind("son"))
+	row.add_child(post)
+	var rep := Button.new()
+	rep.text = "Sonuçlar"
+	rep.tooltip_text = "Ön test / son test sonuçlarını gör ve CSV-JSON olarak dışa aktar."
+	rep.pressed.connect(_open_test.bind("rapor"))
+	row.add_child(rep)
+	if not GameState.has_pretest():
+		var pre := Button.new()
+		pre.text = "Ön test"
+		pre.pressed.connect(_open_test.bind("on"))
+		row.add_child(pre)
+
+
+func _open_test(mode: String) -> void:
+	if mode == "son" and GameState.gates_passed.is_empty() and GameState.visited_sites.is_empty():
+		Hud.alert("Son test, oyunda gezdiğin yerlerin konularından hazırlanır. Önce en az bir ülkeye gidip miras alanlarını keşfet.", "Son test için erken", "bilgi")
+		return
+	if mode == "son" and not GameState.posttest.is_empty():
+		var again := await QuizPanel.message(self, "Son test", "Son testi daha önce çözdün. Yeniden çözersen yeni sonuç eskisinin yerine geçer (eski sonuç dışa aktarılan dosyalarda kalır).", ["Sonuçları göster", "Yeniden çöz"])
+		if again == 0:
+			mode = "rapor"
+	get_tree().set_meta("test_mode", mode)
+	_go_to("res://scenes/test/test.tscn")
+
+
+## Bir ülkeden dönünce: bölüm sonu soruları geçilmeden yeni ülke seçilemez.
+func _gate_then_reset() -> void:
+	var c := GameState.gate_pending
+	while GameState.gate_pending == c and c != "":
+		var ok := await BolumSonu.run(self, c)
+		if ok:
+			break
+		var pick := await QuizPanel.message(self, "Bölüm sonu",
+			"Yeni bir ülkeye gidebilmek için bu soruları geçmen gerekiyor. Sorular her denemede değişir.",
+			["Tekrar dene", "%s ülkesine geri dön ve alanları yeniden gez" % ContentDB.country_name(c)])
+		if pick == 1:
+			GameState.country_id = c
+			GameState.trip_state = "arrived"
+			SaveManager.save_game()
+			_go_to("res://scenes/explore/explore.tscn")
+			return
+	GameState.reset_trip()
+	SaveManager.save_game()
+	wall_map.selected_id = ""
+	_update_plan()
+
+
 func _open_atlas() -> void:
+	if GameState.gate_pending != "":
+		Hud.alert("Önce %s bölüm sonu sorularını tamamla." % ContentDB.country_name(GameState.gate_pending), "Bölüm sonu", "kilit")
+		return
 	GameState.atlas_continent_id = GameState.continent_id
 	_go_to(map_scene)
 
@@ -85,6 +148,9 @@ func _on_spot_hover(spot: BaseButton, entered: bool) -> void:
 
 ## Kapı sadece ülke, tarih ve bavul hazırsa açılır; eksikleri oyuncuya söyler.
 func _on_door_pressed() -> void:
+	if GameState.gate_pending != "":
+		Hud.alert("Önce %s bölüm sonu sorularını tamamla." % ContentDB.country_name(GameState.gate_pending), "Bölüm sonu", "kilit")
+		return
 	var missing: PackedStringArray = []
 	if GameState.country_id == "":
 		missing.append("haritadan ülke seç")

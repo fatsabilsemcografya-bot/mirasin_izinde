@@ -110,7 +110,7 @@ func _ready() -> void:
 	var country := ContentDB.country_name(country_id)
 	title_label.text = ContentDB.text("heritage_title", {"ulke": country})
 	_sites = ContentDB.sites_for_country(country_id)
-	_entry = ContentDB.entry_point(country_id, str(GameState.transport.get("vehicle_id", "ucak")))
+	_entry = ContentDB.arrival_entry(country_id)
 	map.selected_id = country_id
 	map.show_selected_pin = false
 	player.use_player_colors()

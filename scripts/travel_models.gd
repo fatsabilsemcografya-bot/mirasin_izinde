@@ -98,6 +98,13 @@ static func _ferry(model: Node3D) -> void:
 	cylinder(model, 0.048, 1.04, Vector3(0, 3.01, 0.73), SILVER)
 	box(model, Vector3(0.96, 0.07, 0.13), Vector3(0, 3.31, 0.73), IVORY)
 	box(model, Vector3(0.54, 0.12, 0.24), Vector3(0, 1.16, 2.78), SILVER)
+	# Su hattındaki kırmızı boya (gerçek gemilerde yosun tutmaz boya) ve turuncu filikalar.
+	for side in [-1.0, 1.0]:
+		box(model, Vector3(0.05, 0.16, 5.6), Vector3(side * 1.16, 0.18, -0.4), RED)
+		box(model, Vector3(0.05, 0.06, 5.6), Vector3(side * 1.17, 0.36, -0.4), IVORY)
+		for i in 3:
+			box(model, Vector3(0.28, 0.2, 0.62), Vector3(side * 1.08, 2.05, -1.9 + i * 0.9), Color("#e8742c"))
+	cylinder(model, 0.06, 0.08, Vector3(0, 3.55, 0.73), Color("#fff6c8"))
 
 
 static func _plane(model: Node3D) -> void:
@@ -118,6 +125,13 @@ static func _plane(model: Node3D) -> void:
 			box(model, Vector3(0.03, 0.12, 0.15), Vector3(side * 0.54, 0.8, -2.11 + i * 0.35), GLASS)
 		box(model, Vector3(0.24, 0.13, 0.39), Vector3(side * 0.24, 1.01, 3.35), GLASS).rotation_degrees.y = side * 22
 	box(model, Vector3(0.12, 1.04, 0.92), Vector3(0, 1.38, -3.08), NAVY).rotation_degrees.x = -22
+	# Gövde boyunca renkli şerit, kuyrukta kırmızı bant, kanat uçlarında dikey kanatçık.
+	for side in [-1.0, 1.0]:
+		box(model, Vector3(0.03, 0.07, 5.6), Vector3(side * 0.55, 0.62, 0.0), NAVY)
+		box(model, Vector3(0.03, 0.04, 5.6), Vector3(side * 0.55, 0.53, 0.0), RED)
+		var tip := box(model, Vector3(0.05, 0.42, 0.34), Vector3(side * 3.42, 0.62, -0.88), NAVY)
+		tip.rotation_degrees.y = side * 24.0
+	box(model, Vector3(0.13, 0.26, 0.7), Vector3(0, 1.62, -3.2), RED).rotation_degrees.x = -22
 
 
 static func _rail(model: Node3D, express: bool) -> void:
@@ -140,6 +154,12 @@ static func _rail(model: Node3D, express: bool) -> void:
 				cylinder(car, 0.24, 0.17, Vector3(side * 0.48, 0.28, z), RUBBER).rotation_degrees.z = 90
 		box(car, Vector3(0.79, 0.25, 0.07), Vector3(0, 1.17, 1.78), GLASS).rotation_degrees.x = -38 if express else -12
 		box(car, Vector3(0.65, 0.09, 0.18), Vector3(0, 0.65, 1.91), BRASS)
+		# Elektrikli tren: çatıda pantograf (akım alıcı) ve çatı şeridi.
+		box(car, Vector3(0.5, 0.05, 3.4), Vector3(0, 1.4, -0.04), SILVER)
+		if i == 0:
+			var arm := box(car, Vector3(0.06, 0.06, 0.9), Vector3(0, 1.62, -0.3), RUBBER)
+			arm.rotation_degrees.x = 28
+			box(car, Vector3(0.9, 0.05, 0.08), Vector3(0, 1.82, 0.08), RUBBER)
 
 
 static func _coach(model: Node3D) -> void:
@@ -157,3 +177,8 @@ static func _coach(model: Node3D) -> void:
 			cylinder(model, 0.21, 0.033, Vector3(side * 0.91, 0.43, z), SILVER).rotation_degrees.z = 90
 		box(model, Vector3(0.23, 0.13, 0.06), Vector3(side * 0.61, 0.66, 3.61), BRASS)
 	box(model, Vector3(1.42, 0.47, 0.10), Vector3(0, 1.39, 3.51), GLASS).rotation_degrees.x = -10
+	# Çatıda klima, önde yön tabelası ve dikiz aynaları.
+	box(model, Vector3(1.2, 0.18, 1.6), Vector3(0, 1.88, -1.6), SILVER)
+	box(model, Vector3(1.1, 0.14, 0.06), Vector3(0, 1.72, 3.56), Color("#f2b33d"))
+	for side in [-1.0, 1.0]:
+		box(model, Vector3(0.06, 0.3, 0.1), Vector3(side * 1.25, 1.35, 3.45), RUBBER)

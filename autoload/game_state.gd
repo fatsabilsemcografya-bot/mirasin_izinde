@@ -46,7 +46,7 @@ var wardrobe_layout: Array = []
 ## Son bavul kontrolünün sonucu (Season.evaluate_packing döndürür). Bavul değişince silinir.
 var packing: Dictionary = {}
 
-## Ulaşım adımı: {"question_id", "order", "ratio", "vehicle_id"}.
+## Ulaşım adımı: {"question_id", "order", "ratio", "vehicle_id" (son araç), "route_id", "vehicles", "days", "km", "arrival"}.
 var transport: Dictionary = {}
 
 ## "planning" (hazırlanıyor) veya "arrived" (vardı).
@@ -60,6 +60,22 @@ var market_log: Array = []
 
 ## Daha önce sorulan sorular (aynı soru üst üste gelmesin).
 var asked_questions: Array = []
+
+## Öğrencinin sınıfı (5-8; ön test başında seçilir, 0 = bilinmiyor). Genel sorular buna göre seçilir.
+var grade: int = 0
+## Soru istatistikleri: soru id → {"seen": kaç kez soruldu, "correct": kaç kez doğru, "kod": kazanım kodu}.
+## Seçici, hiç sorulmamış ve yanlış bilinen soruları öne alır; böylece aynı sorular art arda gelmez.
+var question_stats: Dictionary = {}
+## Araştırma kaydı: oyunda cevaplanan her soru {"zaman", "baglam", "id", "kod", "secilen", "dogru_mu", "sure_ms"}.
+var answer_log: Array = []
+## Bölüm sonu sorularını geçilen ülkeler (sırayla) ve geçilmesi beklenen ülke.
+var gates_passed: Array = []
+## Geleneksel çocuk oyunlarında en iyi puanlar: {oyun_id: 0..100}.
+var game_scores: Dictionary = {}
+var gate_pending: String = ""
+## Ön test ve son test sonuçları: {"tarih", "maddeler": [{"id", "kod", "secilen", "dogru_cevap", "dogru_mu", "sure_ms"}], "dogru", "toplam"}.
+var pretest: Dictionary = {}
+var posttest: Dictionary = {}
 
 var money: int = 0
 var scores: Dictionary = {}
@@ -79,6 +95,14 @@ func reset() -> void:
 	money = int(ContentDB.setting("start_money"))
 	scores = {"hazirlik": 0, "planlama": 0, "bilgi": 0, "koruma": 0}
 	asked_questions = []
+	grade = 0
+	question_stats = {}
+	answer_log = []
+	gates_passed = []
+	game_scores = {}
+	gate_pending = ""
+	pretest = {}
+	posttest = {}
 	visited_sites = []
 	completed_sites = []
 	market_log = []
@@ -173,6 +197,14 @@ func to_dict() -> Dictionary:
 		"transport": transport,
 		"trip_state": trip_state,
 		"asked_questions": asked_questions,
+		"grade": grade,
+		"question_stats": question_stats,
+		"answer_log": answer_log,
+		"gates_passed": gates_passed,
+		"game_scores": game_scores,
+		"gate_pending": gate_pending,
+		"pretest": pretest,
+		"posttest": posttest,
 		"visited_sites": visited_sites,
 		"completed_sites": completed_sites,
 		"market_log": market_log,
@@ -200,6 +232,14 @@ func from_dict(data: Dictionary) -> void:
 	transport = data.get("transport", transport)
 	trip_state = str(data.get("trip_state", trip_state))
 	asked_questions = data.get("asked_questions", asked_questions)
+	grade = int(data.get("grade", 0))
+	question_stats = data.get("question_stats", {})
+	answer_log = data.get("answer_log", [])
+	gates_passed = data.get("gates_passed", [])
+	game_scores = data.get("game_scores", {})
+	gate_pending = str(data.get("gate_pending", ""))
+	pretest = data.get("pretest", {})
+	posttest = data.get("posttest", {})
 	visited_sites = data.get("visited_sites", visited_sites)
 	completed_sites = data.get("completed_sites", completed_sites)
 	market_log = data.get("market_log", [])
@@ -234,3 +274,50 @@ func buy_market_item(id: String, cost: int) -> bool:
 	market_log.append(id)
 	add_money(-cost)
 	return true
+
+
+## Cevaplanan bir soruyu kaydeder (soru seçici ve araştırma raporu için).
+## context: "ulke", "miras:<id>", "surpriz", "bolum_sonu:<ülke>", "on_test", "son_test".
+func record_answer(q: Dictionary, chosen: String, correct: bool, context: String, ms: int = 0) -> void:
+	var id := str(q.get("id", ""))
+	if id == "":
+		return
+	var st: Dictionary = question_stats.get(id, {"seen": 0, "correct": 0, "kod": str(q.get("kazanim_kodu", ""))})
+	if not context in ["on_test", "son_test"]:
+		st["seen"] = int(st["seen"]) + 1
+		if correct:
+			st["correct"] = int(st["correct"]) + 1
+		question_stats[id] = st
+	answer_log.append({
+		"zaman": Time.get_datetime_string_from_system(false, true),
+		"baglam": context,
+		"id": id,
+		"kod": str(q.get("kazanim_kodu", "")),
+		"secilen": chosen,
+		"dogru_mu": correct,
+		"sure_ms": ms,
+	})
+
+
+func pretest_ids() -> Array:
+	var out: Array = []
+	for item in pretest.get("maddeler", []):
+		out.append(str(item["id"]))
+	return out
+
+
+func has_pretest() -> bool:
+	return not pretest.is_empty()
+
+
+## Bir ülkeye varınca çağrılır: o ülkeden ayrılmadan önce bölüm sonu soruları beklenir.
+func arrive_in(country: String) -> void:
+	if country != "" and not gates_passed.has(country):
+		gate_pending = country
+
+
+func pass_gate(country: String) -> void:
+	if country != "" and not gates_passed.has(country):
+		gates_passed.append(country)
+	if gate_pending == country:
+		gate_pending = ""

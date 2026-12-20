@@ -100,6 +100,7 @@ func _finish() -> void:
 		_route_tween.kill()
 	_progress = 1.0
 	GameState.trip_state = "arrived"
+	GameState.arrive_in(GameState.country_id)
 	status_label.text = ContentDB.text("travel_arrived", {"ulke": ContentDB.country_name(GameState.country_id)})
 	$SkipButton.hide()
 	SaveManager.save_game()

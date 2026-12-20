@@ -988,7 +988,9 @@ func _ask_surprise(q: Dictionary) -> void:
 	box.visible = false   # kutu kameraya çok yakın; soru sırasında gizle
 	var asker := {}
 	await _say(asker, "Sürpriz soru! Doğru bilirsen ek puan ve gezi parası kazanırsın.")
-	var correct := await _ask_questions([q["q"]], asker)
+	var fresh := ContentDB.pick(_surprise_pool(), 1)
+	var question: Dictionary = fresh[0] if not fresh.is_empty() else q["q"]
+	var correct := await _ask_questions([question], asker, "surpriz")
 	if correct > 0:
 		q["done"] = true
 		(q["node"] as Node3D).visible = false
@@ -1622,6 +1624,7 @@ func _talk_guide() -> void:
 			await _say({}, ContentDB.text("heritage_empty", {"ulke": country}))
 		else:
 			await _say({}, "%s, bu ülkedeki bütün miras duraklarını tamamladın!" % traveler)
+			await _offer_gate()
 		_end_dialogue()
 		return
 	await _say({}, "Merhaba %s! %s ülkesine hoş geldin. Ben %s, bu yolculukta sana rehberlik edeceğim." % [traveler, country, _guide_name])
@@ -1637,7 +1640,7 @@ func _talk_guide() -> void:
 			await _say({}, "Miras alanlarını gezmeden önce seni biriyle tanıştırayım: %s." % asker["ad"])
 			await _say(asker, str(asker.get("oyku", asker.get("tanitim", ""))) if str(asker.get("oyku", "")) != "" else str(asker.get("tanitim", "")))
 		await _say(asker, "Bakalım %s hakkında neler biliyorsun." % country)
-		var correct := await _ask_questions(questions, asker)
+		var correct := await _ask_questions(questions, asker, "ulke")
 		passed = float(correct) / questions.size() >= float(ContentDB.heritage_rule("pass_ratio"))
 		if passed:
 			await _reward(correct, asker)
@@ -1673,7 +1676,7 @@ func _talk_site(i: int) -> void:
 			await _say(who, sentence)
 		if str(site.get("unesco_yili", "")) != "":
 			await _say(who, "Bu alan %s yılında UNESCO Dünya Mirası Listesi'ne girdi." % site["unesco_yili"])
-	var questions := ContentDB.questions_for_site(id)
+	var questions := ContentDB.site_quiz(id)
 	if done:
 		if questions.is_empty():
 			_end_dialogue()
@@ -1688,7 +1691,7 @@ func _talk_site(i: int) -> void:
 		_end_dialogue()
 		return
 	await _say(who, "Şimdi dedektiflik zamanı! Anlattıklarımı dinledin mi, bakalım.")
-	var correct := await _ask_questions(questions, who)
+	var correct := await _ask_questions(questions, who, "miras:" + id)
 	var passed := float(correct) / questions.size() >= float(ContentDB.heritage_rule("pass_ratio"))
 	if passed:
 		await _say(who, "%d sorudan %d tanesini bildin. %s çözüldü!" % [questions.size(), correct, name])
@@ -1699,6 +1702,7 @@ func _talk_site(i: int) -> void:
 				await _say({}, "Sıradaki durağımız: %s. Işık sütunu artık orada; T tuşuyla da gidebilirsin." % _short(_sites[i + 1]))
 			else:
 				await _say({}, ContentDB.text("heritage_all_done", {"ulke": ContentDB.country_name(GameState.country_id)}))
+				await _offer_gate()
 	else:
 		await _say(who, "%d sorudan %d tanesini bildin. %s" % [questions.size(), correct, ContentDB.text("heritage_retry")])
 	_end_dialogue()
@@ -1725,16 +1729,19 @@ func _set_speaker(who: Dictionary) -> void:
 		dialogue.set_look(ContentDB.person_look(who), ContentDB.person_image(who))
 
 
-func _ask_questions(questions: Array, who: Dictionary = {}) -> int:
+func _ask_questions(questions: Array, who: Dictionary = {}, context := "oyun") -> int:
 	var list := questions.duplicate()
 	list.shuffle()
 	var correct := 0
 	for q in list:
 		var options: Array = [q["dogru_cevap"]] + q["yanlislar"]
 		options.shuffle()
+		var started := Time.get_ticks_msec()
 		var pick := await _ask(who, str(q["soru"]), options)
 		var explain := str(q["aciklama"])
-		if str(options[pick]) == str(q["dogru_cevap"]):
+		var ok := str(options[pick]) == str(q["dogru_cevap"])
+		GameState.record_answer(q, str(options[pick]), ok, context, Time.get_ticks_msec() - started)
+		if ok:
 			correct += 1
 			await _say(who, "Doğru! " + explain)
 		else:
@@ -1795,6 +1802,21 @@ func _show_photo(site: Dictionary) -> void:
 	if src != "":
 		credit_label.text += "\nBilgi kaynağı: " + src
 	photo_card.show()
+
+
+## Bütün alanlar bitince (veya odaya dönmeden önce) bölüm sonu sorularını önerir.
+func _offer_gate() -> void:
+	var c := GameState.country_id
+	if GameState.gates_passed.has(c):
+		return
+	var pick := await _ask({}, "Yeni bir ülkeye gitmeden önce bu ülkenin bölüm sonu sorularını çözmelisin. Şimdi çözmek ister misin?", ["Evet, şimdi çözeyim", "Daha sonra (odada da çözebilirim)"])
+	if pick != 0:
+		return
+	dialogue.close()
+	var ok := await BolumSonu.run(self, c)
+	if not ok:
+		await Hud.alert("Bu kez yeterli doğru yapamadın. Alanları tekrar gezip bilgileri oku; odaya dönünce ya da rehberle konuşunca yeniden deneyebilirsin. Sorular her seferinde değişir.", "Bölüm sonu", "bilgi")
+	_refresh()
 
 
 func _on_room_pressed() -> void:

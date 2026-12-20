@@ -1,103 +1,180 @@
-﻿ulke_kodu;soru;dogru_cevap;yanlis_1;yanlis_2;yanlis_3;aciklama;durum;kategori
-TUR;Türkiye'nin başkenti neresidir?;Ankara;İstanbul;İzmir;Bursa;Ankara, 1923'ten beri Türkiye'nin başkentidir.;ORNEK;genel
-TUR;Temmuz ayında Türkiye'de hangi mevsim yaşanır?;Yaz;Kış;İlkbahar;Sonbahar;"Türkiye kuzey yarım kürededir; Temmuz yaz ayıdır.";ORNEK;genel
-ITA;İtalya'nın başkenti neresidir?;Roma;Milano;Venedik;Napoli;Roma hem İtalya'nın başkenti hem de binlerce yıllık bir kenttir.;ORNEK;genel
-ITA;İtalya haritada neye benzetilir?;Çizmeye;Yaprağa;Balığa;Şapkaya;İtalya Yarımadası Akdeniz'e uzanan bir çizmeyi andırır.;ORNEK;genel
-GRC;Yunanistan'ın başkenti neresidir?;Atina;Selanik;Girit;Sparta;Atina, Akropolis'in de bulunduğu başkenttir.;ORNEK;genel
-GRC;Yunanistan hangi denizler arasındadır?;Ege ve İyon denizleri;Karadeniz ve Hazar;Kızıldeniz ve Arap Denizi;Baltık ve Kuzey Denizi;Yunanistan'ın doğusunda Ege, batısında İyon Denizi vardır.;ORNEK;genel
-FRA;Fransa'nın başkenti neresidir?;Paris;Lyon;Marsilya;Nice;Paris, Seine Nehri kıyısındaki başkenttir.;ORNEK;genel
-FRA;Fransa hangi kıtadadır?;Avrupa;Asya;Afrika;Kuzey Amerika;Fransa'nın ana toprakları Batı Avrupa'dadır.;ORNEK;genel
-EGY;Mısır'ın başkenti neresidir?;Kahire;İskenderiye;Luksor;Asvan;Kahire, Nil Nehri kıyısındaki başkenttir.;ORNEK;genel
-EGY;Mısır'dan geçen ünlü nehir hangisidir?;Nil;Amazon;Fırat;Tuna;Nil Nehri Mısır'dan geçerek Akdeniz'e dökülür.;ORNEK;genel
-JOR;Ürdün'ün başkenti neresidir?;Amman;Akabe;Petra;Şam;Amman Ürdün'ün başkentidir. Şam ise Suriye'nin başkentidir.;ORNEK;genel
-JOR;Ürdün'ün Kızıldeniz kıyısındaki tek liman kenti hangisidir?;Akabe;Amman;Beyrut;İskenderiye;Akabe, Ürdün'ün denize açılan kapısıdır.;ORNEK;genel
-IND;Hindistan'ın başkenti neresidir?;Yeni Delhi;Mumbai;Kalküta;Agra;"Yeni Delhi başkenttir; Mumbai en büyük kentlerinden biridir.";ORNEK;genel
-IND;Hindistan hangi kıtadadır?;Asya;Afrika;Avrupa;Okyanusya;Hindistan Güney Asya'dadır.;ORNEK;genel
-CHN;Çin'in başkenti neresidir?;Pekin;Şanghay;Hong Kong;Tokyo;Pekin Çin'in başkentidir. Tokyo ise Japonya'nın başkentidir.;ORNEK;genel
-CHN;Çin hangi kıtadadır?;Asya;Avrupa;Afrika;Okyanusya;Çin Doğu Asya'dadır.;ORNEK;genel
-JPN;Japonya'nın başkenti neresidir?;Tokyo;Kyoto;Osaka;Pekin;Tokyo Japonya'nın başkentidir.;ORNEK;genel
-JPN;Japonya nasıl bir ülkedir?;Adalardan oluşan bir ülke;Denize kıyısı olmayan bir ülke;Çölle kaplı bir ülke;Tek bir kıtanın ortasında;"Japonya dört büyük ve binlerce küçük adadan oluşur; karayoluyla sınır kapısı yoktur.";ORNEK;genel
-KHM;Kamboçya'nın başkenti neresidir?;Phnom Penh;Bangkok;Siem Reap;Hanoi;Phnom Penh başkenttir. Bangkok Tayland'ın, Hanoi Vietnam'ın başkentidir.;ORNEK;genel
-KHM;Kamboçya'dan geçen büyük nehir hangisidir?;Mekong;Nil;Ganj;Volga;Mekong Nehri Kamboçya'nın ortasından geçer.;ORNEK;genel
-PER;Peru'nun başkenti neresidir?;Lima;Cusco;Bogota;Santiago;Lima Pasifik kıyısındaki başkenttir.;ORNEK;genel
-PER;Peru'dan geçen büyük sıradağlar hangisidir?;And Dağları;Alpler;Himalayalar;Ural Dağları;And Dağları Güney Amerika'nın batısı boyunca uzanır.;ORNEK;genel
-MEX;Meksika'nın başkenti neresidir?;Meksiko;Cancún;Tijuana;Havana;Meksiko (Ciudad de México) başkenttir. Havana ise Küba'nın başkentidir.;ORNEK;genel
-MEX;Meksika hangi kıtadadır?;Kuzey Amerika;Güney Amerika;Avrupa;Afrika;Meksika Kuzey Amerika kıtasındadır.;ORNEK;genel
-AUS;Avustralya'nın başkenti neresidir?;Kanberra;Sidney;Melbourne;Perth;"Kanberra başkenttir; Sidney en kalabalık kentidir.";ORNEK;genel
-AUS;Temmuz ayında Avustralya'da hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Avustralya güney yarım kürededir; mevsimler Türkiye'nin tersidir.";ORNEK;genel
-TZA;Tanzanya hangi kıtadadır?;Afrika;Asya;Güney Amerika;Avrupa;Tanzanya Doğu Afrika'dadır.;ORNEK;genel
-TZA;Tanzanya'nın başkenti neresidir?;Dodoma;Darüsselam;Nairobi;Kampala;"Resmî başkent Dodoma'dır; en büyük kent Darüsselam'dır. Nairobi Kenya'nın başkentidir.";ORNEK;genel
-ARG;Arjantin'in başkenti neresidir?;Buenos Aires;Santiago;Lima;Montevideo;Buenos Aires başkenttir. Santiago Şili'nin, Montevideo Uruguay'ın başkentidir.;ORNEK;genel
-ARG;Temmuz ayında Arjantin'de hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Arjantin güney yarım kürededir; Temmuz kış ayıdır.";ORNEK;genel
-NOR;Norveç'in başkenti neresidir?;Oslo;Bergen;Stockholm;Kopenhag;Oslo başkenttir. Stockholm İsveç'in, Kopenhag Danimarka'nın başkentidir.;ORNEK;genel
-NOR;Norveç'in kıyılarındaki derin, uzun körfezlere ne ad verilir?;Fiyort;Delta;Lagün;Kanyon;Buzulların oyduğu vadilere deniz suyu dolunca fiyortlar oluşur.;ORNEK;genel
-ESP;İspanya'nın başkenti neresidir?;Madrid;Barselona;Sevilla;Lizbon;Madrid, İspanya'nın başkenti ve en kalabalık kentidir.;ORNEK;genel
-ESP;İspanya hangi yarımadadadır?;İber Yarımadası;Balkan Yarımadası;Arap Yarımadası;İskandinav Yarımadası;İspanya, Portekiz ile birlikte İber Yarımadası'ndadır.;ORNEK;genel
-TUR;İstanbul Boğazı hangi iki denizi birbirine bağlar?;Karadeniz ve Marmara Denizi;Ege ve Akdeniz;Kızıldeniz ve Akdeniz;Hazar ve Karadeniz;Boğaz, kuzeyde Karadeniz'e, güneyde Marmara Denizi'ne açılır.;EK;coğrafya
-TUR;Türkiye'nin en yüksek dağı hangisidir?;Ağrı Dağı;Erciyes Dağı;Uludağ;Kaçkar Dağı;Ağrı Dağı, Türkiye'nin doğusunda yer alır.;EK;coğrafya
-TUR;Türkiye Cumhuriyeti'nin ilk cumhurbaşkanı kimdir?;Mustafa Kemal Atatürk;İsmet İnönü;Celâl Bayar;Fevzi Çakmak;Atatürk 1923'te ilk cumhurbaşkanı seçildi.;EK;kişi
-TUR;Kitab-ı Bahriye adlı denizcilik eserini kim hazırladı?;Piri Reis;Evliya Çelebi;Kâtip Çelebi;Mimar Sinan;Piri Reis, kıyıları ve limanları harita ve açıklamalarla anlatmıştır.;EK;kişi
-ITA;Roma'nın içinden geçen nehir hangisidir?;Tiber;Arno;Po;Adige;Tiber, Roma'dan geçer ve batıda Tiren Denizi'ne dökülür.;EK;coğrafya
-ITA;Vezüv Yanardağı hangi kentin yakınındadır?;Napoli;Venedik;Milano;Floransa;Vezüv, Napoli Körfezi yakınında yükselir.;EK;coğrafya
-ITA;Milano'daki Son Akşam Yemeği duvar resmini kim yaptı?;Leonardo da Vinci;Michelangelo;Raffaello;Caravaggio;Leonardo eseri Santa Maria delle Grazie manastırının yemekhanesi için yaptı.;EK;kişi
-ITA;İlahi Komedya'yı yazan Floransalı şair kimdir?;Dante Alighieri;Giovanni Boccaccio;Francesco Petrarca;Torquato Tasso;Dante'nin eseri İtalyan edebiyatının temel yapıtlarındandır.;EK;kişi
-GRC;Girit hangi ülkenin en büyük adasıdır?;Yunanistan;İtalya;Hırvatistan;İspanya;Girit, Yunanistan'ın güneyinde ve Akdeniz'dedir.;EK;coğrafya
-GRC;Yunanistan'ın en yüksek dağı hangisidir?;Olimpos;Parnassos;Taygetos;Athos;Olimpos, ülkenin kuzeyindeki yüksek bir dağ kütlesidir.;EK;coğrafya
-GRC;Atina'da Akademia adlı felsefe okulunu kim kurdu?;Platon;Aristoteles;Sokrates;Hipokrat;Platon Akademia'yı kurdu. Aristoteles burada eğitim gördü.;EK;kişi
-GRC;Büyük İskender'in öğretmeni olan Antik Yunan filozofu kimdir?;Aristoteles;Platon;Epikuros;Herakleitos;Aristoteles, Makedonya kralı olacak İskender'e eğitim verdi.;EK;kişi
-FRA;Paris'ten geçen akarsu hangisidir?;Seine;Loire;Rhône;Ren;Seine Paris'i iki yakaya ayırır ve Manş Denizi'ne dökülür.;EK;coğrafya
-FRA;Fransa ile İspanya arasındaki dağ sırası hangisidir?;Pireneler;Alpler;Apeninler;Karpatlar;Pireneler, İber Yarımadası'nın kuzey sınırında uzanır.;EK;coğrafya
-FRA;Sefiller romanının yazarı kimdir?;Victor Hugo;Jules Verne;Alexandre Dumas;Gustave Flaubert;Victor Hugo, Sefiller romanında 19. yüzyıl Fransa'sına yer verir.;EK;kişi
-FRA;Eyfel Kulesi'nin yapımını üstlenen mühendisin soyadı nedir?;Eiffel;Lesseps;Pascal;Lavoisier;Gustave Eiffel'in şirketi Paris'teki kuleyi inşa etmiştir.;EK;kişi
-EGY;Nil Nehri Mısır'ın kuzeyinde hangi denize dökülür?;Akdeniz;Kızıldeniz;Karadeniz;Arap Denizi;Nil, Akdeniz'e ulaşmadan önce geniş bir delta oluşturur.;EK;coğrafya
-EGY;Süveyş Kanalı hangi iki denizi birbirine bağlar?;Akdeniz ve Kızıldeniz;Akdeniz ve Karadeniz;Kızıldeniz ve Hazar;Ege ve Adriyatik;Kanal, Sina Yarımadası'nın batısındadır.;EK;coğrafya
-EGY;Büyük Gize Piramidi hangi firavun için yapıldı?;Keops (Khufu);Tutankhamun;II. Ramses;Akhenaton;Gize platosundaki üç büyük piramidin en büyüğü Keops'a aittir.;EK;kişi
-EGY;Nobel Edebiyat Ödülü alan Mısırlı romancı kimdir?;Necib Mahfuz;Taha Hüseyin;Tevfik el-Hakim;Yusuf İdris;Kahire Üçlemesi'nin yazarı Necib Mahfuz, ödülü 1988'de aldı.;EK;kişi
-JOR;Ürdün'ün batısında bulunan çok tuzlu göl hangisidir?;Ölü Deniz;Taberiye Gölü;Van Gölü;Tuz Gölü;Ölü Deniz, Ürdün Vadisi'nin güneyindeki kapalı havzada bulunur.;EK;coğrafya
-JOR;Ürdün hangi şehirden Kızıldeniz'e açılır?;Akabe;Amman;Cerraş;İrbid;Akabe, ülkenin güneyindeki aynı adlı körfezdedir.;EK;coğrafya
-JOR;Modern Ürdün'ün ilk kralı kimdir?;I. Abdullah;Kral Hüseyin;II. Abdullah;I. Talal;I. Abdullah, bağımsızlığın ardından 1946'da kral oldu.;EK;kişi
-JOR;1952–1999 yılları arasında Ürdün'ü hangi hükümdar yönetti?;Kral Hüseyin;I. Abdullah;II. Abdullah;I. Talal;Kral Hüseyin 1952'de tahta çıktı ve 1999'a kadar hüküm sürdü.;EK;kişi
-IND;Tac Mahal hangi nehrin kıyısındadır?;Yamuna;Ganj;Brahmaputra;Godavari;Yamuna, Agra'dan geçer ve Ganj'ın önemli kollarından biridir.;EK;coğrafya
-IND;Hindistan'ın kuzeyinde uzanan büyük dağ sistemi hangisidir?;Himalayalar;Andlar;Alpler;Atlas Dağları;Himalayalar Hindistan'ın kuzeyinde bir yay oluşturur.;EK;coğrafya
-IND;Hindistan'ın bağımsızlığı için şiddetsiz direnişle tanınan lider kimdir?;Mahatma Gandhi;Cevahirlal Nehru;Subhas Chandra Bose;Sardar Patel;Gandhi, Tuz Yürüyüşü gibi şiddetsiz eylemler düzenledi.;EK;kişi
-IND;Tac Mahal'i inşa ettiren Babür hükümdarı kimdir?;Şah Cihan;Ekber Şah;Babür Şah;Cihangir;Şah Cihan, yapıyı eşi Mümtaz Mahal için yaptırdı.;EK;kişi
-CHN;Çin'in en uzun nehri hangisidir?;Yangtze;Sarı Nehir;İnci Nehri;Amur;Yangtze, Çin'in doğusuna doğru akar ve Şanghay yakınında denize ulaşır.;EK;coğrafya
-CHN;Çin Seddi'nin tarihî savunma hattı ağırlıkla ülkenin hangi kesimindedir?;Kuzeyinde;Güney ucunda;Güneydoğu adalarında;Doğu kıyısında;Çin Seddi farklı dönemlerde kuzey sınırları boyunca yapılmış hatlardan oluşur.;EK;coğrafya
-CHN;Birleşik Çin'in ilk imparatoru kimdir?;Qin Shi Huang;Han Wudi;Kangxi;Yongle;Qin Shi Huang, MÖ 221'de Çin'i Qin yönetimi altında birleştirdi.;EK;kişi
-CHN;Ming döneminde Hint Okyanusu'na büyük seferler yapan amiral kimdir?;Zheng He;Sun Tzu;Zhang Qian;Xuanzang;Zheng He'nin filoları Güneydoğu Asya ve Hint Okyanusu limanlarını ziyaret etti.;EK;kişi
-JPN;Tokyo hangi Japon adasındadır?;Honşu;Hokkaido;Kyushu;Şikoku;Tokyo, Japonya'nın en büyük adası Honşu'nun doğu kıyısındadır.;EK;coğrafya
-JPN;Fuji Dağı hangi tür yer şeklidir?;Volkan;Kanyon;Delta;Fiyort;Fuji, Japonya'nın en yüksek zirvesi olan bir volkandır.;EK;coğrafya
-JPN;Himeci Kalesi'nin bugünkü ana yapılarının tamamlanmasını sağlayan daimyo kimdir?;Ikeda Terumasa;Tokugawa Ieyasu;Oda Nobunaga;Toyotomi Hideyoshi;Ikeda Terumasa kaleyi 17. yüzyıl başında büyük ölçüde genişletti.;EK;kişi
-JPN;Kanagawa Açıklarında Büyük Dalga baskısını yapan sanatçı kimdir?;Katsushika Hokusai;Utagawa Hiroshige;Kitagawa Utamaro;Kano Eitoku;Hokusai'nin baskısı Fuji Dağı'nın Otuz Altı Görünümü dizisindendir.;EK;kişi
-KHM;Angkor, Kamboçya'nın hangi şehrinin yakınındadır?;Siem Reap;Phnom Penh;Kampot;Sihanoukville;Angkor kalıntıları Siem Reap'in hemen kuzeyindedir.;EK;coğrafya
-KHM;Kamboçya'da taşkın mevsiminde genişleyen göl hangisidir?;Tonlé Sap;Toba;Inle;Biwa;Mekong taşınca Tonlé Sap'a su taşınır ve göl genişler.;EK;coğrafya
-KHM;Angkor Vat'ı yaptıran Khmer hükümdarı kimdir?;II. Suryavarman;VII. Jayavarman;II. Jayavarman;I. Indravarman;II. Suryavarman, Angkor Vat'ı 12. yüzyılda yaptırdı.;EK;kişi
-KHM;Bayon Tapınağı'nın yapımını başlatan Khmer hükümdarı kimdir?;VII. Jayavarman;II. Suryavarman;II. Jayavarman;I. Indravarman;Bayon, VII. Jayavarman dönemindeki Angkor Thom'un merkezindedir.;EK;kişi
-PER;Machu Picchu hangi dağ sırasındadır?;And Dağları;Kayalık Dağlar;Appalaş Dağları;Pireneler;Machu Picchu, Peru Andları'nda Urubamba Vadisi'nin yukarısındadır.;EK;coğrafya
-PER;Peru'nun batı kıyısında hangi okyanus vardır?;Pasifik Okyanusu;Atlas Okyanusu;Hint Okyanusu;Arktik Okyanusu;Lima dahil Peru'nun kıyı kentleri Pasifik'e bakar.;EK;coğrafya
-PER;Machu Picchu'nun yapımı hangi İnka hükümdarıyla ilişkilendirilir?;Pachacuti;Atahualpa;Huáscar;Manco Inca;Araştırmacılar Machu Picchu'yu 15. yüzyıldaki Pachacuti dönemine bağlar.;EK;kişi
-PER;Yeşil Ev romanıyla tanınan Nobel ödüllü Perulu yazar kimdir?;Mario Vargas Llosa;César Vallejo;Ricardo Palma;José María Arguedas;Mario Vargas Llosa 2010 Nobel Edebiyat Ödülü'nü aldı.;EK;kişi
-MEX;Chichén Itzá hangi yarımadadadır?;Yucatán;Baja California;Florida;Nova Scotia;Chichén Itzá, Yucatán'ın kuzeyindeki iç kesimdedir.;EK;coğrafya
-MEX;Yucatán'da kalkerin çözünmesiyle oluşan su dolu çukurlara ne denir?;Cenote;Fiyort;Volkan;Delta;Cenoteler yeraltı suyuna açılır ve Maya kentleri için önemliydi.;EK;coğrafya
-MEX;Otoportreleriyle tanınan Meksikalı ressam kimdir?;Frida Kahlo;Remedios Varo;Leonora Carrington;María Izquierdo;Frida Kahlo, kişisel deneyimlerini birçok otoportresine yansıttı.;EK;kişi
-MEX;Meksika Ulusal Sarayı'ndaki büyük tarih duvar resimlerini kim yaptı?;Diego Rivera;José Clemente Orozco;David Alfaro Siqueiros;Rufino Tamayo;Diego Rivera, Meksika tarihini Ulusal Saray'daki duvar resimlerinde anlattı.;EK;kişi
-AUS;Büyük Set Resifi hangi eyaletin açıklarındadır?;Queensland;Victoria;Tazmanya;Güney Avustralya;Resif, Avustralya'nın kuzeydoğu kıyısı boyunca uzanır.;EK;coğrafya
-AUS;Uluru kaya oluşumu Avustralya'nın hangi yönetim bölgesindedir?;Kuzey Toprakları;Yeni Güney Galler;Victoria;Tazmanya;Uluru, Kuzey Toprakları'nın güneyindeki iç kesimdedir.;EK;coğrafya
-AUS;Sidney Opera Binası'nın mimarı kimdir?;Jørn Utzon;Harry Seidler;Frank Gehry;Renzo Piano;Danimarkalı Jørn Utzon, uluslararası tasarım yarışmasını kazandı.;EK;kişi
-AUS;2000 Sidney Olimpiyatları'nda 400 metre altın madalyasını hangi Avustralyalı sporcu aldı?;Cathy Freeman;Betty Cuthbert;Dawn Fraser;Sally Pearson;Cathy Freeman, Sidney'de 400 metre yarışını kazandı.;EK;kişi
-TZA;Kilimanjaro Afrika'nın hangi ülkesindedir?;Tanzanya;Kenya;Uganda;Ruanda;Kilimanjaro, Tanzanya'da Kenya sınırının yakınındadır.;EK;coğrafya
-TZA;Zanzibar hangi okyanustadır?;Hint Okyanusu;Atlas Okyanusu;Pasifik Okyanusu;Arktik Okyanusu;Zanzibar, Tanzanya ana karasının doğusundaki adalardan oluşur.;EK;coğrafya
-TZA;Tanzanya'nın ilk cumhurbaşkanı kimdir?;Julius Nyerere;Ali Hassan Mwinyi;Benjamin Mkapa;Jakaya Kikwete;Nyerere, Tanganika ile Zanzibar'ın birleşmesinin ardından ülkeyi yönetti.;EK;kişi
-TZA;2021 Nobel Edebiyat Ödülü'nü alan Zanzibar doğumlu yazar kimdir?;Abdulrazak Gurnah;Chinua Achebe;Ngũgĩ wa Thiong'o;Wole Soyinka;Gurnah'ın eserleri göç ve sömürgecilik deneyimlerini işler.;EK;kişi
-ARG;Iguazú Şelaleleri hangi ülkeyle Arjantin arasındaki sınırdadır?;Brezilya;Şili;Uruguay;Bolivya;Iguazú Nehri şelaleler çevresinde Arjantin ile Brezilya'nın sınırıdır.;EK;coğrafya
-ARG;Aconcagua, Arjantin'de hangi sıradağda bulunur?;Andlar;Alpler;Atlas Dağları;Kayalık Dağlar;Aconcagua, Andlar'da Mendoza eyaletinde yükselir.;EK;coğrafya
-ARG;Ficciones adlı öykü kitabını kim yazdı?;Jorge Luis Borges;Julio Cortázar;Adolfo Bioy Casares;Ernesto Sábato;Jorge Luis Borges, Buenos Aires doğumlu bir öykücü ve şairdir.;EK;kişi
-ARG;2022 Dünya Kupası'nı kazanan Arjantin'in kaptanı kimdi?;Lionel Messi;Diego Maradona;Ángel Di María;Julián Álvarez;Messi, Katar'daki turnuvada Arjantin'in kaptanıydı.;EK;kişi
-NOR;Norveç fiyortlarının derin vadilerini başlıca hangi etken şekillendirdi?;Buzullar;Volkanlar;Kum fırtınaları;Mercanlar;Buzullar vadileri aşındırdı. Buzlar çekilince deniz bu vadilere doldu.;EK;coğrafya
-NOR;Geirangerfjord Norveç'in hangi kıyısındadır?;Batı kıyısı;Doğu kıyısı;Güneydoğu kıyısı;Kuzeydoğu kıyısı;Geirangerfjord, Batı Norveç Fiyortları Dünya Mirası alanının bir parçasıdır.;EK;coğrafya
-NOR;Güney Kutbu'na ulaşan ilk ekibi hangi Norveçli yönetti?;Roald Amundsen;Fridtjof Nansen;Thor Heyerdahl;Otto Sverdrup;Amundsen'in ekibi Güney Kutbu'na 1911'de ulaştı.;EK;kişi
-NOR;Çığlık adlı eseri yapan Norveçli sanatçı kimdir?;Edvard Munch;Pablo Picasso;Paul Gauguin;Vincent van Gogh;Munch, Çığlık kompozisyonunu farklı tekniklerle birden fazla kez çalıştı.;EK;kişi
-ESP;Toledo'nun tarihî merkezini kıvrılarak çevreleyen nehir hangisidir?;Tajo;Ebro;Guadalquivir;Duero;Tajo, Toledo'nun kayalık eski kentini üç taraftan çevreler.;EK;coğrafya
-ESP;Alhambra hangi İspanyol şehrindedir?;Granada;Sevilla;Kurtuba;Málaga;Alhambra, Granada'ya bakan Sabika tepesi üzerindedir.;EK;coğrafya
-ESP;Sagrada Família'nın en tanınan mimarı kimdir?;Antoni Gaudí;Santiago Calatrava;Rafael Moneo;Juan de Herrera;Gaudí, 1883'te yapının çalışmalarını devraldı ve özgün tasarımını geliştirdi.;EK;kişi
-ESP;Don Kişot'un yazarı kimdir?;Miguel de Cervantes;Federico García Lorca;Lope de Vega;Benito Pérez Galdós;Cervantes'in Don Kişot romanının ilk cildi 1605'te yayımlandı.;EK;kişi
+﻿id;ulke_kodu;sinif;kazanim_kodu;zorluk;test;soru;dogru_cevap;yanlis_1;yanlis_2;yanlis_3;aciklama;durum;kategori
+u_tur_01;TUR;6;SB.6.2.1;1;on_son;Türkiye'nin başkenti neresidir?;Ankara;İstanbul;İzmir;Bursa;Ankara, 1923'ten beri Türkiye'nin başkentidir.;ORNEK;genel
+u_tur_02;TUR;8;FB.8.1.1;2;on_son;Temmuz ayında Türkiye'de hangi mevsim yaşanır?;Yaz;Kış;İlkbahar;Sonbahar;"Türkiye kuzey yarım kürededir; Temmuz yaz ayıdır.";ORNEK;genel
+u_ita_01;ITA;6;SB.6.2.1;1;on_son;İtalya'nın başkenti neresidir?;Roma;Milano;Venedik;Napoli;Roma hem İtalya'nın başkenti hem de binlerce yıllık bir kenttir.;ORNEK;genel
+u_ita_02;ITA;6;SB.6.2.1;2;oyun;İtalya haritada neye benzetilir?;Çizmeye;Yaprağa;Balığa;Şapkaya;İtalya Yarımadası Akdeniz'e uzanan bir çizmeyi andırır.;ORNEK;genel
+u_grc_01;GRC;6;SB.6.2.1;1;on_son;Yunanistan'ın başkenti neresidir?;Atina;Selanik;Girit;Sparta;Atina, Akropolis'in de bulunduğu başkenttir.;ORNEK;genel
+u_grc_02;GRC;6;SB.6.2.1;2;oyun;Yunanistan hangi denizler arasındadır?;Ege ve İyon denizleri;Karadeniz ve Hazar;Kızıldeniz ve Arap Denizi;Baltık ve Kuzey Denizi;Yunanistan'ın doğusunda Ege, batısında İyon Denizi vardır.;ORNEK;genel
+u_fra_01;FRA;6;SB.6.2.1;1;on_son;Fransa'nın başkenti neresidir?;Paris;Lyon;Marsilya;Nice;Paris, Seine Nehri kıyısındaki başkenttir.;ORNEK;genel
+u_fra_02;FRA;6;SB.6.2.1;1;on_son;Fransa hangi kıtadadır?;Avrupa;Asya;Afrika;Kuzey Amerika;Fransa'nın ana toprakları Batı Avrupa'dadır.;ORNEK;genel
+u_egy_01;EGY;6;SB.6.2.1;1;on_son;Mısır'ın başkenti neresidir?;Kahire;İskenderiye;Luksor;Asvan;Kahire, Nil Nehri kıyısındaki başkenttir.;ORNEK;genel
+u_egy_02;EGY;6;SB.6.2.1;2;oyun;Mısır'dan geçen ünlü nehir hangisidir?;Nil;Amazon;Fırat;Tuna;Nil Nehri Mısır'dan geçerek Akdeniz'e dökülür.;ORNEK;genel
+u_jor_01;JOR;6;SB.6.2.1;1;on_son;Ürdün'ün başkenti neresidir?;Amman;Akabe;Petra;Şam;Amman Ürdün'ün başkentidir. Şam ise Suriye'nin başkentidir.;ORNEK;genel
+u_jor_02;JOR;6;SB.6.2.1;2;oyun;Ürdün'ün Kızıldeniz kıyısındaki tek liman kenti hangisidir?;Akabe;Amman;Beyrut;İskenderiye;Akabe, Ürdün'ün denize açılan kapısıdır.;ORNEK;genel
+u_ind_01;IND;6;SB.6.2.1;1;on_son;Hindistan'ın başkenti neresidir?;Yeni Delhi;Mumbai;Kalküta;Agra;"Yeni Delhi başkenttir; Mumbai en büyük kentlerinden biridir.";ORNEK;genel
+u_ind_02;IND;6;SB.6.2.1;1;on_son;Hindistan hangi kıtadadır?;Asya;Afrika;Avrupa;Okyanusya;Hindistan Güney Asya'dadır.;ORNEK;genel
+u_chn_01;CHN;6;SB.6.2.1;1;on_son;Çin'in başkenti neresidir?;Pekin;Şanghay;Hong Kong;Tokyo;Pekin Çin'in başkentidir. Tokyo ise Japonya'nın başkentidir.;ORNEK;genel
+u_chn_02;CHN;6;SB.6.2.1;1;on_son;Çin hangi kıtadadır?;Asya;Avrupa;Afrika;Okyanusya;Çin Doğu Asya'dadır.;ORNEK;genel
+u_jpn_01;JPN;6;SB.6.2.1;1;on_son;Japonya'nın başkenti neresidir?;Tokyo;Kyoto;Osaka;Pekin;Tokyo Japonya'nın başkentidir.;ORNEK;genel
+u_jpn_02;JPN;6;SB.6.2.1;2;oyun;Japonya nasıl bir ülkedir?;Adalardan oluşan bir ülke;Denize kıyısı olmayan bir ülke;Çölle kaplı bir ülke;Tek bir kıtanın ortasında;"Japonya dört büyük ve binlerce küçük adadan oluşur; karayoluyla sınır kapısı yoktur.";ORNEK;genel
+u_khm_01;KHM;6;SB.6.2.1;1;on_son;Kamboçya'nın başkenti neresidir?;Phnom Penh;Bangkok;Siem Reap;Hanoi;Phnom Penh başkenttir. Bangkok Tayland'ın, Hanoi Vietnam'ın başkentidir.;ORNEK;genel
+u_khm_02;KHM;6;SB.6.2.1;2;oyun;Kamboçya'dan geçen büyük nehir hangisidir?;Mekong;Nil;Ganj;Volga;Mekong Nehri Kamboçya'nın ortasından geçer.;ORNEK;genel
+u_per_01;PER;6;SB.6.2.1;1;on_son;Peru'nun başkenti neresidir?;Lima;Cusco;Bogota;Santiago;Lima Pasifik kıyısındaki başkenttir.;ORNEK;genel
+u_per_02;PER;6;SB.6.2.1;2;oyun;Peru'dan geçen büyük sıradağlar hangisidir?;And Dağları;Alpler;Himalayalar;Ural Dağları;And Dağları Güney Amerika'nın batısı boyunca uzanır.;ORNEK;genel
+u_mex_01;MEX;6;SB.6.2.1;1;on_son;Meksika'nın başkenti neresidir?;Meksiko;Cancún;Tijuana;Havana;Meksiko (Ciudad de México) başkenttir. Havana ise Küba'nın başkentidir.;ORNEK;genel
+u_mex_02;MEX;6;SB.6.2.1;1;on_son;Meksika hangi kıtadadır?;Kuzey Amerika;Güney Amerika;Avrupa;Afrika;Meksika Kuzey Amerika kıtasındadır.;ORNEK;genel
+u_aus_01;AUS;6;SB.6.2.1;1;on_son;Avustralya'nın başkenti neresidir?;Kanberra;Sidney;Melbourne;Perth;"Kanberra başkenttir; Sidney en kalabalık kentidir.";ORNEK;genel
+u_aus_02;AUS;8;FB.8.1.1;2;on_son;Temmuz ayında Avustralya'da hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Avustralya güney yarım kürededir; mevsimler Türkiye'nin tersidir.";ORNEK;genel
+u_tza_01;TZA;6;SB.6.2.1;1;on_son;Tanzanya hangi kıtadadır?;Afrika;Asya;Güney Amerika;Avrupa;Tanzanya Doğu Afrika'dadır.;ORNEK;genel
+u_tza_02;TZA;6;SB.6.2.1;1;on_son;Tanzanya'nın başkenti neresidir?;Dodoma;Darüsselam;Nairobi;Kampala;"Resmî başkent Dodoma'dır; en büyük kent Darüsselam'dır. Nairobi Kenya'nın başkentidir.";ORNEK;genel
+u_arg_01;ARG;6;SB.6.2.1;1;on_son;Arjantin'in başkenti neresidir?;Buenos Aires;Santiago;Lima;Montevideo;Buenos Aires başkenttir. Santiago Şili'nin, Montevideo Uruguay'ın başkentidir.;ORNEK;genel
+u_arg_02;ARG;8;FB.8.1.1;2;on_son;Temmuz ayında Arjantin'de hangi mevsim yaşanır?;Kış;Yaz;İlkbahar;Sonbahar;"Arjantin güney yarım kürededir; Temmuz kış ayıdır.";ORNEK;genel
+u_nor_01;NOR;6;SB.6.2.1;1;on_son;Norveç'in başkenti neresidir?;Oslo;Bergen;Stockholm;Kopenhag;Oslo başkenttir. Stockholm İsveç'in, Kopenhag Danimarka'nın başkentidir.;ORNEK;genel
+u_nor_02;NOR;6;SB.6.2.1;2;oyun;Norveç'in kıyılarındaki derin, uzun körfezlere ne ad verilir?;Fiyort;Delta;Lagün;Kanyon;Buzulların oyduğu vadilere deniz suyu dolunca fiyortlar oluşur.;ORNEK;genel
+u_esp_01;ESP;6;SB.6.2.1;1;on_son;İspanya'nın başkenti neresidir?;Madrid;Barselona;Sevilla;Lizbon;Madrid, İspanya'nın başkenti ve en kalabalık kentidir.;ORNEK;genel
+u_esp_02;ESP;6;SB.6.2.1;2;oyun;İspanya hangi yarımadadadır?;İber Yarımadası;Balkan Yarımadası;Arap Yarımadası;İskandinav Yarımadası;İspanya, Portekiz ile birlikte İber Yarımadası'ndadır.;ORNEK;genel
+u_tur_03;TUR;6;SB.6.2.1;2;oyun;İstanbul Boğazı hangi iki denizi birbirine bağlar?;Karadeniz ve Marmara Denizi;Ege ve Akdeniz;Kızıldeniz ve Akdeniz;Hazar ve Karadeniz;Boğaz, kuzeyde Karadeniz'e, güneyde Marmara Denizi'ne açılır.;EK;coğrafya
+u_tur_04;TUR;6;SB.6.2.1;2;oyun;Türkiye'nin en yüksek dağı hangisidir?;Ağrı Dağı;Erciyes Dağı;Uludağ;Kaçkar Dağı;Ağrı Dağı, Türkiye'nin doğusunda yer alır.;EK;coğrafya
+u_tur_05;TUR;6;SB.6.1.2;2;oyun;Türkiye Cumhuriyeti'nin ilk cumhurbaşkanı kimdir?;Mustafa Kemal Atatürk;İsmet İnönü;Celâl Bayar;Fevzi Çakmak;Atatürk 1923'te ilk cumhurbaşkanı seçildi.;EK;kişi
+u_tur_06;TUR;6;SB.6.1.2;2;oyun;Kitab-ı Bahriye adlı denizcilik eserini kim hazırladı?;Piri Reis;Evliya Çelebi;Kâtip Çelebi;Mimar Sinan;Piri Reis, kıyıları ve limanları harita ve açıklamalarla anlatmıştır.;EK;kişi
+u_ita_03;ITA;6;SB.6.2.1;2;oyun;Roma'nın içinden geçen nehir hangisidir?;Tiber;Arno;Po;Adige;Tiber, Roma'dan geçer ve batıda Tiren Denizi'ne dökülür.;EK;coğrafya
+u_ita_04;ITA;6;SB.6.2.1;2;oyun;Vezüv Yanardağı hangi kentin yakınındadır?;Napoli;Venedik;Milano;Floransa;Vezüv, Napoli Körfezi yakınında yükselir.;EK;coğrafya
+u_ita_05;ITA;6;SB.6.1.2;2;oyun;Milano'daki Son Akşam Yemeği duvar resmini kim yaptı?;Leonardo da Vinci;Michelangelo;Raffaello;Caravaggio;Leonardo eseri Santa Maria delle Grazie manastırının yemekhanesi için yaptı.;EK;kişi
+u_ita_06;ITA;6;SB.6.1.2;2;oyun;İlahi Komedya'yı yazan Floransalı şair kimdir?;Dante Alighieri;Giovanni Boccaccio;Francesco Petrarca;Torquato Tasso;Dante'nin eseri İtalyan edebiyatının temel yapıtlarındandır.;EK;kişi
+u_grc_03;GRC;6;SB.6.2.1;2;oyun;Girit hangi ülkenin en büyük adasıdır?;Yunanistan;İtalya;Hırvatistan;İspanya;Girit, Yunanistan'ın güneyinde ve Akdeniz'dedir.;EK;coğrafya
+u_grc_04;GRC;6;SB.6.2.1;2;oyun;Yunanistan'ın en yüksek dağı hangisidir?;Olimpos;Parnassos;Taygetos;Athos;Olimpos, ülkenin kuzeyindeki yüksek bir dağ kütlesidir.;EK;coğrafya
+u_grc_05;GRC;6;SB.6.1.2;2;oyun;Atina'da Akademia adlı felsefe okulunu kim kurdu?;Platon;Aristoteles;Sokrates;Hipokrat;Platon Akademia'yı kurdu. Aristoteles burada eğitim gördü.;EK;kişi
+u_grc_06;GRC;6;SB.6.1.2;2;oyun;Büyük İskender'in öğretmeni olan Antik Yunan filozofu kimdir?;Aristoteles;Platon;Epikuros;Herakleitos;Aristoteles, Makedonya kralı olacak İskender'e eğitim verdi.;EK;kişi
+u_fra_03;FRA;6;SB.6.2.1;2;oyun;Paris'ten geçen akarsu hangisidir?;Seine;Loire;Rhône;Ren;Seine Paris'i iki yakaya ayırır ve Manş Denizi'ne dökülür.;EK;coğrafya
+u_fra_04;FRA;6;SB.6.2.1;2;oyun;Fransa ile İspanya arasındaki dağ sırası hangisidir?;Pireneler;Alpler;Apeninler;Karpatlar;Pireneler, İber Yarımadası'nın kuzey sınırında uzanır.;EK;coğrafya
+u_fra_05;FRA;6;SB.6.1.2;2;oyun;Sefiller romanının yazarı kimdir?;Victor Hugo;Jules Verne;Alexandre Dumas;Gustave Flaubert;Victor Hugo, Sefiller romanında 19. yüzyıl Fransa'sına yer verir.;EK;kişi
+u_fra_06;FRA;6;SB.6.2.1;2;oyun;Eyfel Kulesi'nin yapımını üstlenen mühendisin soyadı nedir?;Eiffel;Lesseps;Pascal;Lavoisier;Gustave Eiffel'in şirketi Paris'teki kuleyi inşa etmiştir.;EK;kişi
+u_egy_03;EGY;6;SB.6.2.1;2;oyun;Nil Nehri Mısır'ın kuzeyinde hangi denize dökülür?;Akdeniz;Kızıldeniz;Karadeniz;Arap Denizi;Nil, Akdeniz'e ulaşmadan önce geniş bir delta oluşturur.;EK;coğrafya
+u_egy_04;EGY;6;SB.6.2.1;2;oyun;Süveyş Kanalı hangi iki denizi birbirine bağlar?;Akdeniz ve Kızıldeniz;Akdeniz ve Karadeniz;Kızıldeniz ve Hazar;Ege ve Adriyatik;Kanal, Sina Yarımadası'nın batısındadır.;EK;coğrafya
+u_egy_05;EGY;6;SB.6.2.1;2;oyun;Büyük Gize Piramidi hangi firavun için yapıldı?;Keops (Khufu);Tutankhamun;II. Ramses;Akhenaton;Gize platosundaki üç büyük piramidin en büyüğü Keops'a aittir.;EK;kişi
+u_egy_06;EGY;6;SB.6.1.2;2;oyun;Nobel Edebiyat Ödülü alan Mısırlı romancı kimdir?;Necib Mahfuz;Taha Hüseyin;Tevfik el-Hakim;Yusuf İdris;Kahire Üçlemesi'nin yazarı Necib Mahfuz, ödülü 1988'de aldı.;EK;kişi
+u_jor_03;JOR;6;SB.6.2.1;2;oyun;Ürdün'ün batısında bulunan çok tuzlu göl hangisidir?;Ölü Deniz;Taberiye Gölü;Van Gölü;Tuz Gölü;Ölü Deniz, Ürdün Vadisi'nin güneyindeki kapalı havzada bulunur.;EK;coğrafya
+u_jor_04;JOR;6;SB.6.2.1;2;oyun;Ürdün hangi şehirden Kızıldeniz'e açılır?;Akabe;Amman;Cerraş;İrbid;Akabe, ülkenin güneyindeki aynı adlı körfezdedir.;EK;coğrafya
+u_jor_05;JOR;6;SB.6.1.2;2;oyun;Modern Ürdün'ün ilk kralı kimdir?;I. Abdullah;Kral Hüseyin;II. Abdullah;I. Talal;I. Abdullah, bağımsızlığın ardından 1946'da kral oldu.;EK;kişi
+u_jor_06;JOR;6;SB.6.2.1;2;oyun;1952–1999 yılları arasında Ürdün'ü hangi hükümdar yönetti?;Kral Hüseyin;I. Abdullah;II. Abdullah;I. Talal;Kral Hüseyin 1952'de tahta çıktı ve 1999'a kadar hüküm sürdü.;EK;kişi
+u_ind_03;IND;6;SB.6.2.1;2;oyun;Tac Mahal hangi nehrin kıyısındadır?;Yamuna;Ganj;Brahmaputra;Godavari;Yamuna, Agra'dan geçer ve Ganj'ın önemli kollarından biridir.;EK;coğrafya
+u_ind_04;IND;6;SB.6.2.1;2;oyun;Hindistan'ın kuzeyinde uzanan büyük dağ sistemi hangisidir?;Himalayalar;Andlar;Alpler;Atlas Dağları;Himalayalar Hindistan'ın kuzeyinde bir yay oluşturur.;EK;coğrafya
+u_ind_05;IND;6;SB.6.1.2;2;oyun;Hindistan'ın bağımsızlığı için şiddetsiz direnişle tanınan lider kimdir?;Mahatma Gandhi;Cevahirlal Nehru;Subhas Chandra Bose;Sardar Patel;Gandhi, Tuz Yürüyüşü gibi şiddetsiz eylemler düzenledi.;EK;kişi
+u_ind_06;IND;6;SB.6.1.2;2;oyun;Tac Mahal'i inşa ettiren Babür hükümdarı kimdir?;Şah Cihan;Ekber Şah;Babür Şah;Cihangir;Şah Cihan, yapıyı eşi Mümtaz Mahal için yaptırdı.;EK;kişi
+u_chn_03;CHN;6;SB.6.2.1;2;oyun;Çin'in en uzun nehri hangisidir?;Yangtze;Sarı Nehir;İnci Nehri;Amur;Yangtze, Çin'in doğusuna doğru akar ve Şanghay yakınında denize ulaşır.;EK;coğrafya
+u_chn_04;CHN;6;SB.6.2.1;2;oyun;Çin Seddi'nin tarihî savunma hattı ağırlıkla ülkenin hangi kesimindedir?;Kuzeyinde;Güney ucunda;Güneydoğu adalarında;Doğu kıyısında;Çin Seddi farklı dönemlerde kuzey sınırları boyunca yapılmış hatlardan oluşur.;EK;coğrafya
+u_chn_05;CHN;6;SB.6.1.2;2;oyun;Birleşik Çin'in ilk imparatoru kimdir?;Qin Shi Huang;Han Wudi;Kangxi;Yongle;Qin Shi Huang, MÖ 221'de Çin'i Qin yönetimi altında birleştirdi.;EK;kişi
+u_chn_06;CHN;6;SB.6.1.2;2;oyun;Ming döneminde Hint Okyanusu'na büyük seferler yapan amiral kimdir?;Zheng He;Sun Tzu;Zhang Qian;Xuanzang;Zheng He'nin filoları Güneydoğu Asya ve Hint Okyanusu limanlarını ziyaret etti.;EK;kişi
+u_jpn_03;JPN;6;SB.6.2.1;2;oyun;Tokyo hangi Japon adasındadır?;Honşu;Hokkaido;Kyushu;Şikoku;Tokyo, Japonya'nın en büyük adası Honşu'nun doğu kıyısındadır.;EK;coğrafya
+u_jpn_04;JPN;6;SB.6.2.1;2;oyun;Fuji Dağı hangi tür yer şeklidir?;Volkan;Kanyon;Delta;Fiyort;Fuji, Japonya'nın en yüksek zirvesi olan bir volkandır.;EK;coğrafya
+u_jpn_05;JPN;6;SB.6.1.2;2;oyun;Himeci Kalesi'nin bugünkü ana yapılarının tamamlanmasını sağlayan daimyo kimdir?;Ikeda Terumasa;Tokugawa Ieyasu;Oda Nobunaga;Toyotomi Hideyoshi;Ikeda Terumasa kaleyi 17. yüzyıl başında büyük ölçüde genişletti.;EK;kişi
+u_jpn_06;JPN;6;SB.6.1.2;2;oyun;Kanagawa Açıklarında Büyük Dalga baskısını yapan sanatçı kimdir?;Katsushika Hokusai;Utagawa Hiroshige;Kitagawa Utamaro;Kano Eitoku;Hokusai'nin baskısı Fuji Dağı'nın Otuz Altı Görünümü dizisindendir.;EK;kişi
+u_khm_03;KHM;6;SB.6.2.1;2;oyun;Angkor, Kamboçya'nın hangi şehrinin yakınındadır?;Siem Reap;Phnom Penh;Kampot;Sihanoukville;Angkor kalıntıları Siem Reap'in hemen kuzeyindedir.;EK;coğrafya
+u_khm_04;KHM;8;FB.8.1.1;2;on_son;Kamboçya'da taşkın mevsiminde genişleyen göl hangisidir?;Tonlé Sap;Toba;Inle;Biwa;Mekong taşınca Tonlé Sap'a su taşınır ve göl genişler.;EK;coğrafya
+u_khm_05;KHM;6;SB.6.1.2;2;oyun;Angkor Vat'ı yaptıran Khmer hükümdarı kimdir?;II. Suryavarman;VII. Jayavarman;II. Jayavarman;I. Indravarman;II. Suryavarman, Angkor Vat'ı 12. yüzyılda yaptırdı.;EK;kişi
+u_khm_06;KHM;6;SB.6.1.2;2;oyun;Bayon Tapınağı'nın yapımını başlatan Khmer hükümdarı kimdir?;VII. Jayavarman;II. Suryavarman;II. Jayavarman;I. Indravarman;Bayon, VII. Jayavarman dönemindeki Angkor Thom'un merkezindedir.;EK;kişi
+u_per_03;PER;6;SB.6.2.1;2;oyun;Machu Picchu hangi dağ sırasındadır?;And Dağları;Kayalık Dağlar;Appalaş Dağları;Pireneler;Machu Picchu, Peru Andları'nda Urubamba Vadisi'nin yukarısındadır.;EK;coğrafya
+u_per_04;PER;6;SB.6.2.1;2;oyun;Peru'nun batı kıyısında hangi okyanus vardır?;Pasifik Okyanusu;Atlas Okyanusu;Hint Okyanusu;Arktik Okyanusu;Lima dahil Peru'nun kıyı kentleri Pasifik'e bakar.;EK;coğrafya
+u_per_05;PER;6;SB.6.2.1;2;oyun;Machu Picchu'nun yapımı hangi İnka hükümdarıyla ilişkilendirilir?;Pachacuti;Atahualpa;Huáscar;Manco Inca;Araştırmacılar Machu Picchu'yu 15. yüzyıldaki Pachacuti dönemine bağlar.;EK;kişi
+u_per_06;PER;6;SB.6.1.2;2;oyun;Yeşil Ev romanıyla tanınan Nobel ödüllü Perulu yazar kimdir?;Mario Vargas Llosa;César Vallejo;Ricardo Palma;José María Arguedas;Mario Vargas Llosa 2010 Nobel Edebiyat Ödülü'nü aldı.;EK;kişi
+u_mex_03;MEX;6;SB.6.2.1;2;oyun;Chichén Itzá hangi yarımadadadır?;Yucatán;Baja California;Florida;Nova Scotia;Chichén Itzá, Yucatán'ın kuzeyindeki iç kesimdedir.;EK;coğrafya
+u_mex_04;MEX;6;SB.6.2.1;2;oyun;Yucatán'da kalkerin çözünmesiyle oluşan su dolu çukurlara ne denir?;Cenote;Fiyort;Volkan;Delta;Cenoteler yeraltı suyuna açılır ve Maya kentleri için önemliydi.;EK;coğrafya
+u_mex_05;MEX;6;SB.6.1.2;2;oyun;Otoportreleriyle tanınan Meksikalı ressam kimdir?;Frida Kahlo;Remedios Varo;Leonora Carrington;María Izquierdo;Frida Kahlo, kişisel deneyimlerini birçok otoportresine yansıttı.;EK;kişi
+u_mex_06;MEX;6;SB.6.1.2;2;oyun;Meksika Ulusal Sarayı'ndaki büyük tarih duvar resimlerini kim yaptı?;Diego Rivera;José Clemente Orozco;David Alfaro Siqueiros;Rufino Tamayo;Diego Rivera, Meksika tarihini Ulusal Saray'daki duvar resimlerinde anlattı.;EK;kişi
+u_aus_03;AUS;6;SB.6.2.1;2;oyun;Büyük Set Resifi hangi eyaletin açıklarındadır?;Queensland;Victoria;Tazmanya;Güney Avustralya;Resif, Avustralya'nın kuzeydoğu kıyısı boyunca uzanır.;EK;coğrafya
+u_aus_04;AUS;6;SB.6.2.1;2;oyun;Uluru kaya oluşumu Avustralya'nın hangi yönetim bölgesindedir?;Kuzey Toprakları;Yeni Güney Galler;Victoria;Tazmanya;Uluru, Kuzey Toprakları'nın güneyindeki iç kesimdedir.;EK;coğrafya
+u_aus_05;AUS;6;SB.6.1.2;2;oyun;Sidney Opera Binası'nın mimarı kimdir?;Jørn Utzon;Harry Seidler;Frank Gehry;Renzo Piano;Danimarkalı Jørn Utzon, uluslararası tasarım yarışmasını kazandı.;EK;kişi
+u_aus_06;AUS;6;SB.6.1.2;2;oyun;2000 Sidney Olimpiyatları'nda 400 metre altın madalyasını hangi Avustralyalı sporcu aldı?;Cathy Freeman;Betty Cuthbert;Dawn Fraser;Sally Pearson;Cathy Freeman, Sidney'de 400 metre yarışını kazandı.;EK;kişi
+u_tza_03;TZA;6;SB.6.2.1;2;oyun;Kilimanjaro Afrika'nın hangi ülkesindedir?;Tanzanya;Kenya;Uganda;Ruanda;Kilimanjaro, Tanzanya'da Kenya sınırının yakınındadır.;EK;coğrafya
+u_tza_04;TZA;6;SB.6.2.1;2;oyun;Zanzibar hangi okyanustadır?;Hint Okyanusu;Atlas Okyanusu;Pasifik Okyanusu;Arktik Okyanusu;Zanzibar, Tanzanya ana karasının doğusundaki adalardan oluşur.;EK;coğrafya
+u_tza_05;TZA;6;SB.6.1.2;2;oyun;Tanzanya'nın ilk cumhurbaşkanı kimdir?;Julius Nyerere;Ali Hassan Mwinyi;Benjamin Mkapa;Jakaya Kikwete;Nyerere, Tanganika ile Zanzibar'ın birleşmesinin ardından ülkeyi yönetti.;EK;kişi
+u_tza_06;TZA;6;SB.6.1.2;2;oyun;2021 Nobel Edebiyat Ödülü'nü alan Zanzibar doğumlu yazar kimdir?;Abdulrazak Gurnah;Chinua Achebe;Ngũgĩ wa Thiong'o;Wole Soyinka;Gurnah'ın eserleri göç ve sömürgecilik deneyimlerini işler.;EK;kişi
+u_arg_03;ARG;6;SB.6.2.1;2;oyun;Iguazú Şelaleleri hangi ülkeyle Arjantin arasındaki sınırdadır?;Brezilya;Şili;Uruguay;Bolivya;Iguazú Nehri şelaleler çevresinde Arjantin ile Brezilya'nın sınırıdır.;EK;coğrafya
+u_arg_04;ARG;6;SB.6.2.1;2;oyun;Aconcagua, Arjantin'de hangi sıradağda bulunur?;Andlar;Alpler;Atlas Dağları;Kayalık Dağlar;Aconcagua, Andlar'da Mendoza eyaletinde yükselir.;EK;coğrafya
+u_arg_05;ARG;6;SB.6.1.2;2;oyun;Ficciones adlı öykü kitabını kim yazdı?;Jorge Luis Borges;Julio Cortázar;Adolfo Bioy Casares;Ernesto Sábato;Jorge Luis Borges, Buenos Aires doğumlu bir öykücü ve şairdir.;EK;kişi
+u_arg_06;ARG;6;SB.6.1.2;2;oyun;2022 Dünya Kupası'nı kazanan Arjantin'in kaptanı kimdi?;Lionel Messi;Diego Maradona;Ángel Di María;Julián Álvarez;Messi, Katar'daki turnuvada Arjantin'in kaptanıydı.;EK;kişi
+u_nor_03;NOR;6;SB.6.2.1;2;oyun;Norveç fiyortlarının derin vadilerini başlıca hangi etken şekillendirdi?;Buzullar;Volkanlar;Kum fırtınaları;Mercanlar;Buzullar vadileri aşındırdı. Buzlar çekilince deniz bu vadilere doldu.;EK;coğrafya
+u_nor_04;NOR;6;SB.6.2.1;2;oyun;Geirangerfjord Norveç'in hangi kıyısındadır?;Batı kıyısı;Doğu kıyısı;Güneydoğu kıyısı;Kuzeydoğu kıyısı;Geirangerfjord, Batı Norveç Fiyortları Dünya Mirası alanının bir parçasıdır.;EK;coğrafya
+u_nor_05;NOR;6;SB.6.2.1;2;oyun;Güney Kutbu'na ulaşan ilk ekibi hangi Norveçli yönetti?;Roald Amundsen;Fridtjof Nansen;Thor Heyerdahl;Otto Sverdrup;Amundsen'in ekibi Güney Kutbu'na 1911'de ulaştı.;EK;kişi
+u_nor_06;NOR;6;SB.6.1.2;2;oyun;Çığlık adlı eseri yapan Norveçli sanatçı kimdir?;Edvard Munch;Pablo Picasso;Paul Gauguin;Vincent van Gogh;Munch, Çığlık kompozisyonunu farklı tekniklerle birden fazla kez çalıştı.;EK;kişi
+u_esp_03;ESP;6;SB.6.2.1;2;oyun;Toledo'nun tarihî merkezini kıvrılarak çevreleyen nehir hangisidir?;Tajo;Ebro;Guadalquivir;Duero;Tajo, Toledo'nun kayalık eski kentini üç taraftan çevreler.;EK;coğrafya
+u_esp_04;ESP;6;SB.6.2.1;2;oyun;Alhambra hangi İspanyol şehrindedir?;Granada;Sevilla;Kurtuba;Málaga;Alhambra, Granada'ya bakan Sabika tepesi üzerindedir.;EK;coğrafya
+u_esp_05;ESP;6;SB.6.1.2;2;oyun;Sagrada Família'nın en tanınan mimarı kimdir?;Antoni Gaudí;Santiago Calatrava;Rafael Moneo;Juan de Herrera;Gaudí, 1883'te yapının çalışmalarını devraldı ve özgün tasarımını geliştirdi.;EK;kişi
+u_esp_06;ESP;6;SB.6.1.2;2;oyun;Don Kişot'un yazarı kimdir?;Miguel de Cervantes;Federico García Lorca;Lope de Vega;Benito Pérez Galdós;Cervantes'in Don Kişot romanının ilk cildi 1605'te yayımlandı.;EK;kişi
+u_deu_01;DEU;6;SB.6.2.1;1;on_son;Almanya'nın başkenti neresidir?;Berlin;Münih;Hamburg;Viyana;"Berlin başkenttir; Viyana ise Avusturya'nın başkentidir.";TASLAK;maarif
+u_deu_02;DEU;6;SB.6.2.1;1;oyun;Almanya hangi kıtadadır?;Avrupa;Asya;Afrika;Kuzey Amerika;Almanya Orta Avrupa'dadır.;TASLAK;maarif
+u_deu_03;DEU;6;SB.6.2.1;2;oyun;Almanya'nın kuzeyinde kıyısı olan iki deniz hangileridir?;Kuzey Denizi ve Baltık Denizi;Akdeniz ve Karadeniz;Ege ve Adriyatik;Hazar ve Aral;Hamburg Kuzey Denizi'ne, Lübeck Baltık Denizi'ne yakındır.;TASLAK;maarif
+u_deu_04;DEU;6;SB.6.2.2;2;on_son;Almanya'dan geçerek Kuzey Denizi'ne dökülen ve ticarette çok kullanılan büyük nehir hangisidir?;Ren;Nil;Volga;Tuna;Ren Nehri İsviçre Alplerinden doğar, Hollanda'dan Kuzey Denizi'ne dökülür.;TASLAK;maarif
+u_deu_05;DEU;7;SB.7.3.2;2;on_son;Hareketli harflerle matbaayı 15. yüzyılda Avrupa'da geliştiren Alman kimdir?;Johannes Gutenberg;Albert Einstein;Martin Luther;Ludwig van Beethoven;Gutenberg'in matbaası bilginin hızla yayılmasını sağladı.;TASLAK;maarif
+u_deu_06;DEU;6;SB.6.6.1;2;on_son;Orta Çağ'da Lübeck merkezli, Kuzey Avrupa kentleri arasındaki ticaret birliğinin adı nedir?;Hansa Birliği;İpek Yolu Birliği;Avrupa Birliği;Kervansaray Birliği;Hansa kentleri Baltık ve Kuzey Denizi ticaretini yönetti.;TASLAK;maarif
+u_deu_07;DEU;7;SB.7.6.2;2;oyun;Görelilik kuramıyla tanınan, Almanya'da doğmuş fizikçi kimdir?;Albert Einstein;Isaac Newton;Galileo Galilei;Marie Curie;Einstein 1879'da Ulm'da doğdu.;TASLAK;maarif
+u_deu_08;DEU;6;SB.6.1.2;2;oyun;Bonn doğumlu, Dokuzuncu Senfoni'nin bestecisi kimdir?;Ludwig van Beethoven;Wolfgang Amadeus Mozart;Johann Sebastian Bach;Frédéric Chopin;Beethoven 1770'te Bonn'da doğdu. Mozart Avusturyalıdır.;TASLAK;maarif
+u_deu_09;DEU;7;SB.7.2.1;2;on_son;1989'da yıkılan ve Almanya'nın birleşmesinin simgesi olan yapı hangisidir?;Berlin Duvarı;Çin Seddi;Hadrian Duvarı;Brandenburg Kapısı;"Berlin Duvarı 9 Kasım 1989'da açıldı; Almanya 1990'da birleşti.";TASLAK;maarif
+u_deu_10;DEU;5;SB.5.1.2;1;on_son;Almanya'da yaşayan Türk kökenli nüfusun oluşmasında hangi olay etkili olmuştur?;1961'den itibaren işçi göçü;Haçlı Seferleri;Kavimler Göçü;Coğrafi Keşifler;1961 Türkiye-Almanya işgücü anlaşmasıyla başlayan göç iki ülke arasında güçlü kültürel bağlar yarattı.;TASLAK;maarif
+u_gbr_01;GBR;6;SB.6.2.1;1;on_son;Birleşik Krallık'ın başkenti neresidir?;Londra;Edinburgh;Manchester;Dublin;"Londra başkenttir; Dublin İrlanda'nın başkentidir.";TASLAK;maarif
+u_gbr_02;GBR;6;SB.6.2.1;2;on_son;Birleşik Krallık'ı oluşturan dört ülke hangileridir?;İngiltere, İskoçya, Galler, Kuzey İrlanda;İngiltere, İrlanda, İzlanda, Galler;İskoçya, Hollanda, Galler, İngiltere;İngiltere, Fransa, İskoçya, Galler;Devler Kaldırımı Kuzey İrlanda'da, St Kilda İskoçya'dadır.;TASLAK;maarif
+u_gbr_03;GBR;6;SB.6.2.1;2;oyun;Londra'dan geçen nehir hangisidir?;Thames;Seine;Ren;Tiber;Thames (Tems) Londra'yı ikiye ayırır.;TASLAK;maarif
+u_gbr_04;GBR;6;SB.6.2.1;2;on_son;Birleşik Krallık'ı Fransa'dan ayıran deniz hangisidir?;Manş Denizi;Baltık Denizi;Akdeniz;Kızıldeniz;Manş Denizi'nin altından Manş Tüneli geçer.;TASLAK;maarif
+u_gbr_05;GBR;7;SB.7.5.2;2;on_son;Buhar makinesinin yaygınlaştığı Sanayi Devrimi ilk olarak hangi ülkede başladı?;Birleşik Krallık (İngiltere);Japonya;İtalya;Mısır;"18. yüzyılda İngiltere'de başladı; Ironbridge Vadisi bunun simgesidir.";TASLAK;maarif
+u_gbr_06;GBR;6;SB.6.2.1;2;on_son;Başlangıç meridyeni (0° boylamı) Londra'daki hangi semtten geçer?;Greenwich;Westminster;Oxford;Bath;Greenwich Kraliyet Gözlemevi 0° boylamının başlangıcıdır.;TASLAK;maarif
+u_gbr_07;GBR;6;SB.6.1.2;2;oyun;Romeo ve Juliet'in yazarı İngiliz oyun yazarı kimdir?;William Shakespeare;Charles Dickens;Jane Austen;J. R. R. Tolkien;Shakespeare 1564-1616 yılları arasında yaşadı.;TASLAK;maarif
+u_gbr_08;GBR;7;SB.7.6.2;2;oyun;Evrim kuramını ortaya koyan İngiliz doğa bilimci kimdir?;Charles Darwin;Isaac Newton;Stephen Hawking;Alexander Fleming;Darwin Beagle gemisiyle yaptığı yolculuktaki gözlemlerine dayandı.;TASLAK;maarif
+u_gbr_09;GBR;8;FB.8.1.2;2;on_son;Birleşik Krallık'ta kışların aynı enlemdeki birçok yere göre ılık geçmesinin nedeni nedir?;Ilık Gulf Stream (Kuzey Atlantik) akıntısı;Ekvatora yakın olması;Çöllerle çevrili olması;Yüksek dağlarla korunması;Okyanus akıntısı batı kıyılarını ılıtır.;TASLAK;maarif
+u_dza_01;DZA;6;SB.6.2.1;1;on_son;Cezayir'in başkenti neresidir?;Cezayir (Alger);Oran;Tunus;Kahire;"Başkent, ülkeyle aynı adı taşıyan Cezayir kentidir; Tunus ise komşu ülkenin başkentidir.";TASLAK;maarif
+u_dza_02;DZA;6;SB.6.2.1;2;on_son;Cezayir yüzölçümü bakımından Afrika'nın kaçıncı büyük ülkesidir?;Birinci;Beşinci;Onuncu;Yirminci;Cezayir 2,38 milyon km² ile Afrika'nın en büyük ülkesidir.;TASLAK;maarif
+u_dza_03;DZA;6;SB.6.2.2;1;on_son;Cezayir topraklarının büyük bölümünü hangi çöl kaplar?;Sahra;Gobi;Atacama;Kalahari;Sahra dünyanın en büyük sıcak çölüdür.;TASLAK;maarif
+u_dza_04;DZA;6;SB.6.2.1;2;oyun;Cezayir'in kuzeyinde hangi deniz vardır?;Akdeniz;Kızıldeniz;Karadeniz;Arap Denizi;Tipasa ve Cezayir Kasbahı Akdeniz kıyısındadır.;TASLAK;maarif
+u_dza_05;DZA;6;SB.6.3.2;3;oyun;Cezayir'de Berberilerin (Amazigh) M'Zab Vadisi'nde kurduğu kentlerin en önemli özelliği nedir?;Çöl koşullarına uyumlu, planlı toprak mimarisi;Gökdelenlerle dolu olmaları;Buzul vadilerinde olmaları;Yalnızca ahşaptan yapılmaları;10-11. yüzyıldan beri yaşanan kentler kurak iklime göre tasarlanmıştır.;TASLAK;maarif
+u_dza_06;DZA;7;SB.7.3.1;3;on_son;16. yüzyılda Cezayir'in Osmanlı yönetimine girmesinde rol oynayan ünlü denizci kimdir?;Barbaros Hayreddin Paşa;Piri Reis;Turgut Reis;Kılıç Ali Paşa;Barbaros kardeşler Cezayir'i Osmanlı'ya bağladı (1519).;TASLAK;maarif
+u_dza_07;DZA;8;FB.8.1.2;2;on_son;Sahra'da gündüz çok sıcak, gece soğuk olmasının nedeni nedir?;Havanın kuru ve bulutsuz olması;Denize çok yakın olması;Ekvatorun tam üstünde olması;Sürekli yağmur yağması;Kuru havada ısı geceleri hızla uzaya kaçar.;TASLAK;maarif
+u_dza_08;DZA;5;SB.5.3.3;2;oyun;Timgad, Djemila ve Tipasa'daki kalıntılar Cezayir'in hangi dönemine ait izler taşır?;Roma dönemi;Osmanlı dönemi;Taş Devri;Sanayi dönemi;Kuzey Afrika uzun süre Roma İmparatorluğu'nun parçasıydı.;TASLAK;maarif
+u_eth_01;ETH;6;SB.6.2.1;1;on_son;Etiyopya'nın başkenti neresidir?;Addis Ababa;Nairobi;Asmara;Hartum;Addis Ababa aynı zamanda Afrika Birliği'nin merkezidir.;TASLAK;maarif
+u_eth_02;ETH;6;SB.6.2.1;2;on_son;Etiyopya'nın denize kıyısı var mıdır?;Hayır, denize kıyısı olmayan bir ülkedir;Evet, Akdeniz kıyısındadır;Evet, Atlas Okyanusu kıyısındadır;Evet, Karadeniz kıyısındadır;Etiyopya Afrika Boynuzu'nda, denize kıyısı olmayan bir ülkedir.;TASLAK;maarif
+u_eth_03;ETH;6;SB.6.2.2;2;on_son;Nil'in büyük kolu Mavi Nil hangi gölden doğar?;Tana Gölü;Victoria Gölü;Çad Gölü;Van Gölü;Mavi Nil Etiyopya'daki Tana Gölü'nden çıkar.;TASLAK;maarif
+u_eth_04;ETH;6;SB.6.5.1;2;on_son;Dünyaca ünlü kahve bitkisinin anavatanı olarak hangi ülke kabul edilir?;Etiyopya;Brezilya;İtalya;Türkiye;Kahve Etiyopya yaylalarında doğal olarak yetişir.;TASLAK;maarif
+u_eth_05;ETH;7;SB.7.6.2;2;on_son;Etiyopya'da bulunan, 3,2 milyon yıllık ünlü insansı fosile ne ad verilir?;Lucy;Ötzi;Tutankamon;Turkana;Lucy 1974'te Aşağı Awash Vadisi'nde bulundu.;TASLAK;maarif
+u_eth_06;ETH;8;FB.8.1.2;2;on_son;Etiyopya'nın büyük bölümü yüksek yayladır. Bu durum ülkenin iklimini nasıl etkiler?;Ekvatora yakın olmasına rağmen ılıman ve serin olur;Kutup iklimi görülür;Her yer çöldür;Sürekli kar yağar;Yükselti arttıkça sıcaklık düşer.;TASLAK;maarif
+u_eth_07;ETH;5;SB.5.1.2;2;oyun;Etiyopya'da kullanılan takvimin özelliği nedir?;Kendine özgü takvimi vardır, yılbaşı Eylül'dedir;Takvim kullanılmaz;Yılbaşı her zaman Ocak'tadır;Sadece Ay takvimi kullanılır;"Etiyopya takvimi 13 aydan oluşur; yılbaşı (Enkutatash) 11 veya 12 Eylül'dür.";TASLAK;maarif
+u_eth_08;ETH;6;SB.6.2.1;2;oyun;Etiyopya hangi kıtadadır?;Afrika;Asya;Avrupa;Okyanusya;Doğu Afrika'dadır.;TASLAK;maarif
+u_ken_01;KEN;6;SB.6.2.1;1;on_son;Kenya'nın başkenti neresidir?;Nairobi;Mombasa;Dodoma;Kampala;Nairobi başkenttir, Mombasa ise ana liman kentidir.;TASLAK;maarif
+u_ken_02;KEN;6;SB.6.2.1;2;on_son;Kenya'nın topraklarından hangi önemli enlem çizgisi geçer?;Ekvator;Yengeç Dönencesi;Oğlak Dönencesi;Kuzey Kutup Dairesi;"Ekvator Kenya'yı ikiye böler; ülke hem kuzey hem güney yarım kürede toprak taşır.";TASLAK;maarif
+u_ken_03;KEN;6;SB.6.2.1;2;on_son;Kenya'nın doğusunda hangi okyanus vardır?;Hint Okyanusu;Atlas Okyanusu;Pasifik;Arktik;Mombasa ve Lamu Hint Okyanusu kıyısındadır.;TASLAK;maarif
+u_ken_04;KEN;6;SB.6.2.2;2;on_son;Kenya'da her yıl milyonlarca yaban hayvanının göç ettiği ünlü savan hangisidir?;Masai Mara;Sahra;Amazon;Tundra;Masai Mara Tanzanya'daki Serengeti ile birleşir.;TASLAK;maarif
+u_ken_05;KEN;6;SB.6.1.2;2;on_son;Kenya ve Tanzanya'da yaygın konuşulan, Doğu Afrika'nın ortak dili hangisidir?;Svahili;Arapça;Hintçe;Portekizce;Svahili dili kıyı ticareti sırasında Bantu dilleri ve Arapçanın etkisiyle gelişti.;TASLAK;maarif
+u_ken_06;KEN;7;SB.7.2.2;2;on_son;Ağaç dikme hareketi Yeşil Kuşak ile Nobel Barış Ödülü alan Kenyalı çevreci kimdir?;Wangari Maathai;Nelson Mandela;Kofi Annan;Malala Yusufzay;Maathai 2004'te ödülü alan ilk Afrikalı kadın oldu.;TASLAK;maarif
+u_ken_07;KEN;6;SB.6.2.2;3;oyun;Doğu Afrika'yı boydan boya kesen büyük kırık hattı hangisidir?;Büyük Rift Vadisi;Büyük Kanyon;Mariana Çukuru;Ölü Deniz Çukuru;Rift Vadisi'ndeki tuzlu göller flamingolara ev sahipliği yapar.;TASLAK;maarif
+u_ken_08;KEN;8;FB.8.1.1;3;on_son;Ekvator üzerindeki Kenya'da yıl boyunca gündüz ve gece süreleri nasıldır?;Yaklaşık eşittir (12 saat);Yazın 20 saat gündüz olur;Kışın hiç gündüz olmaz;Gündüz hep gece ikiye katlanır;Ekvatorda gece-gündüz süresi yıl boyu yaklaşık 12'şer saattir.;TASLAK;maarif
+u_mar_01;MAR;6;SB.6.2.1;1;on_son;Fas'ın başkenti neresidir?;Rabat;Kazablanka;Marakeş;Fez;"Rabat başkenttir; Kazablanka en büyük kenttir.";TASLAK;maarif
+u_mar_02;MAR;6;SB.6.2.1;2;on_son;Fas hangi iki su kütlesine kıyısı olan bir ülkedir?;Akdeniz ve Atlas Okyanusu;Kızıldeniz ve Hint Okyanusu;Karadeniz ve Hazar;Baltık ve Kuzey Denizi;Essaouira Atlas kıyısında, Tetuan Akdeniz yakınındadır.;TASLAK;maarif
+u_mar_03;MAR;6;SB.6.2.2;2;on_son;Fas'ı kuzeydoğudan güneybatıya kesen sıradağlar hangisidir?;Atlas Dağları;And Dağları;Himalayalar;Alpler;Atlas Dağları, Ait-Ben-Haddou gibi ksarların bulunduğu bölgeyi çevreler.;TASLAK;maarif
+u_mar_04;MAR;6;SB.6.3.2;2;on_son;Fas'taki Fez ve Marakeş kentlerinin eski bölümlerine ne ad verilir?;Medina;Akropol;Forum;Kasaba;"Medina, Arapçada 'kent' anlamına gelir; dar sokaklı tarihî merkezleri anlatır.";TASLAK;maarif
+u_mar_05;MAR;5;SB.5.1.2;2;oyun;Fas'ta yaygın, konik toprak kapta pişirilen yemeğin adı nedir?;Tajin;Pizza;Suşi;Kebap;Tajin hem yemeğin hem pişirildiği toprak kabın adıdır.;TASLAK;maarif
+u_mar_06;MAR;6;SB.6.6.1;3;on_son;14. yüzyılda Tanca'dan yola çıkıp Anadolu dâhil pek çok ülkeyi gezen ve gördüklerini yazan Faslı gezgin kimdir?;İbn Battuta;Marco Polo;Evliya Çelebi;Kristof Kolomb;İbn Battuta yaklaşık 30 yıl boyunca Afrika, Asya ve Avrupa'yı gezdi.;TASLAK;maarif
+u_mar_07;MAR;6;SB.6.2.1;2;oyun;Fas ile İspanya arasındaki boğaz hangisidir?;Cebelitarık Boğazı;Çanakkale Boğazı;Hürmüz Boğazı;Bab-ül Mendep;Boğaz Avrupa ile Afrika'yı birbirine en çok yaklaştıran yerdir.;TASLAK;maarif
+u_mar_08;MAR;6;SB.6.5.1;2;oyun;Fez'in ünlü Chouara tabakhanesi hangi geleneksel üretimle tanınır?;Deri işleme ve boyama;Cam üfleme;Seramik fırınlama;İpek böcekçiliği;Yüzyıllardır doğal boyalarla deri boyanan havuzlar bulunur.;TASLAK;maarif
+u_irn_01;IRN;6;SB.6.2.1;1;on_son;İran'ın başkenti neresidir?;Tahran;İsfahan;Tebriz;Bağdat;"Tahran başkenttir; Bağdat Irak'ın başkentidir.";TASLAK;maarif
+u_irn_02;IRN;5;SB.5.2.4;1;on_son;İran, Türkiye'nin hangi yönünde komşusudur?;Doğu;Batı;Kuzey;Güney;İran Türkiye'nin doğu sınır komşusudur.;TASLAK;maarif
+u_irn_03;IRN;6;SB.6.2.1;2;on_son;İran'ın kuzeyinde kıyısı olan, dünyanın en büyük gölü hangisidir?;Hazar Denizi;Van Gölü;Aral Gölü;Baykal Gölü;Hazar, denize bağlantısı olmayan dünyanın en büyük göl havzasıdır.;TASLAK;maarif
+u_irn_04;IRN;6;SB.6.2.1;2;oyun;İran'ın güneyindeki körfez hangisidir?;Basra Körfezi;İzmit Körfezi;Bengal Körfezi;Meksika Körfezi;Basra Körfezi ile Umman Denizi Hürmüz Boğazı'yla bağlanır.;TASLAK;maarif
+u_irn_05;IRN;6;SB.6.3.2;2;on_son;Şehname adlı büyük destanı yazan İranlı şair kimdir?;Firdevsî;Hafız;Mevlânâ;Ömer Hayyam;Firdevsî Şehname'yi 1010 dolaylarında tamamladı.;TASLAK;maarif
+u_irn_06;IRN;6;SB.6.6.1;2;on_son;Su sıkıntısı olan İran'da yer altından su taşımak için kazılan eski kanallara ne ad verilir?;Kanat (kariz);Su kemeri;Baraj;Kanal Grande;Kanatlar binlerce yıldır kullanılır ve Dünya Mirası listesindedir.;TASLAK;maarif
+u_irn_07;IRN;5;SB.5.1.2;2;on_son;21 Mart'ta İran'da ve Türkiye'de kutlanan bahar bayramı hangisidir?;Nevruz;Hıdırellez;Yılbaşı;Ramazan Bayramı;Nevruz, 2009'dan beri UNESCO somut olmayan miras listesindedir (çok uluslu dosya).;TASLAK;maarif
+u_irn_08;IRN;6;SB.6.3.1;3;oyun;Mevlânâ Celâleddîn-i Rûmî nerede doğmuştur?;Belh (bugünkü Afganistan);Tahran;Konya;Bağdat;"Mevlânâ 1207'de Belh'te doğdu, Konya'da yaşadı; eserlerini Farsça yazdı.";TASLAK;maarif
+u_tur_07;TUR;6;SB.6.2.1;2;on_son;Türkiye'nin üç tarafı denizlerle çevrilidir. Bu denizler hangileridir?;Karadeniz, Ege, Akdeniz;Kızıldeniz, Akdeniz, Ege;Hazar, Karadeniz, Akdeniz;Baltık, Ege, Akdeniz;Türkiye bu yüzden 'üç tarafı denizlerle çevrili yarımada' olarak anılır.;TASLAK;maarif
+u_tur_08;TUR;5;SB.5.3.1;2;oyun;Türkiye'nin 2025 itibarıyla UNESCO Dünya Mirası Listesi'nde yaklaşık kaç alanı vardır?;22;5;50;100;"2023'te Gordion ve Orta Çağ ahşap direkli camileri eklendi; 2025'te Sardes ve Lidya tümülüsleri ile toplam 22 oldu.";TASLAK;maarif
+u_tur_09;TUR;8;FB.8.1.1;2;on_son;Türkiye'de en uzun gündüz yılın hangi gününde yaşanır?;21 Haziran;21 Aralık;21 Mart;23 Eylül;Kuzey yarım kürede 21 Haziran en uzun gündür.;TASLAK;maarif
+u_ita_07;ITA;6;SB.6.2.2;2;oyun;İtalya'nın güneyindeki Sicilya adasında bulunan etkin yanardağ hangisidir?;Etna;Vezüv;Fuji;Kilimanjaro;Etna Avrupa'nın en etkin yanardağlarındandır.;TASLAK;maarif
+u_ita_08;ITA;6;SB.6.2.1;2;on_son;İtalya'nın kuzeyinde, onu diğer Avrupa ülkelerinden ayıran sıradağ hangisidir?;Alpler;Pireneler;Karpatlar;Atlas Dağları;Alpler İtalya ile Fransa, İsviçre ve Avusturya arasında doğal sınırdır.;TASLAK;maarif
+u_esp_07;ESP;6;SB.6.2.1;2;on_son;İspanya'nın Atlas Okyanusu'ndaki takımadaları hangileridir?;Kanarya Adaları;Balear Adaları;Azor Adaları;Kıbrıs;Garajonay Milli Parkı Kanarya Adaları'ndaki La Gomera'dadır. Balear Adaları ise Akdeniz'dedir.;TASLAK;maarif
+u_esp_08;ESP;6;SB.6.2.1;3;on_son;İspanya için hangisi doğrudur?;"Kuzey yarım kürededir; ana karasının çoğu Greenwich'in batısındadır";Güney yarım kürededir;Ekvator üzerindedir;Tamamı doğu yarım küredir;Madrid yaklaşık 3,7° B boylamındadır. Mevsimler Türkiye ile aynı aylarda yaşanır.;TASLAK;maarif
+u_esp_09;ESP;6;SB.6.3.2;2;on_son;Endülüs Emevi Devleti'nin başkenti olan İspanyol kenti hangisidir?;Kurtuba (Córdoba);Madrid;Barselona;Bilbao;Kurtuba 10. yüzyılda Avrupa'nın en büyük kentlerinden biriydi.;TASLAK;maarif
+u_fra_07;FRA;6;SB.6.2.1;2;oyun;Avrupa'nın en yüksek dağlarından Mont Blanc, Fransa'nın hangi sınırındadır?;İtalya sınırında (Alpler);İspanya sınırında;Almanya sınırında;Belçika sınırında;Mont Blanc yaklaşık 4806 m'dir.;TASLAK;maarif
+u_fra_08;FRA;7;SB.7.4.3;2;on_son;'Özgürlük, Eşitlik, Kardeşlik' sloganı hangi tarihî olayla ünlenmiştir?;Fransız İhtilali (1789);Sanayi Devrimi;Rönesans;Coğrafi Keşifler;Fransız İhtilali milliyetçilik ve demokrasi fikirlerini yaydı.;TASLAK;maarif
+u_jpn_07;JPN;6;SB.6.2.2;2;on_son;Japonya'da sık deprem olmasının nedeni nedir?;Levha sınırlarının üzerinde olması;Çöl iklimi;Ekvatora yakınlığı;Büyük nehirleri;"Japonya Pasifik Ateş Çemberi üzerindedir; bu yüzden binalar depreme dayanıklı yapılır.";TASLAK;maarif
+u_jpn_08;JPN;5;SB.5.1.2;1;oyun;Japonya'da eve girerken genellikle ne yapılır?;Ayakkabılar çıkarılır;Şapka takılır;Kapı çalınmaz;Şemsiye açılır;Evlerin girişinde (genkan) ayakkabılar çıkarılır.;TASLAK;maarif
+u_chn_07;CHN;6;SB.6.6.1;2;on_son;Kâğıt, pusula, barut ve matbaanın ilk kez geliştirildiği ülke olarak hangisi bilinir?;Çin;Mısır;İngiltere;Peru;Bu dört buluş 'Çin'in dört büyük icadı' olarak anılır.;TASLAK;maarif
+u_chn_08;CHN;6;SB.6.3.1;3;on_son;Çin Seddi'nin ilk bölümlerinin yapılmasında hangi topluluklara karşı savunma amaçlanmıştı?;Kuzeydeki bozkır topluluklarına (ör. Hunlar);Güneydeki denizcilere;Japon samuraylara;Avrupalı tüccarlara;Asya Hunları gibi bozkır toplulukları Çin'in kuzey sınırına akınlar düzenliyordu.;TASLAK;maarif
+u_ind_07;IND;6;SB.6.2.2;2;on_son;Hindistan'da yaz aylarında bol yağış getiren mevsimlik rüzgârlara ne ad verilir?;Muson;Poyraz;Lodos;Tayfun;Muson yağışları tarım için çok önemlidir.;TASLAK;maarif
+u_ind_08;IND;6;SB.6.6.1;2;on_son;Bugün kullandığımız sıfır ve onluk sayı sisteminin gelişiminde hangi uygarlığın büyük katkısı vardır?;Hint uygarlığı;Roma uygarlığı;Maya uygarlığı;Viking uygarlığı;Sistem Hindistan'da gelişti, Müslüman bilginler aracılığıyla Avrupa'ya ulaştı.;TASLAK;maarif
+u_egy_07;EGY;6;SB.6.2.2;2;on_son;Antik Mısır uygarlığının Nil Nehri kıyısında gelişmesinin nedeni nedir?;Nil'in taşkınlarının toprağı verimli kılması;Nil'in donması;Nil'in çölde kaybolması;Nil'in tuzlu olması;Herodot 'Mısır Nil'in armağanıdır' demiştir.;TASLAK;maarif
+u_egy_08;EGY;5;SB.5.3.3;2;on_son;Mısır hiyerogliflerinin çözülmesini sağlayan taş hangisidir?;Rosetta Taşı;Bisotun Yazıtı;Orhun Yazıtı;Kadeş Tableti;Champollion 1822'de Rosetta Taşı'ndaki üç yazıyı karşılaştırarak hiyeroglifleri çözdü.;TASLAK;maarif

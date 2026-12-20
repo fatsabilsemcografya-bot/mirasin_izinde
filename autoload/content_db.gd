@@ -71,6 +71,17 @@ const DEFAULT_SETTINGS := {
 		"realistic_textures": true,
 		"guide_model": "character-female-b",
 	},
+	"question_rules": {
+		"country_count": 3,
+		"site_count": 3,
+		"gate_count": 6,
+		"gate_pass_ratio": 0.67,
+		"gate_points": 30,
+		"gate_money": 150,
+		"pretest_count": 20,
+		"posttest_count": 20,
+		"require_pretest": true,
+	},
 }
 
 var items: Array[Dictionary] = []
@@ -299,53 +310,264 @@ func site_lonlat(site: Dictionary) -> Vector2:
 	return Vector2(lon_text.to_float(), lat_text.to_float())
 
 
-## Miras alanının dedektif soruları. Her biri: soru, dogru_cevap, yanlislar (liste), aciklama.
+## Miras alanının bütün soruları (miras_sorulari.csv). Her biri: id, soru, dogru_cevap, yanlislar,
+## aciklama, sinif, kazanim_kodu, zorluk, test, kapsam, kaynak (miras_id).
 func questions_for_site(site_id: String) -> Array:
-	var site: Dictionary = _sites_by_id.get(site_id, {})
-	if site.is_empty():
-		return []
-	var first := "doga" if str(site.get("tur", "")) == "Doğal" else "miras"
-	var bridge := ["harita", "ekonomi", "kaynak", "toplum"]
-	return [_school_question(first, site_id), _school_question(bridge[posmod(hash(site_id), bridge.size())], site_id)]
+	return site_questions.get(site_id, [])
 
 
-func questions_for_country(_country_id: String) -> Array:
-	return school_questions
+## Sürpriz sorular ve bölüm sonu için: ülke soruları + o ülkedeki bütün miras alanı soruları.
+func questions_for_country(country_id: String) -> Array:
+	var pool: Array = country_questions.get(country_id, []).duplicate()
+	for site in sites_for_country(country_id):
+		pool.append_array(questions_for_site(str(site["id"])))
+	return pool
 
 
-## Ülke rehberi programdaki farklı öğrenme alanlarını bir araya getirir.
+## Varışta rehberin sorduğu sorular: ülke sorularından (settings.question_rules.country_count, 3) +
+## oyuncunun sınıf düzeyine uygun bir genel Maarif sorusu. Daha önce sorulanlar sona kalır.
 func country_quiz(country_id: String) -> Array:
-	var selected: Array = []
-	for area in ["harita", "toplum", "ekonomi", "kaynak"]:
-		selected.append(_school_question(area, country_id))
-	selected.shuffle()
-	return selected
+	var n := int(question_rule("country_count"))
+	var out := pick(country_questions.get(country_id, []), n)
+	out.append_array(pick(general_for_grade(["harita", "toplum"]), 1, out))
+	if out.size() < n + 1:
+		out.append_array(pick(general_for_grade([]), n + 1 - out.size(), out))
+	return out
+
+
+## Miras alanında sorulan sorular (settings.question_rules.site_count, 3). Alanın soruları yetmezse
+## "Ortak Mirasımız" öğrenme alanından genel sorularla tamamlanır.
+func site_quiz(site_id: String) -> Array:
+	var n := int(question_rule("site_count"))
+	var out := pick(questions_for_site(site_id), n)
+	if out.size() < n:
+		var area := "doga" if str(get_site(site_id).get("tur", "")) == "Doğal" else "miras"
+		out.append_array(pick(general_for_grade([area]), n - out.size(), out))
+	return out
+
+
+## Bölüm sonu (ülkeden ayrılma) soruları: ülke + o ülkede GEZİLEN alanların soruları.
+## Önce hiç sorulmamış ya da yanlış cevaplanmış sorular gelir.
+func gate_quiz(country_id: String) -> Array:
+	var pool: Array = country_questions.get(country_id, []).duplicate()
+	for site in sites_for_country(country_id):
+		var sid := str(site["id"])
+		if GameState.visited_sites.has(sid) or GameState.is_site_completed(sid):
+			pool.append_array(questions_for_site(sid))
+	return pick(pool, int(question_rule("gate_count")))
+
+
+func question_rule(key: String) -> Variant:
+	var rules: Dictionary = settings.get("question_rules", {})
+	return rules.get(key, DEFAULT_SETTINGS["question_rules"].get(key))
+
+
+## Oyuncunun sınıfına (ön testte seçilir) uygun genel sorular; areas boşsa hepsi.
+func general_for_grade(areas: Array) -> Array:
+	var grade := GameState.grade
+	var out: Array = []
+	for q in school_questions:
+		if not areas.is_empty() and not areas.has(q["kategori"]):
+			continue
+		if grade > 0 and int(q["sinif"]) > grade:
+			continue
+		out.append(q)
+	if out.is_empty() and not areas.is_empty():
+		return general_for_grade([])
+	return out
+
+
+## Havuzdan n soru seçer. Hiç sorulmamış sorular önce, sonra en az sorulanlar; doğru bilinenler
+## yanlış bilinenlerden sonra gelir. Eşitlikte rastgele. exclude: zaten seçilmiş sorular.
+func pick(pool: Array, n: int, exclude: Array = []) -> Array:
+	var ids := {}
+	for q in exclude:
+		ids[q["id"]] = true
+	var cands: Array = []
+	for q in pool:
+		if ids.has(q["id"]):
+			continue
+		ids[q["id"]] = true
+		var st: Dictionary = GameState.question_stats.get(q["id"], {})
+		var seen := int(st.get("seen", 0))
+		var right := int(st.get("correct", 0))
+		var score := seen * 10.0 + (5.0 if right > 0 and right >= seen else 0.0) + randf() * 3.0
+		cands.append([score, q])
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	var out: Array = []
+	for c in cands.slice(0, n):
+		out.append(c[1])
+	return out
+
+
+## Bir sorunun kimliği (CSV'de id sütunu yoksa sorudan üretilir).
+func question_id(row: Dictionary, prefix: String) -> String:
+	var id := str(row.get("id", "")).strip_edges()
+	if id != "":
+		return id
+	return "%s_%s" % [prefix, str(hash(str(row.get("soru", "")))).replace("-", "n")]
+
+
+## Ön test: test sütunu "on_son" olan sorulardan. Ana ülkelerin (en az 5 miras alanı olan ülkeler;
+## öğrenci listesindeki 15 ülke) her birinden 1 soru + kalan sayı kadar farklı öğrenme alanlarından genel soru.
+## Katılımcı koduna göre karıştırılır: aynı kodla yeniden başlanırsa aynı test gelir.
+func pretest_items() -> Array:
+	var n := int(question_rule("pretest_count"))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("on_test:" + GameState.participant_code)
+	var by_country := {}
+	var general: Array = []
+	for q in _test_eligible():
+		if str(q["kapsam"]) == "genel":
+			general.append(q)
+			continue
+		var c := str(q.get("ulke_kodu", ""))
+		if not by_country.has(c):
+			by_country[c] = []
+		by_country[c].append(q)
+	var main: Array = []
+	for c in countries_with_sites():
+		if sites_for_country(c).size() >= 5 and by_country.has(c):
+			main.append(c)
+	main.sort()
+	_shuffle(main, rng)
+	var out: Array = []
+	for c in main:
+		if out.size() >= n - 3:
+			break
+		var list: Array = by_country[c]
+		list.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+		out.append(list[rng.randi() % list.size()])
+	general.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	_shuffle(general, rng)
+	var areas := {}
+	for q in general:
+		if out.size() >= n:
+			break
+		var area := str(q.get("ogrenme_alani", ""))
+		if areas.has(area) and areas.size() < 6:
+			continue
+		areas[area] = true
+		out.append(q)
+	return out
+
+
+## Son test: oyuncunun ulaştığı konulardan sorular.
+##   1) Ön testteki maddelerden konusu işlenmiş olanlar (gezilen ülkeler + bütün genel maddeler) →
+##      "ortak maddeler", ön-son karşılaştırması bunlarla yapılır.
+##   2) Gezilen ülke ve alanların test maddeleri (oyunda hiç sorulmamışlar önce).
+##   3) Gerekirse oyunda karşılaşılan öğrenme çıktılarından genel sorular (en çok dörtte bir).
+func posttest_items() -> Array:
+	var n := int(question_rule("posttest_count"))
+	var covered_countries := {}
+	for c in GameState.gates_passed:
+		covered_countries[c] = true
+	var covered_sites := {}
+	for s in GameState.visited_sites + GameState.completed_sites:
+		covered_sites[s] = true
+		var site := get_site(str(s))
+		if not site.is_empty():
+			covered_countries[site["ulke_kodu"]] = true
+	var covered_codes := {}
+	for id in GameState.question_stats:
+		covered_codes[str(GameState.question_stats[id].get("kod", ""))] = true
+	var out: Array = []
+	var used := {}
+	for id in GameState.pretest_ids():
+		var q: Dictionary = _all_questions_by_id.get(id, {})
+		if q.is_empty():
+			continue
+		if str(q["kapsam"]) == "genel" or covered_countries.has(q.get("ulke_kodu", "")):
+			out.append(q)
+			used[id] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("son_test:" + GameState.participant_code + str(GameState.gates_passed.size()))
+	var content: Array = []
+	var general: Array = []
+	for q in _test_eligible():
+		if used.has(q["id"]):
+			continue
+		match str(q["kapsam"]):
+			"ulke":
+				if covered_countries.has(q["ulke_kodu"]):
+					content.append(q)
+			"miras":
+				if covered_sites.has(q["miras_id"]):
+					content.append(q)
+			_:
+				if covered_codes.has(q["kazanim_kodu"]):
+					general.append(q)
+	_shuffle(content, rng)
+	content.sort_custom(func(a, b): return int(GameState.question_stats.has(a["id"])) < int(GameState.question_stats.has(b["id"])))
+	_shuffle(general, rng)
+	for q in content:
+		if out.size() >= n:
+			break
+		out.append(q)
+	var max_general := n / 4
+	for q in general:
+		if out.size() >= n or max_general <= 0:
+			break
+		out.append(q)
+		max_general -= 1
+	return out
+
+
+func _test_eligible() -> Array:
+	var out: Array = []
+	for q in _all_questions_by_id.values():
+		if str(q.get("test", "")) == "on_son":
+			out.append(q)
+	return out
+
+
+func get_any_question(id: String) -> Dictionary:
+	return _all_questions_by_id.get(id, {})
+
+
+func kazanim(code: String) -> Dictionary:
+	return kazanimlar.get(code, {})
+
+
+func _shuffle(arr: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi() % (i + 1)
+		var t: Variant = arr[i]
+		arr[i] = arr[j]
+		arr[j] = t
 
 
 var school_questions: Array = []
-var _school_by_area: Dictionary = {}
+## Bütün sorular (genel, ülke, miras): id → soru. Ön/son test ve dışa aktarma için.
+var _all_questions_by_id: Dictionary = {}
+## Öğrenme çıktıları (data/kazanimlar.csv): kod → {kod, sinif, ders, ogrenme_alani, ogrenme_ciktisi}.
+var kazanimlar: Dictionary = {}
 
 
 func _load_school_questions() -> void:
+	for row in read_csv("res://data/kazanimlar.csv"):
+		kazanimlar[str(row["kod"])] = row
 	for row in read_csv("res://data/sosyal_bilgiler_sorulari.csv"):
-		var area := str(row["kategori"])
 		var q := {
+			"id": question_id(row, "g"),
+			"kapsam": "genel",
+			"kategori": str(row["kategori"]),
 			"soru": str(row["soru"]),
 			"dogru_cevap": str(row["dogru_cevap"]),
 			"yanlislar": [row["yanlis_1"], row["yanlis_2"], row["yanlis_3"]],
 			"aciklama": str(row["aciklama"]),
 			"sinif": int(row["sinif"]),
 			"ogrenme_alani": str(row["ogrenme_alani"]),
+			"kazanim_kodu": str(row.get("kazanim_kodu", "")),
+			"zorluk": int(row.get("zorluk", "1")),
+			"test": str(row.get("test", "oyun")),
 		}
 		school_questions.append(q)
-		if not _school_by_area.has(area):
-			_school_by_area[area] = []
-		_school_by_area[area].append(q)
-
-
-func _school_question(area: String, seed: String) -> Dictionary:
-	var pool: Array = _school_by_area[area]
-	return pool[posmod(hash(seed + area), pool.size())]
+		_all_questions_by_id[q["id"]] = q
+	for group in [site_questions, country_questions]:
+		for key in group:
+			for q in group[key]:
+				_all_questions_by_id[q["id"]] = q
 
 
 ## Ülkeye bu araçla gelinince başlanacak yer: {"tur", "ad", "lonlat", "yedek"}.
@@ -536,13 +758,22 @@ func _load_questions(path: String, key_column: String) -> Dictionary:
 		if str(row.get("soru", "")) == "" or str(row.get("dogru_cevap", "")) == "" or wrong.is_empty():
 			push_warning("%s: soru, dogru_cevap ve en az bir yanlis_ cevap dolu olmalı." % where)
 			continue
+		var kapsam := "ulke" if key_column == "ulke_kodu" else "miras"
 		var q := {
+			"id": question_id(row, kapsam + "_" + site_id),
+			"kapsam": kapsam,
+			"ulke_kodu": site_id if kapsam == "ulke" else str(_sites_by_id[site_id].get("ulke_kodu", "")),
+			"miras_id": site_id if kapsam == "miras" else "",
 			"soru": str(row["soru"]),
 			"dogru_cevap": str(row["dogru_cevap"]),
 			"yanlislar": wrong,
 			"aciklama": str(row.get("aciklama", "")),
 			"durum": str(row.get("durum", "")),
 			"kategori": str(row.get("kategori", "genel")),
+			"sinif": int(str(row.get("sinif", "0"))),
+			"kazanim_kodu": str(row.get("kazanim_kodu", "")),
+			"zorluk": int(str(row.get("zorluk", "1"))),
+			"test": str(row.get("test", "oyun")),
 		}
 		if not out.has(site_id):
 			out[site_id] = []

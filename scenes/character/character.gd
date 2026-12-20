@@ -164,6 +164,11 @@ func _on_start_pressed() -> void:
 	}
 	GameState.current_scene = next_scene
 	SaveManager.save_game()
+	# Ön test: yolculuğa başlamadan önce (bir kez). Son test odadan açılır.
+	if bool(ContentDB.question_rule("require_pretest")) and not GameState.has_pretest():
+		get_tree().set_meta("test_mode", "on")
+		_go_to("res://scenes/test/test.tscn")
+		return
 	_go_to(next_scene)
 
 

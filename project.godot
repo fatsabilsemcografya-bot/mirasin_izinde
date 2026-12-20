@@ -25,6 +25,7 @@ GameState="*res://autoload/game_state.gd"
 SaveManager="*res://autoload/save_manager.gd"
 Hud="*res://autoload/hud.tscn"
 Gecis="*res://autoload/gecis.gd"
+SupabaseClient="*res://autoload/supabase_client.gd"
 
 [display]
 

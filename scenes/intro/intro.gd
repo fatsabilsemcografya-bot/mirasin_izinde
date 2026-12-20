@@ -14,9 +14,13 @@ extends Control
 ## "Görsel Kaynakları" düğmesinin açacağı sahne (fotoğraf ve simgelerin lisans listesi).
 @export_file("*.tscn") var credits_scene: String = "res://scenes/credits/credits.tscn"
 
+## "Test Grubu Girişi" düğmesinin açacağı sahne (öğretmen oda açma / öğrenci kod-QR ile katılma).
+@export_file("*.tscn") var test_group_scene: String = "res://scenes/test_group/test_group.tscn"
+
 @onready var menu: VBoxContainer = $Center/Menu
 @onready var new_button: Button = $Center/Menu/NewButton
 @onready var continue_button: Button = $Center/Menu/ContinueButton
+@onready var test_group_button: Button = $Center/Menu/TestGroupButton
 @onready var how_to_button: Button = $Center/Menu/Links/HowToButton
 @onready var quit_button: Button = $Center/Menu/Links/QuitButton
 @onready var info_label: Label = $Center/Menu/InfoLabel
@@ -30,6 +34,7 @@ func _ready() -> void:
 	Hud.show_bar(false)
 	new_button.pressed.connect(_on_new_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
+	test_group_button.pressed.connect(_go_to.bind(test_group_scene))
 	how_to_button.pressed.connect(_on_how_to_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	# Tarayıcıda (itch.io) oyun kapatılamaz; sekme kapatılır. Çıkış düğmesi gizlenir.

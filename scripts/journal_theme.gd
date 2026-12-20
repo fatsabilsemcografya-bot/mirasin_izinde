@@ -157,7 +157,12 @@ static func _ink_inside(root: Node) -> void:
 		_ink_inside(child)
 
 
+static var _shared_theme: Theme = null
+
+
 static func make_theme() -> Theme:
+	if _shared_theme != null:
+		return _shared_theme
 	var theme := ATLAS.duplicate() as Theme
 	theme.set_stylebox("panel", "PanelContainer", paper())
 	theme.set_stylebox("normal", "Button", leather())
@@ -166,7 +171,8 @@ static func make_theme() -> Theme:
 	for state in ["font_color", "font_pressed_color", "font_focus_color"]:
 		theme.set_color(state, "CheckBox", INK)
 	theme.set_color("font_hover_color", "CheckBox", INK_RED)
-	return theme
+	_shared_theme = theme
+	return _shared_theme
 
 
 ## Keşif sahnesinin (explore.tscn) bütün çerçevelerini günlük havasına getirir.

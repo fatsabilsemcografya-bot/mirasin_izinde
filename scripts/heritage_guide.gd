@@ -42,10 +42,12 @@ const FIGURES := {
 	"perikles": "perikles",
 	"halet_cambel": "halet_cambel",
 	"mimar_sinan": "sinan", "evliya_celebi": "evliya_celebi", "vespasianus": "vespasianus",
-	"imhotep": "misir_eski", "galileo": "galileo", "genc_plinius": "roma", "pachacutec": "pachacutec",
-	"maya_gokbilimci": "maya", "brunelleschi": "italya", "marco_polo": "italya",
-	"leonardo": "leonardo", "trullo_ustasi": "italya", "muhammed_1": "iberya",
-	"abdurrahman_1": "iberya", "su_muhendisi": "roma", "haci_martin": "iberya",
+	"imhotep": "imhotep", "galileo": "galileo", "genc_plinius": "genc_plinius", "pachacutec": "pachacutec",
+	"maya_gokbilimci": "maya", "brunelleschi": "brunelleschi", "marco_polo": "marco_polo",
+	"leonardo": "leonardo", "trullo_ustasi": "italya", "muhammed_1": "muhammed_1",
+	"abdurrahman_1": "abdurrahman_1", "su_muhendisi": "roma", "haci_martin": "iberya",
+	"kolomb": "kolomb", "el_greco": "el_greco", "edvard_grieg": "edvard_grieg",
+	"horacio_quiroga": "horacio_quiroga", "yohani_lauwo": "yohani_lauwo", "jorn_utzon": "jorn_utzon",
 }
 
 

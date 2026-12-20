@@ -470,6 +470,77 @@ func pretest_items() -> Array:
 			continue
 		used_countries[c] = true
 		out.append(q)
+	# Dinamik, miras listesi ve ülkelerle birebir tutarlı değişken sorular ekle
+	var used_ids := {}
+	for q in out:
+		used_ids[str(q.get("id", ""))] = true
+	var dyn_pool := DinamikSoru.generate_pool("genel", "", "on_test_dyn:" + GameState.participant_code, n)
+	for dq in dyn_pool:
+		if out.size() >= n:
+			break
+		var did := str(dq.get("id", ""))
+		if used_ids.has(did):
+			continue
+		used_ids[did] = true
+		_all_questions_by_id[did] = dq
+		out.append(dq)
+	return out
+
+
+## Öğretmen test grubu odası için kapsama (ülke / kıta / genel) ve sınıf düzeyine göre
+## tutarlı, değişken ve TYMM kazanım kodlu soru seti hazırlar.
+## Aynı oda kodu (room_seed) ile bağlanan tüm öğrenciler aynı soruları görür.
+func room_test_items(scope_type: String, scope_value: String, grade: int, count: int, room_seed: String) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("room:%s:%s:%s:%d" % [room_seed, scope_type, scope_value, grade])
+	var static_pool: Array = []
+	var general_pool: Array = []
+	for q in _all_questions_by_id.values():
+		var q_grade := int(q.get("sinif", 0))
+		if grade > 0 and q_grade > grade:
+			continue
+		var kapsam := str(q.get("kapsam", ""))
+		if kapsam == "genel":
+			general_pool.append(q)
+			continue
+		var cid := str(q.get("ulke_kodu", "")).to_upper()
+		var cont := str(get_country(cid).get("continent", ""))
+		if scope_type == "ulke" and cid != scope_value.to_upper():
+			continue
+		if scope_type == "kita" and cont != scope_value:
+			continue
+		static_pool.append(q)
+	static_pool.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	general_pool.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
+	_shuffle(static_pool, rng)
+	_shuffle(general_pool, rng)
+	var dyn_pool := DinamikSoru.generate_pool(scope_type, scope_value, "room_dyn:%s:%s:%s" % [room_seed, scope_type, scope_value], count)
+	var out: Array = []
+	var used := {}
+	var dyn_quota := maxi(2, count / 3)
+	for q in static_pool:
+		if out.size() >= count - dyn_quota:
+			break
+		var id := str(q.get("id", ""))
+		if not used.has(id):
+			used[id] = true
+			out.append(q)
+	for dq in dyn_pool:
+		if out.size() >= count:
+			break
+		var did := str(dq.get("id", ""))
+		if not used.has(did):
+			used[did] = true
+			_all_questions_by_id[did] = dq
+			out.append(dq)
+	for q in general_pool:
+		if out.size() >= count:
+			break
+		var id := str(q.get("id", ""))
+		if not used.has(id):
+			used[id] = true
+			out.append(q)
+	_shuffle(out, rng)
 	return out
 
 

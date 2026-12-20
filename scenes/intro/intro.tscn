@@ -91,6 +91,12 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "Devam et"
 
+[node name="TestGroupButton" type="Button" parent="Center/Menu"]
+custom_minimum_size = Vector2(338, 51)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Test grubu girişi"
+
 [node name="Links" type="HBoxContainer" parent="Center/Menu"]
 layout_mode = 2
 theme_override_constants/separation = 13

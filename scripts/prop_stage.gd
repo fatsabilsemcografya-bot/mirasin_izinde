@@ -81,6 +81,8 @@ func _ready() -> void:
 			_camera.size = 1.52
 			TravelModels.cylinder(_root, 0.46, 0.085, Vector3.ZERO, Color("#b69a65"))
 		"vehicle":
+			# Araçlar küçük kutularda çizildiği için kenarları yumuşat (4x MSAA, Uyumluluk modunda da çalışır).
+			_view.msaa_3d = Viewport.MSAA_4X
 			if top_view:
 				_camera.position = Vector3(0, 15, 6.5)
 				_camera.look_at(Vector3(0, 0.6, 0))

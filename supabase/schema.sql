@@ -52,7 +52,8 @@ create index if not exists idx_room_responses_participant on public.room_respons
 create index if not exists idx_room_responses_kazanim on public.room_responses (kazanim_kodu);
 
 -- 4) Özet görünüm: oda + öğrenci başına doğru/toplam sayısı
-create or replace view public.room_participant_summary as
+create or replace view public.room_participant_summary
+with (security_invoker = true) as
 select
     p.room_code,
     p.participant_code,
@@ -99,3 +100,10 @@ create policy "room_responses_read" on public.room_responses
 drop policy if exists "room_responses_insert" on public.room_responses;
 create policy "room_responses_insert" on public.room_responses
     for insert with check (true);
+
+-- 6) Data API erişim izinleri (anon / authenticated)
+grant select, insert, update on public.test_rooms to anon, authenticated;
+grant select, insert on public.room_participants to anon, authenticated;
+grant select, insert on public.room_responses to anon, authenticated;
+grant select on public.room_participant_summary to anon, authenticated;
+

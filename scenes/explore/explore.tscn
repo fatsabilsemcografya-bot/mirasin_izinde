@@ -100,20 +100,20 @@ mouse_filter = 2
 
 [node name="TaskPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 14.0
-offset_right = 286.0
-offset_bottom = 60.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 230.0
+offset_bottom = 50.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_task")
 
 [node name="Margin" type="MarginContainer" parent="TaskPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 9
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 9
+theme_override_constants/margin_bottom = 6
 
 [node name="Box" type="VBoxContainer" parent="TaskPanel/Margin"]
 layout_mode = 2
@@ -124,22 +124,30 @@ theme_override_constants/separation = 3
 theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
 [node name="Progress" type="Label" parent="TaskPanel/Margin/Box"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.32, 0.15, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 12
 
-[node name="ListToggle" type="Button" parent="TaskPanel/Margin/Box"]
+[node name="Row" type="HBoxContainer" parent="TaskPanel/Margin/Box"]
 layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ListToggle" type="Button" parent="TaskPanel/Margin/Box/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
 toggle_mode = true
-text = "Durakları göster  [L]"
+text = "Duraklar [L]"
 
-[node name="Backpack" type="Button" parent="TaskPanel/Margin/Box"]
+[node name="Backpack" type="Button" parent="TaskPanel/Margin/Box/Row"]
 layout_mode = 2
-text = "Sırt çantası  [B]"
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "Çanta [B]"
 
 [node name="SiteScroll" type="ScrollContainer" parent="TaskPanel/Margin/Box"]
 visible = false
@@ -258,10 +266,10 @@ text = "Odaya dön"
 layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -316.0
-offset_top = 72.0
-offset_right = -16.0
-offset_bottom = 284.0
+offset_left = -214.0
+offset_top = 62.0
+offset_right = -10.0
+offset_bottom = 200.0
 mouse_filter = 2
 script = ExtResource("9_map")
 interactive = false

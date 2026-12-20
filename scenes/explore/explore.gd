@@ -49,6 +49,7 @@ var _site_scan_time := 0.0
 var _names: Array[Label3D] = []          # alanların uzaktan görünen adları
 var _entry: Dictionary = {}
 var _entry_pos: Vector3
+var _stations: Array = []   # şehirlerarası istasyonlar: {pos, front, ref (-1 giriş / alan dizini), lonlat, ad, rail}
 var _entry_anchor: Vector3
 var _guide_pos: Vector3
 var _guide: Chibi3D
@@ -93,14 +94,14 @@ var _displayed_site: Dictionary
 func _ready() -> void:
 	add_child(_exhibit)
 	_exhibit.dismissed.connect(_close_exhibit)
-	$TaskPanel/Margin/Box/Backpack.pressed.connect(_open_backpack)
-	var toggle: Button = $TaskPanel/Margin/Box/ListToggle
+	$TaskPanel/Margin/Box/Row/Backpack.pressed.connect(_open_backpack)
+	var toggle: Button = $TaskPanel/Margin/Box/Row/ListToggle
 	var scroll: ScrollContainer = $TaskPanel/Margin/Box/SiteScroll
 	toggle.toggled.connect(func(open: bool) -> void:
 		scroll.visible = open
 		if open:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		toggle.text = "Durakları gizle  [L]" if open else "Durakları göster  [L]"
+		toggle.text = "Gizle [L]" if open else "Duraklar [L]"
 		$TaskPanel.reset_size.call_deferred()
 	)
 	var gallery_button := Button.new()
@@ -164,6 +165,7 @@ func _ready() -> void:
 	_build_paths()
 	_build_beacon()
 	_build_playgrounds()
+	_build_stations()
 	_build_coins()
 	_build_surprises()
 
@@ -235,16 +237,16 @@ func _setup_minimap(country_id: String) -> void:
 	_focus_minimap.call_deferred()
 	var open_map := Button.new()
 	open_map.name = "OpenMap"
-	open_map.text = "Haritayı büyüt  [M]"
+	open_map.text = "Büyük harita [M]"
 	open_map.focus_mode = Control.FOCUS_NONE
-	open_map.add_theme_font_size_override("font_size", 15)
+	open_map.add_theme_font_size_override("font_size", 12)
 	add_child(open_map)
 	move_child(open_map, minimap.get_index() + 1)
 	open_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	open_map.offset_left = -316.0
-	open_map.offset_right = -16.0
-	open_map.offset_top = 290.0
-	open_map.offset_bottom = 324.0
+	open_map.offset_left = -214.0
+	open_map.offset_right = -10.0
+	open_map.offset_top = 204.0
+	open_map.offset_bottom = 228.0
 	open_map.pressed.connect(_toggle_big_map)
 
 
@@ -264,6 +266,8 @@ func _map_pins() -> Array:
 	for pg in _playgrounds:
 		var played := GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", "")))
 		pins.append({"lonlat": world.to_lonlat(pg["pos"]), "number": 0, "state": "oyunbitti" if played else "oyun"})
+	for st in _stations:
+		pins.append({"lonlat": world.to_lonlat(st["pos"]), "number": 0, "state": "gar" if st["rail"] else "otogar"})
 	return pins
 
 
@@ -389,6 +393,12 @@ func _update_big_map() -> void:
 		row.text = "Ç  Çocuk oyunu: %s%s" % [pg["game"].get("ad", ""), "  ✓" if played else ""]
 		row.add_theme_font_size_override("font_size", 15)
 		row.add_theme_color_override("font_color", Color("#6d3f74"))
+		_big_legend.add_child(row)
+	for st in _stations:
+		var row := Label.new()
+		row.text = "%s  %s" % ["T" if st["rail"] else "O", str(st["ad"])]
+		row.add_theme_font_size_override("font_size", 15)
+		row.add_theme_color_override("font_color", Color("#2e6da4"))
 		_big_legend.add_child(row)
 
 
@@ -1071,19 +1081,19 @@ func _playground_spot(a: Vector3, b: Vector3, used: Array[Vector3]) -> Vector3:
 		return Vector3.INF
 	var side := dir.normalized().cross(Vector3.UP)
 	for t in [0.5, 0.35, 0.65, 0.25, 0.75]:
-		for off in [11.0, -11.0, 15.0, -15.0]:
+		for off in [14.0, -14.0, 18.0, -18.0]:
 			var p: Vector3 = a.lerp(b, t) + side * off
 			p.y = LAND_H
 			if not _on_land_poly(p):
 				continue
 			var ok := true
 			for sp in _site_pos:
-				if Vector2(p.x - sp.x, p.z - sp.z).length() < 26.0:
+				if Vector2(p.x - sp.x, p.z - sp.z).length() < 30.0:
 					ok = false
 			if Vector2(p.x - _entry_pos.x, p.z - _entry_pos.z).length() < 26.0:
 				ok = false
 			for u in used:
-				if u.distance_to(p) < 24.0:
+				if u.distance_to(p) < 30.0:
 					ok = false
 			if ok:
 				return p
@@ -1099,21 +1109,24 @@ func _add_playground(game: Dictionary, pos: Vector3, a: Vector3, b: Vector3) -> 
 	var node := OyunAlani.build(game, front.normalized())
 	node.position = Vector3(pos.x, LAND_H, pos.z)
 	world.add_child(node)
-	# Oynayan çocuklar
+	# Oynayan çocuklar: oyun alanının verdiği yerlerde, oyuna uygun hareketle.
 	var kids := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(str(game.get("id", "")))
-	for k in 2:
+	var slots: Array = node.get_meta("kids", [])
+	for slot in slots:
 		var kid := Chibi3D.new()
 		world.add_child(kid)
 		kid.setup({"skin": Color(0.55, 0.38, 0.25).lerp(Color(0.92, 0.75, 0.6), rng.randf()),
 			"hair": Color(0.1, 0.07, 0.05).lerp(Color(0.5, 0.33, 0.15), rng.randf()),
 			"outfit": Color.from_hsv(rng.randf(), 0.55, 0.75)})
-		kid.scale = Vector3.ONE * 0.72
-		var ang := node.rotation.y + (1.0 if k == 0 else -1.0) * 1.1
-		kid.position = node.position + Vector3(sin(ang), 0, cos(ang)) * 4.2
-		kid.face(node.position - kid.position)
-		kids.append(kid)
+		var act := str(slot["act"])
+		kid.scale = Vector3.ONE * (0.6 if act == "sit" else 0.72)
+		var base: Vector3 = node.transform * (slot["p"] as Vector3)
+		kid.position = base - Vector3(0, 0.25 if act == "sit" else 0.0, 0)
+		var look: Vector3 = node.transform * (slot["look"] as Vector3)
+		kid.face(look - base)
+		kids.append({"node": kid, "act": act, "base": kid.position, "look": look - base, "phase": rng.randf() * TAU})
 	var title := Label3D.new()
 	title.text = "Çocuk oyunu: %s" % str(game.get("ad", ""))
 	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1133,7 +1146,7 @@ func _add_playground(game: Dictionary, pos: Vector3, a: Vector3, b: Vector3) -> 
 	_playgrounds.append({"game": game, "pos": node.position, "node": node, "kids": kids, "title": title})
 
 
-func _playground_nearby(dist := 9.0) -> int:
+func _playground_nearby(dist := 10.5) -> int:
 	if body == null:
 		return -1
 	var me := body.position
@@ -1152,13 +1165,27 @@ func _update_playgrounds() -> void:
 	if body == null:
 		return
 	var me := body.position
+	var now := Time.get_ticks_msec() / 1000.0
 	for pg in _playgrounds:
 		var p: Vector3 = pg["pos"]
 		var d := Vector2(me.x - p.x, me.z - p.z).length()
-		(pg["title"] as Label3D).visible = d > 14.0 and d < 140.0
-		if d < 30.0:
-			for kid in pg["kids"]:
-				(kid as Chibi3D).face(me - (kid as Node3D).position)
+		(pg["title"] as Label3D).visible = d > 16.0 and d < 140.0
+		if d > 70.0:
+			continue
+		for k in pg["kids"]:
+			var kid := k["node"] as Chibi3D
+			var ph: float = now * 6.0 + float(k["phase"])
+			var hop := 0.0
+			match str(k["act"]):
+				"hop":
+					hop = absf(sin(ph * 0.8)) * 0.35
+				"jump":
+					hop = absf(sin(ph)) * 0.45
+				"turn", "throw", "kite":
+					hop = absf(sin(ph * 0.5)) * 0.04
+			kid.position = (k["base"] as Vector3) + Vector3(0, hop, 0)
+			# Oyuncu çok yaklaşınca çocuklar ona döner, yoksa oyuna bakar.
+			kid.face(me - kid.position if d < 9.0 else (k["look"] as Vector3))
 
 
 func _play_children_game(i: int) -> void:
@@ -1240,7 +1267,7 @@ func _process(_delta: float) -> void:
 		_names[i].visible = i == _target_kind or (d > 45.0 and d < 260.0)
 	_update_bubble()
 	_update_hint()
-	capture_label.visible = not _busy and not _paused and not _exhibit.visible and not ($TaskPanel/Margin/Box/ListToggle as Button).button_pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	capture_label.visible = not _busy and not _paused and not _exhibit.visible and not ($TaskPanel/Margin/Box/Row/ListToggle as Button).button_pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
 	crosshair.visible = not _busy and not _paused and not _exhibit.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
@@ -1264,7 +1291,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not _busy and not _paused and event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_L:
-			var toggle := $TaskPanel/Margin/Box/ListToggle as Button
+			var toggle := $TaskPanel/Margin/Box/Row/ListToggle as Button
 			toggle.button_pressed = not toggle.button_pressed
 			get_viewport().set_input_as_handled()
 			return
@@ -1310,6 +1337,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
 	if event.is_action_pressed("konus"):
+		var stn := _station_nearby()
+		if stn >= 0 and _nearby() == -2 and not _busy:
+			get_viewport().set_input_as_handled()
+			_use_station(stn)
+			return
 		var pg := _playground_nearby()
 		if pg >= 0 and _nearby() == -2:
 			get_viewport().set_input_as_handled()
@@ -1637,12 +1669,15 @@ func _update_hint() -> void:
 		else:
 			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[n]), _unlock_hint(n)]
 	else:
-		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • M: harita • B: sırt çantası • Esc/P: menü"
+		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: yakın hedefe git • O/T tabelalı istasyon: uzak duraklar • M: harita • B: sırt çantası • Esc/P: menü"
 	var pg := _playground_nearby()
 	if pg >= 0 and n == -2:
 		var g: Dictionary = _playgrounds[pg]["game"]
 		var best := int(GameState.game_scores.get(str(g.get("id", "")), -1))
 		hint_label.text = "E: Çocuk oyunu oyna: %s%s" % [g.get("ad", ""), ("  (en iyi puanın %d)" % best) if best >= 0 else ""]
+	var stn := _station_nearby()
+	if stn >= 0 and n == -2:
+		hint_label.text = "E: %s  ·  uzak duraklara bilet al" % str(_stations[stn]["ad"])
 	var near_stall := _stall_nearby()
 	if not near_stall.is_empty():
 		hint_label.text = "E veya tıkla: %s" % ("Yöresel yemek büfesine bak" if near_stall["food"] else "Hediyelik eşya dükkânına bak")
@@ -1661,7 +1696,19 @@ var _last_hint := ""
 
 ## Ülke büyük: hedefin önüne hızlıca ışınlanır (ekran kararıp açılır).
 func _fast_travel() -> void:
-	if _target_kind == -2:
+	if _target_kind == -2 or _busy:
+		return
+	# Uzak duraklara bedava ışınlanma yok: şehirlerarası yolculuk istasyondan biletle yapılır.
+	var far := Vector2(body.position.x - _target_point().x, body.position.z - _target_point().z).length()
+	if not _stations.is_empty() and far > float(ContentDB.heritage_rule("fast_travel_max") if ContentDB.heritage_rule("fast_travel_max") != null else 160.0):
+		var nearest := -1
+		var nd := INF
+		for k in _stations.size():
+			var d := (body.position - (_stations[k]["pos"] as Vector3)).length()
+			if d < nd:
+				nd = d
+				nearest = k
+		Hud.alert("Hedef çok uzakta. Şehirlerarası yolculuk için en yakın istasyona git: %s (yaklaşık %d m). Haritada mavi O (otogar) ve T (gar) işaretleri istasyonları gösterir; orada E ile bilet alabilirsin." % [str(_stations[nearest]["ad"]), roundi(nd)], "Uzak durak", "bilgi")
 		return
 	_busy = true
 	var tw := create_tween()
@@ -1727,7 +1774,7 @@ func _refresh() -> void:
 		row.text = "%s %d. %s" % ["➤" if _target_kind == i else ("✓" if completed else ("●" if unlocked else "🔒")), i + 1, _short(_sites[i])]
 		_style_row(row, "hedef" if _target_kind == i else ("bitti" if completed else ("acik" if unlocked else "kilitli")))
 		row.tooltip_text = "%s · %s" % [_short(_sites[i]), ("Otomatik hedefe dön" if _pinned_site == i else "Pusulada hedefle") if unlocked else _unlock_hint(i)]
-	progress_label.text = "Çözülen miras alanı: %d / %d" % [done, _sites.size()]
+	progress_label.text = "Miras alanı %d/%d" % [done, _sites.size()]
 	minimap.markers = _map_pins()
 	_update_big_map()
 	if not _coins.is_empty() or not _surprises.is_empty():
@@ -1739,13 +1786,13 @@ func _refresh() -> void:
 		for q in _surprises:
 			if q["done"]:
 				asked += 1
-		progress_label.text += "\nGezi parası: %d / %d   •   Sürpriz soru: %d / %d" % [got, _coins.size(), asked, _surprises.size()]
+		progress_label.text += "\nPara %d/%d  ·  Soru %d/%d" % [got, _coins.size(), asked, _surprises.size()]
 	if not _playgrounds.is_empty():
 		var played := 0
 		for pg in _playgrounds:
 			if GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", ""))):
 				played += 1
-		progress_label.text += "\nÇocuk oyunları: %d / %d" % [played, _playgrounds.size()]
+		progress_label.text = progress_label.text.replace("Miras alanı %d/%d" % [done, _sites.size()], "Miras alanı %d/%d  ·  Oyun %d/%d" % [done, _sites.size(), played, _playgrounds.size()])
 
 
 ## Durak listesinin satırları: parşömen tablo satırı gibi; hedef altın, çözülen yeşil, kilitli soluk.
@@ -1765,6 +1812,141 @@ func _style_row(row: Button, state: String) -> void:
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color"]:
 		row.add_theme_color_override(color_name, ink)
 	row.add_theme_font_override("font", JournalTheme.EMPHASIS if state == "hedef" else JournalTheme.BODY)
+
+
+# --- Şehirlerarası istasyonlar ----------------------------------------------------------
+
+## Giriş yerinde ve her miras alanının yakınında bir otogar/gar. Uzak duraklara ücretli bilet alınır.
+func _build_stations() -> void:
+	var entry_city := str(_entry.get("ad", "Giriş")).get_slice(" ", 0)
+	var anchors: Array = [{"ref": -1, "pos": _entry_pos, "lonlat": _entry.get("lonlat", Vector2.INF), "ad": entry_city}]
+	var used_names := {}
+	for i in _site_pos.size():
+		var city := str(_sites[i].get("sehir", "")).get_slice(",", 0).get_slice("/", 0).strip_edges()
+		if city == "":
+			city = _short(_sites[i]).get_slice(",", 0)
+		anchors.append({"ref": i, "pos": _site_pos[i], "lonlat": ContentDB.site_lonlat(_sites[i]), "ad": city})
+	for a in anchors:
+		var spot := _station_spot(a["pos"], int(a["ref"]))
+		if spot == Vector3.INF:
+			continue
+		var face := (a["pos"] as Vector3) - spot
+		face.y = 0
+		face = face.normalized() if face.length() > 0.5 else Vector3.BACK
+		var ref := int(a["ref"])
+		var rail := ref == -1 or ref % 2 == 1
+		var city := str(a["ad"])
+		var title := ("%s Garı" if rail else "%s Otogarı") % city
+		if used_names.has(title):
+			title = "%s (%d. durak)" % [title, ref + 1]
+		used_names[title] = true
+		var node := Istasyon.build_model(title, rail)
+		node.position = Vector3(spot.x, LAND_H, spot.z)
+		node.rotation.y = atan2(face.x, face.z)
+		world.add_child(node)
+		var ll: Vector2 = a["lonlat"]
+		if ll == Vector2.INF:
+			ll = world.to_lonlat(spot)
+		_stations.append({"pos": node.position, "front": face, "ref": ref, "lonlat": ll, "ad": title, "city": city, "rail": rail})
+
+
+func _station_spot(anchor: Vector3, ref: int) -> Vector3:
+	var base_dir: Vector3 = _site_front[ref] if ref >= 0 else Vector3.BACK
+	var side := base_dir.cross(Vector3.UP).normalized()
+	for radius in [30.0, 36.0, 42.0]:
+		for ang in [70.0, -70.0, 110.0, -110.0, 40.0, -40.0, 150.0, -150.0]:
+			var p: Vector3 = anchor + base_dir.rotated(Vector3.UP, deg_to_rad(ang)) * radius
+			p.y = LAND_H
+			if not _on_land_poly(p):
+				continue
+			var ok := true
+			for sp in _site_pos:
+				if Vector2(p.x - sp.x, p.z - sp.z).length() < 22.0:
+					ok = false
+			for pg in _playgrounds:
+				if (pg["pos"] as Vector3).distance_to(p) < 20.0:
+					ok = false
+			for st in _stations:
+				if (st["pos"] as Vector3).distance_to(p) < 24.0:
+					ok = false
+			if ref >= 0 and Vector2(p.x - _entry_pos.x, p.z - _entry_pos.z).length() < 24.0:
+				ok = false
+			for np in _npc_pos:
+				if Vector2(p.x - np.x, p.z - np.z).length() < 10.0:
+					ok = false
+			if Vector2(p.x - _guide_pos.x, p.z - _guide_pos.z).length() < 10.0:
+				ok = false
+			if ok:
+				return p
+	return Vector3.INF
+
+
+func _station_nearby(dist := 9.0) -> int:
+	if body == null:
+		return -1
+	var best := -1
+	var best_d := dist
+	for i in _stations.size():
+		var p: Vector3 = _stations[i]["pos"]
+		var d := Vector2(body.position.x - p.x, body.position.z - p.z).length()
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## Bilet gişesi: açık duraklara otobüs/tren seçenekleri, gerçek mesafe, süre ve ücret.
+func _use_station(i: int) -> void:
+	var here: Dictionary = _stations[i]
+	var opts: Array = []
+	var targets: Array = []
+	var currency := str(ContentDB.setting("currency"))
+	for j in _stations.size():
+		if j == i:
+			continue
+		var st: Dictionary = _stations[j]
+		var ref := int(st["ref"])
+		if ref >= 0 and not _is_unlocked(ref):
+			continue
+		var km := Istasyon.road_km(here["lonlat"], st["lonlat"])
+		for kind in ["otobus", "tren"]:
+			var r := Istasyon.rule(kind)
+			if km < int(r["en_az_km"]):
+				continue
+			var cost := Istasyon.price(kind, km)
+			var where := str(st["city"]) if ref == -1 else "%d. durak: %s" % [ref + 1, str(st["city"])]
+			opts.append({"text": "%s  →  %s" % [r["ad"], where],
+				"detail": "%d km  ·  yaklaşık %s  ·  %d %s%s" % [km, Istasyon.hours_text(kind, km), cost, currency, "" if GameState.money >= cost else "  (paran yetmiyor)"],
+				"enabled": GameState.money >= cost})
+			targets.append({"station": j, "cost": cost, "kind": kind, "km": km})
+	_begin_talk()
+	var pick := await Istasyon.ask(self, str(here["ad"]),
+		"Uzak duraklara yürümek yerine bilet alabilirsin. Mesafeler miras alanlarının gerçek konumlarına göre hesaplanır; ücret paranızdan düşülür. Sadece kilidi açılmış duraklara sefer vardır.", opts)
+	if pick < 0:
+		_busy = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	var tg: Dictionary = targets[pick]
+	GameState.add_money(-int(tg["cost"]))
+	var dest: Dictionary = _stations[int(tg["station"])]
+	var tw := create_tween()
+	tw.tween_property(fade, "color:a", 1.0, 0.4)
+	await tw.finished
+	var land: Vector3 = (dest["pos"] as Vector3) + (dest["front"] as Vector3) * 6.0
+	_sync_site_details(land)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	land.y = LAND_H + 0.09
+	body.global_position = land
+	body.velocity = Vector3.ZERO
+	var look_ref := int(dest["ref"])
+	body.look_at_point(_site_pos[look_ref] if look_ref >= 0 else _guide_pos)
+	await get_tree().process_frame
+	tw = create_tween()
+	tw.tween_property(fade, "color:a", 0.0, 0.5)
+	_busy = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_show_toast("%s ile %d km yol aldın  ·  −%d %s" % [Istasyon.rule(str(tg["kind"]))["ad"], int(tg["km"]), int(tg["cost"]), currency])
 
 
 # --- Diyaloglar --------------------------------------------------------------------

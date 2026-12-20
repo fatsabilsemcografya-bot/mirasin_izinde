@@ -360,9 +360,9 @@ func _draw_ocean() -> void:
 func _draw_numbered(p: Vector2, number: int, state: String) -> void:
 	var big := size.x >= 500.0
 	var r := 13.0 if big else (8.5 if inset else 14.0)
-	if state.begins_with("oyun"):
+	if state.begins_with("oyun") or state == "gar" or state == "otogar":
 		r *= 0.8
-	var fill: Color = {"hedef": Color("#f2b632"), "bitti": Color("#3f8a5a"), "acik": Color("#fff4dc"), "kilitli": Color("#a59c8c"), "giris": Color("#4fb3bf"), "oyun": Color("#9a5aa0"), "oyunbitti": Color("#3f8a5a")}.get(state, Color("#fff4dc"))
+	var fill: Color = {"hedef": Color("#f2b632"), "bitti": Color("#3f8a5a"), "acik": Color("#fff4dc"), "kilitli": Color("#a59c8c"), "giris": Color("#4fb3bf"), "oyun": Color("#9a5aa0"), "oyunbitti": Color("#3f8a5a"), "gar": Color("#2e6da4"), "otogar": Color("#2e6da4")}.get(state, Color("#fff4dc"))
 	var ink: Color = Color("#2b1d10") if state in ["hedef", "acik"] else Color.WHITE
 	if state == "hedef":
 		draw_circle(p, r + 5.0, Color(1.0, 0.8, 0.25, 0.35), true, -1.0, true)
@@ -371,7 +371,7 @@ func _draw_numbered(p: Vector2, number: int, state: String) -> void:
 	draw_circle(p, r, fill, true, -1.0, true)
 	var font := ATLAS_TITLE
 	var fs := 16 if big else (11 if inset else 17)
-	var text := "✓" if state == "bitti" and inset and not big else ("G" if state == "giris" else ("Ç" if state.begins_with("oyun") else str(number)))
+	var text := "✓" if state == "bitti" and inset and not big else ("G" if state == "giris" else ("Ç" if state.begins_with("oyun") else ("T" if state == "gar" else ("O" if state == "otogar" else str(number)))))
 	if text == "✓":
 		draw_polyline(PackedVector2Array([p + Vector2(-r * 0.45, 0), p + Vector2(-r * 0.1, r * 0.4), p + Vector2(r * 0.5, -r * 0.4)]), Color.WHITE, 2.0, true)
 		return

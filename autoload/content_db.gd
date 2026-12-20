@@ -332,7 +332,8 @@ func questions_for_country(country_id: String) -> Array:
 ## oyuncunun sınıf düzeyine uygun bir genel Maarif sorusu. Daha önce sorulanlar sona kalır.
 func country_quiz(country_id: String) -> Array:
 	var n := int(question_rule("country_count"))
-	var out := pick(country_questions.get(country_id, []), n)
+	var out := _pretest_for("ulke", country_id).slice(0, n)
+	out.append_array(pick(country_questions.get(country_id, []), n - out.size(), out))
 	out.append_array(pick(general_for_grade(["harita", "toplum"]), 1, out))
 	if out.size() < n + 1:
 		out.append_array(pick(general_for_grade([]), n + 1 - out.size(), out))
@@ -343,7 +344,8 @@ func country_quiz(country_id: String) -> Array:
 ## "Ortak Mirasımız" öğrenme alanından genel sorularla tamamlanır.
 func site_quiz(site_id: String) -> Array:
 	var n := int(question_rule("site_count"))
-	var out := pick(questions_for_site(site_id), n)
+	var out := _pretest_for("miras", site_id).slice(0, n)
+	out.append_array(pick(questions_for_site(site_id), n - out.size(), out))
 	if out.size() < n:
 		var area := "doga" if str(get_site(site_id).get("tur", "")) == "Doğal" else "miras"
 		out.append_array(pick(general_for_grade([area]), n - out.size(), out))
@@ -412,23 +414,29 @@ func question_id(row: Dictionary, prefix: String) -> String:
 	return "%s_%s" % [prefix, str(hash(str(row.get("soru", "")))).replace("-", "n")]
 
 
-## Ön test: test sütunu "on_son" olan sorulardan. Ana ülkelerin (en az 5 miras alanı olan ülkeler;
-## öğrenci listesindeki 15 ülke) her birinden 1 soru + kalan sayı kadar farklı öğrenme alanlarından genel soru.
+## Ön test: OYUNDA SORULAN ülke ve miras alanı sorularından (test sütunu "on_son").
+## Ana ülkelerin (en az 5 miras alanı olan ülkeler; öğrenci listesindeki 15 ülke) her birinden 1 ülke
+## sorusu + kalan sayı kadar ilk açılan alanların miras sorularından. Bu maddeler oyunda o ülkeye/alana
+## gelindiğinde ilk sırada sorulur (country_quiz / site_quiz), son testte de aynen tekrar edilir.
 ## Katılımcı koduna göre karıştırılır: aynı kodla yeniden başlanırsa aynı test gelir.
 func pretest_items() -> Array:
 	var n := int(question_rule("pretest_count"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("on_test:" + GameState.participant_code)
 	var by_country := {}
-	var general: Array = []
+	var by_site := {}
 	for q in _test_eligible():
-		if str(q["kapsam"]) == "genel":
-			general.append(q)
-			continue
-		var c := str(q.get("ulke_kodu", ""))
-		if not by_country.has(c):
-			by_country[c] = []
-		by_country[c].append(q)
+		match str(q["kapsam"]):
+			"ulke":
+				var c := str(q.get("ulke_kodu", ""))
+				if not by_country.has(c):
+					by_country[c] = []
+				by_country[c].append(q)
+			"miras":
+				var sid := str(q.get("miras_id", ""))
+				if not by_site.has(sid):
+					by_site[sid] = []
+				by_site[sid].append(q)
 	var main: Array = []
 	for c in countries_with_sites():
 		if sites_for_country(c).size() >= 5 and by_country.has(c):
@@ -437,30 +445,50 @@ func pretest_items() -> Array:
 	_shuffle(main, rng)
 	var out: Array = []
 	for c in main:
-		if out.size() >= n - 3:
-			break
-		var list: Array = by_country[c]
-		list.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
-		out.append(list[rng.randi() % list.size()])
-	general.sort_custom(func(a, b): return str(a["id"]) < str(b["id"]))
-	_shuffle(general, rng)
-	var areas := {}
-	for q in general:
 		if out.size() >= n:
 			break
-		var area := str(q.get("ogrenme_alani", ""))
-		if areas.has(area) and areas.size() < 6:
+		var list: Array = by_country[c]
+		list.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
+		out.append(list[rng.randi() % list.size()])
+	# Kalan maddeler: her ana ülkenin ilk üç alanından (oyuncunun büyük olasılıkla göreceği yerler).
+	var site_pool: Array = []
+	for c in main:
+		var sites := sites_for_country(c)
+		for k in mini(3, sites.size()):
+			var sid := str(sites[k]["id"])
+			if by_site.has(sid):
+				var list: Array = by_site[sid]
+				list.sort_custom(func(x, y): return str(x["id"]) < str(y["id"]))
+				site_pool.append(list[rng.randi() % list.size()])
+	_shuffle(site_pool, rng)
+	var used_countries := {}
+	for q in site_pool:
+		if out.size() >= n:
+			break
+		var c := str(q.get("ulke_kodu", ""))
+		if used_countries.has(c):
 			continue
-		areas[area] = true
+		used_countries[c] = true
 		out.append(q)
 	return out
 
 
-## Son test: oyuncunun ulaştığı konulardan sorular.
-##   1) Ön testteki maddelerden konusu işlenmiş olanlar (gezilen ülkeler + bütün genel maddeler) →
-##      "ortak maddeler", ön-son karşılaştırması bunlarla yapılır.
-##   2) Gezilen ülke ve alanların test maddeleri (oyunda hiç sorulmamışlar önce).
-##   3) Gerekirse oyunda karşılaşılan öğrenme çıktılarından genel sorular (en çok dörtte bir).
+## Ön testte sorulmuş ve henüz oyunda sorulmamış maddeler (ülke ya da alan için): oyunda önce bunlar sorulur.
+func _pretest_for(kapsam: String, key: String) -> Array:
+	var out: Array = []
+	for id in GameState.pretest_ids():
+		var q: Dictionary = _all_questions_by_id.get(id, {})
+		if q.is_empty() or str(q.get("kapsam", "")) != kapsam:
+			continue
+		if (kapsam == "ulke" and str(q.get("ulke_kodu", "")) == key) or (kapsam == "miras" and str(q.get("miras_id", "")) == key):
+			if not GameState.question_stats.has(id):
+				out.append(q)
+	return out
+
+
+## Son test: ön testteki maddelerin konusu işlenmiş olanları (AYNI sorular; ön-son karşılaştırması
+## bunlarla yapılır) + oyunda gerçekten sorulmuş ülke/alan soruları + gerekirse gezilen yerlerin
+## diğer test maddeleri.
 func posttest_items() -> Array:
 	var n := int(question_rule("posttest_count"))
 	var covered_countries := {}
@@ -472,24 +500,43 @@ func posttest_items() -> Array:
 		var site := get_site(str(s))
 		if not site.is_empty():
 			covered_countries[site["ulke_kodu"]] = true
-	var covered_codes := {}
-	for id in GameState.question_stats:
-		covered_codes[str(GameState.question_stats[id].get("kod", ""))] = true
 	var out: Array = []
 	var used := {}
 	for id in GameState.pretest_ids():
 		var q: Dictionary = _all_questions_by_id.get(id, {})
 		if q.is_empty():
 			continue
-		if str(q["kapsam"]) == "genel" or covered_countries.has(q.get("ulke_kodu", "")):
+		var ok := false
+		match str(q["kapsam"]):
+			"ulke":
+				ok = covered_countries.has(q.get("ulke_kodu", ""))
+			"miras":
+				ok = covered_sites.has(q.get("miras_id", "")) or GameState.question_stats.has(id)
+			_:
+				ok = GameState.question_stats.has(id)
+		if ok:
 			out.append(q)
 			used[id] = true
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("son_test:" + GameState.participant_code + str(GameState.gates_passed.size()))
+	# Oyunda sorulmuş sorular (ülke/miras önce), sonra gezilen yerlerin diğer test maddeleri.
+	var asked: Array = []
+	var others: Array = []
+	for id in GameState.question_stats:
+		if used.has(id):
+			continue
+		var q: Dictionary = _all_questions_by_id.get(id, {})
+		if q.is_empty():
+			continue
+		if str(q["kapsam"]) in ["ulke", "miras"]:
+			asked.append(q)
+		else:
+			others.append(q)
+	_shuffle(asked, rng)
+	_shuffle(others, rng)
 	var content: Array = []
-	var general: Array = []
 	for q in _test_eligible():
-		if used.has(q["id"]):
+		if used.has(q["id"]) or GameState.question_stats.has(q["id"]):
 			continue
 		match str(q["kapsam"]):
 			"ulke":
@@ -498,18 +545,14 @@ func posttest_items() -> Array:
 			"miras":
 				if covered_sites.has(q["miras_id"]):
 					content.append(q)
-			_:
-				if covered_codes.has(q["kazanim_kodu"]):
-					general.append(q)
 	_shuffle(content, rng)
-	content.sort_custom(func(a, b): return int(GameState.question_stats.has(a["id"])) < int(GameState.question_stats.has(b["id"])))
-	_shuffle(general, rng)
-	for q in content:
-		if out.size() >= n:
-			break
-		out.append(q)
+	for list in [asked, content]:
+		for q in list:
+			if out.size() >= n:
+				break
+			out.append(q)
 	var max_general := n / 4
-	for q in general:
+	for q in others:
 		if out.size() >= n or max_general <= 0:
 			break
 		out.append(q)

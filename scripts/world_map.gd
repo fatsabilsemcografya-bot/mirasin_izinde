@@ -116,7 +116,9 @@ func _ready() -> void:
 	view_center = _world_bounds().get_center()
 	_build_meshes()
 	set_process(false)
-	if atlas_art and atlas_texture == null and atlas_hd_path != "":
+	# Web sürümünde 8K harita yüklenmez: tarayıcı belleğini (WebGL) aşabilir ve iş parçacığı
+	# olmadan ana döngüyü dondurur. 4K harita (ATLAS) yeterince keskin görünür.
+	if atlas_art and atlas_texture == null and atlas_hd_path != "" and not OS.has_feature("web"):
 		if _atlas_hd_cache.has(atlas_hd_path):
 			atlas_texture = _atlas_hd_cache[atlas_hd_path]
 		else:

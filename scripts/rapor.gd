@@ -2,6 +2,7 @@
 #
 # Rapor: ön test, son test ve oyun içi cevapları araştırma için dışa aktarır.
 # Dosyalar Belgeler\Mirasin_Izinde_Sonuclar klasörüne yazılır (yazılamazsa oyunun user:// klasörüne).
+# Web (tarayıcı, itch.io) sürümünde dosya ayrıca tarayıcıya indirilir (İndirilenler klasörü).
 # CSV: noktalı virgülle ayrılmış, UTF-8 (BOM'lu) → Excel'de Türkçe karakterlerle doğrudan açılır.
 # İsim YAZILMAZ; yalnızca anonim katılımcı kodu kullanılır (etik kurul / KVKK).
 class_name Rapor
@@ -10,7 +11,15 @@ extends RefCounted
 const FOLDER_NAME := "Mirasin_Izinde_Sonuclar"
 
 
+## Tarayıcıda mı çalışıyor? (itch.io / web sitesi)
+static func is_web() -> bool:
+	return OS.has_feature("web")
+
+
 static func folder() -> String:
+	if is_web():
+		DirAccess.make_dir_recursive_absolute("user://sonuclar")
+		return "user://sonuclar"
 	var docs := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 	if docs != "":
 		var path := docs.path_join(FOLDER_NAME)
@@ -100,7 +109,7 @@ static func export_csv() -> String:
 			continue
 		j += 1
 		lines.append(_item_row("oyun:" + str(it["baglam"]), j, it, str(it.get("zaman", ""))))
-	return _write("%s.csv" % _base_name(), "\ufeff" + "\n".join(lines) + "\n")
+	return _write("%s.csv" % _base_name(), "\ufeff" + "\n".join(lines) + "\n", "text/csv")
 
 
 static func _item_row(kind: String, n: int, it: Dictionary, date: String) -> String:
@@ -131,19 +140,36 @@ static func export_json() -> String:
 		"cocuk_oyunlari_en_iyi_puan": GameState.game_scores,
 		"oyun_ici_cevaplar": GameState.answer_log,
 	}
-	return _write("%s.json" % _base_name(), JSON.stringify(data, "\t"))
+	return _write("%s.json" % _base_name(), JSON.stringify(data, "\t"), "application/json")
 
 
-static func _write(file_name: String, text: String) -> String:
+## Masaüstünde dosyanın tam yolunu, web'de indirilen dosyanın adını döndürür (hata olursa boş metin).
+static func _write(file_name: String, text: String, mime := "text/plain") -> String:
 	var path := folder().path_join(file_name)
 	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
+	if f != null:
+		f.store_string(text)
+		f.close()
+	elif not is_web():
 		push_error("Rapor yazılamadı: %s" % path)
 		return ""
-	f.store_string(text)
-	f.close()
+	if is_web():
+		# Tarayıcı dosyayı İndirilenler klasörüne kaydeder.
+		JavaScriptBridge.download_buffer(text.to_utf8_buffer(), file_name, mime + ";charset=utf-8")
+		return file_name
 	return path
 
 
+## Kullanıcıya gösterilecek "nereye kaydedildi" metni.
+static func saved_where(result: String) -> String:
+	if result == "":
+		return ""
+	if is_web():
+		return "tarayıcının İndirilenler klasörüne indirildi: %s" % result
+	return result.get_base_dir()
+
+
 static func open_folder() -> void:
+	if is_web():
+		return
 	OS.shell_open(folder())

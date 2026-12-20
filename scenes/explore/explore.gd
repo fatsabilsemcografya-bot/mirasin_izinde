@@ -1411,7 +1411,7 @@ func _build_pause_menu() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var help := Label.new()
-	help.text = "WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: sıradaki hedefe hızlı git   •   Esc: bu menü"
+	help.text = "WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: sıradaki hedefe hızlı git   •   Esc ya da P: bu menü"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(0.3, 0.22, 0.14))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1637,7 +1637,7 @@ func _update_hint() -> void:
 		else:
 			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[n]), _unlock_hint(n)]
 	else:
-		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • M: harita • B: sırt çantası • Esc: menü"
+		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: hedefe hızlı git • M: harita • B: sırt çantası • Esc/P: menü"
 	var pg := _playground_nearby()
 	if pg >= 0 and n == -2:
 		var g: Dictionary = _playgrounds[pg]["game"]

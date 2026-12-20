@@ -181,10 +181,10 @@ static func encode_matrix(text: String) -> Array:
 		var row_range := range(size - 1, -1, -1) if going_up else range(size)
 		for row in row_range:
 			for dx in [0, -1]:
-				var c := col + dx
+				var c: int = col + dx
 				if reserved[row][c]:
 					continue
-				var bit := stream[bit_idx] if bit_idx < stream.size() else 0
+				var bit: int = stream[bit_idx] if bit_idx < stream.size() else 0
 				bit_idx += 1
 				if (row + c) % 2 == 0:
 					bit ^= 1

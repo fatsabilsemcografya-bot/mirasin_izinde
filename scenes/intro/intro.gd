@@ -37,6 +37,8 @@ func _ready() -> void:
 	test_group_button.pressed.connect(_go_to.bind(test_group_scene))
 	how_to_button.pressed.connect(_on_how_to_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
+	# Tarayıcıda (itch.io) oyun kapatılamaz; sekme kapatılır. Çıkış düğmesi gizlenir.
+	quit_button.visible = not OS.has_feature("web")
 	$Center/Menu/Links/CreditsButton.pressed.connect(_go_to.bind(credits_scene))
 	close_how_to_button.pressed.connect(_on_close_how_to_pressed)
 	var atlas := $AtlasPopup as PopupPanel

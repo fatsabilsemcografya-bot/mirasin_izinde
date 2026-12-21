@@ -165,6 +165,7 @@ func _show_choice(text: String, buttons: Array) -> int:
 	_question.visible = false
 	_feedback.text = text
 	_feedback.visible = true
+	_box.move_child(_feedback, _option_box.get_index())   # açıklama, seçeneklerin üstünde durur
 	if buttons.size() <= 1:
 		_next.text = str(buttons[0]) if buttons.size() == 1 else "Tamam"
 		_next.visible = true
@@ -191,6 +192,7 @@ func _ask_all(questions: Array, mode: String, context: String) -> Dictionary:
 	var correct := 0
 	_bar.visible = true
 	_bar.max_value = questions.size()
+	_box.move_child(_feedback, _next.get_index())   # soruda geri bildirim seçeneklerin altında
 	for n in questions.size():
 		var q: Dictionary = questions[n]
 		_progress.text = "Soru %d / %d" % [n + 1, questions.size()]

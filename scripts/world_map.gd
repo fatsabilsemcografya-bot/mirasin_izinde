@@ -240,6 +240,15 @@ func _draw() -> void:
 		if atlas_art:
 			color.a = 0.58 if id == selected_id or id == _hover_id else 0.12
 		for mesh in _meshes.get(id, []):
+			# Ekranın dışında kalan ya da bir noktadan küçük görünen adacıklar çizilmez (binlerce çizim çağrısı kazandırır).
+			if not mesh.has("rect"):
+				mesh["rect"] = _ring_rect(mesh["points"])
+			var ring: Rect2 = mesh["rect"]
+			var on_screen := Rect2(ring.position * s + offset, ring.size * s)
+			if not view_rect.intersects(on_screen.grow(3.0)):
+				continue
+			if maxf(on_screen.size.x, on_screen.size.y) < 1.5 and _meshes[id].size() > 1:
+				continue
 			var pts := _transform(mesh["points"], s, offset)
 			if not mesh["indices"].is_empty():
 				if _color_buf.size() != pts.size():
@@ -329,6 +338,15 @@ func _draw() -> void:
 	_redraw_traveler()
 
 
+static func _ring_rect(points: PackedVector2Array) -> Rect2:
+	if points.is_empty():
+		return Rect2()
+	var r := Rect2(points[0], Vector2.ZERO)
+	for p in points:
+		r = r.expand(p)
+	return r
+
+
 func _redraw_traveler() -> void:
 	if is_instance_valid(_traveler_layer):
 		_traveler_layer.queue_redraw()
@@ -370,8 +388,15 @@ func _draw_numbered(p: Vector2, number: int, state: String) -> void:
 	var r := 13.0 if big else (8.5 if inset else 14.0)
 	if state.begins_with("oyun") or state == "gar" or state == "otogar":
 		r *= 0.8
-	var fill: Color = {"hedef": Color("#f2b632"), "bitti": Color("#3f8a5a"), "acik": Color("#fff4dc"), "kilitli": Color("#a59c8c"), "giris": Color("#4fb3bf"), "oyun": Color("#9a5aa0"), "oyunbitti": Color("#3f8a5a"), "gar": Color("#2e6da4"), "otogar": Color("#2e6da4")}.get(state, Color("#fff4dc"))
+	var fill: Color = {"hedef": Color("#f2b632"), "bitti": Color("#3f8a5a"), "acik": Color("#fff4dc"), "kilitli": Color("#a59c8c"), "giris": Color("#4fb3bf"), "oyun": Color("#d9722e"), "oyunbitti": Color("#3f8a5a"), "gar": Color("#2e6da4"), "otogar": Color("#2e6da4")}.get(state, Color("#fff4dc"))
 	var ink: Color = Color("#2b1d10") if state in ["hedef", "acik"] else Color.WHITE
+	# Küçük haritada oyun alanı ve istasyonlar yalnızca renkli noktadır; harfler büyük haritada görünür.
+	if inset and not big:
+		r = 7.5
+		if state.begins_with("oyun") or state == "gar" or state == "otogar":
+			draw_circle(p, 4.2, Color("#3b2a1a"), true, -1.0, true)
+			draw_circle(p, 3.0, fill, true, -1.0, true)
+			return
 	if state == "hedef":
 		draw_circle(p, r + 5.0, Color(1.0, 0.8, 0.25, 0.35), true, -1.0, true)
 	draw_circle(p + Vector2(0, 1.5), r + 1.5, Color(0, 0, 0, 0.35), true, -1.0, true)
@@ -455,7 +480,7 @@ func _draw_country_labels(view: Rect2, heritage_points: Dictionary, occupied: Ar
 			if not view.grow(-4.0).encloses(badge_rect) or occupied.any(func(old): return old.intersects(badge_rect.grow(3.0))):
 				continue
 			var edge := anchor.clamp(badge_rect.position, badge_rect.end)
-			draw_line(anchor, edge, Color("#373378"), 1.4, true)
+			draw_line(anchor, edge, Color("#5b4a35"), 1.4, true)
 			var style := "selected" if id == selected_id else "heritage"
 			_draw_tag(badge_rect.position, label, null, style)
 			occupied.append(badge_rect.grow(3.0))
@@ -485,36 +510,36 @@ func _draw_tag(pos: Vector2, text_value: String, canvas: CanvasItem = null, kind
 	rect.position.x = clampf(rect.position.x, 2.0, maxf(2.0, size.x - rect.size.x - 2.0))
 	rect.position.y = clampf(rect.position.y, 2.0, maxf(2.0, size.y - rect.size.y - 2.0))
 	var ink := Color("#ffffff")
-	var accent := Color("#d6cbff")
+	var accent := Color("#f7e2b8")
 	match kind:
 		"heritage":
-			ink = Color("#252045")
-			accent = Color("#514088")
+			ink = Color("#30271d")
+			accent = Color("#823c28")
 		"selected":
 			ink = Color("#ffffff")
 			accent = Color("#b7ffed")
 		"site":
 			ink = Color("#ffffff")
-			accent = Color("#ffdaff")
+			accent = Color("#ffe6b0")
 	var badge: StyleBoxFlat = _tag_styles.get(kind)
 	if badge == null:
 		badge = StyleBoxFlat.new()
 		match kind:
 			"heritage":
 				badge.bg_color = Color("#ffeb73")
-				badge.border_color = Color("#504084")
+				badge.border_color = Color("#9c6738")
 			"selected":
 				badge.bg_color = Color("#00686d")
 				badge.border_color = Color("#d1fff4")
 			"site":
-				badge.bg_color = Color("#6526aa")
-				badge.border_color = Color("#f2d2ff")
+				badge.bg_color = Color("#8a3f26")
+				badge.border_color = Color("#f7d297")
 			_:
-				badge.bg_color = Color("#27255cf2")
-				badge.border_color = Color("#a498f2")
+				badge.bg_color = Color("#1e4c4af2")
+				badge.border_color = Color("#c79a5c")
 		badge.set_border_width_all(1)
 		badge.set_corner_radius_all(10)
-		badge.shadow_color = Color("#201b5955")
+		badge.shadow_color = Color("#2b1d1055")
 		badge.shadow_size = 2
 		badge.shadow_offset = Vector2(0, 2)
 		_tag_styles[kind] = badge

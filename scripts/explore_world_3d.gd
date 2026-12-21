@@ -39,6 +39,12 @@ var camera: Camera3D
 var follow: Node3D
 var sun: DirectionalLight3D
 
+## Ülkenin doğası (Doga.profile). Doluysa ağaçlar, otlar ve çiçekler ülkeye ve mevsime göre dikilir.
+var flora: Dictionary = {}
+## Tepeler: {"pos": Vector3, "r": yarıçap, "h": yükseklik}. build() çağrılmadan önce doldurulur.
+var hills: Array[Dictionary] = []
+
+var _env: Environment
 var _lon0: float = 0.0
 var _lat0: float = 0.0
 var _k: float = 1.0
@@ -79,7 +85,10 @@ func build(country_id: String, view: Rect2, polys: Array) -> void:
 			continue
 		var mine: bool = c["id"] == country_id
 		_build_country(c, mine)
-	_scatter_trees(view, polys)
+	if flora.is_empty():
+		_scatter_trees(view, polys)
+	else:
+		_plant(view, polys)
 	if not make_camera:
 		return
 	camera = Camera3D.new()
@@ -111,6 +120,8 @@ func pick(screen: Vector2) -> Vector3:
 
 ## Kamerayı izlenen kişiye doğru yumuşakça taşır.
 func _process(delta: float) -> void:
+	if _env != null and not flora.is_empty():
+		_env.sky_rotation.y = fmod(_env.sky_rotation.y + delta * 0.004, TAU)   # bulutlar ağır ağır kayar
 	if camera == null:
 		return
 	var target := follow.global_position if follow else Vector3.ZERO
@@ -142,8 +153,21 @@ func _build_environment() -> void:
 	sky_mat.sky_horizon_color = Color(0.78, 0.86, 0.95)
 	sky_mat.ground_horizon_color = Color(0.78, 0.86, 0.95)
 	sky_mat.ground_bottom_color = Color(0.2, 0.35, 0.5)
+	if not flora.is_empty():
+		sky_mat.sky_top_color = Color(0.16, 0.46, 0.88)
+		sky_mat.sky_horizon_color = Color(0.74, 0.89, 0.98)
+		sky_mat.ground_horizon_color = Color(0.74, 0.89, 0.98)
+		sky_mat.sky_curve = 0.12
+		sky_mat.sky_cover = load("res://assets/dokular/bulutlar.webp")
+		sky_mat.sky_cover_modulate = Color(0.9, 0.9, 0.9, 1.0)
+		if flora.get("kar_var", false):
+			sky_mat.sky_top_color = Color(0.45, 0.62, 0.82)
+			sky_mat.sky_horizon_color = Color(0.86, 0.91, 0.96)
+			sky_mat.ground_horizon_color = sky_mat.sky_horizon_color
 	sky.sky_material = sky_mat
 	env.sky = sky
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_env = env
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62, 0.64, 0.7)
 	env.ambient_light_energy = 0.85
@@ -156,9 +180,18 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	# Dolgu ışığı: güneşin arkasında kalan yapı cepheleri kararmasın (gölge düşürmez).
+	if not flora.is_empty():
+		var fill := DirectionalLight3D.new()
+		fill.rotation_degrees = Vector3(-24, 145, 0)
+		fill.light_energy = 0.55
+		fill.light_color = Color(1.0, 0.97, 0.92)
+		fill.shadow_enabled = false
+		fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+		add_child(fill)
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_energy = 1.0
+	sun.light_energy = 1.0 if flora.is_empty() else 1.12
 	sun.light_color = Color(1.0, 0.96, 0.88)
 	sun.shadow_enabled = use_shadows
 	sun.directional_shadow_max_distance = 60.0 if make_camera else 140.0
@@ -227,7 +260,10 @@ func _build_country(c: Dictionary, mine: bool) -> void:
 		any = true
 		# Üst yüz (renk hafifçe dalgalanır: çimen / toprak lekeleri)
 		for i in range(0, idx.size(), 3):
-			for j in [0, 1, 2]:
+			# Üçgenin yönü sınır verisine göre değişebilir. Ters dönerse yüzey ışığı alttan almış gibi
+			# kararır (2026-12-20'de sınırlar yenilenince olan buydu); bu yüzden yön burada düzeltilir.
+			var up := (pts[idx[i + 1]] - pts[idx[i]]).cross(pts[idx[i + 2]] - pts[idx[i]]) > 0.0
+			for j in ([0, 1, 2] if up else [0, 2, 1]):
 				var p := pts[idx[i + j]]
 				var n := 0.5 + 0.5 * sin(p.x * 0.7) * cos(p.y * 0.6)
 				st.set_color(base_color.lerp(base_color.darkened(0.18) if mine else base_color.lightened(0.05), n))
@@ -430,3 +466,177 @@ func add_person(look: Dictionary, lonlat: Vector2, backpack := false) -> Chibi3D
 	p.setup(look, backpack)
 	p.position = to_world(lonlat)
 	return p
+
+
+# --- Ülkeye özgü bitkiler (birinci şahıs) -------------------------------------------------------
+
+## Bitki dikilmeyecek yapılar (istasyon, oyun alanı, havalimanı): {"pos": Vector3, "r": yarıçap}.
+var blocked: Array[Dictionary] = []
+
+
+func _is_blocked(p: Vector3, margin := 0.0) -> bool:
+	for b in blocked:
+		if Vector2(p.x - b["pos"].x, p.z - b["pos"].z).length() < float(b["r"]) + margin:
+			return true
+	return false
+
+
+func _in_polys(ll: Vector2, polys: Array) -> bool:
+	for ring in polys:
+		if Geometry2D.is_point_in_polygon(ll, ring):
+			return true
+	return false
+
+
+func _lift(p: Vector3) -> Vector3:
+	for hill in hills:
+		p.y += Doga.hill_height(hill, p)
+	return p
+
+
+func _pick_kind(weights: Dictionary) -> String:
+	var total := 0.0
+	for k in weights:
+		total += float(weights[k])
+	var roll := _rng.randf() * total
+	for k in weights:
+		roll -= float(weights[k])
+		if roll <= 0.0:
+			return str(k)
+	return "yaprakli"
+
+
+## Durakların çevresine ayrıntılı ağaç, çalı, taş, ot ve çiçek; uzağa sade ağaçlar diker.
+func _plant(view: Rect2, polys: Array) -> void:
+	for hill in hills:
+		Doga.add_hill(self, hill, land_color)
+	var weights: Dictionary = flora.get("agaclar", {"yaprakli": 1})
+	var density := float(flora.get("ot", 1.0))
+	var tree_share := float(flora.get("agac_orani", 1.0))
+	var meshes := {}
+	for kind in weights:
+		var fine: Array = []
+		var coarse: Array = []
+		for col in Doga.leaf_colors(str(kind), flora):
+			fine.append(Doga.tree_mesh(str(kind), col))
+			coarse.append(Doga.tree_mesh(str(kind), col, true))
+		meshes[kind] = [fine, coarse]
+	var grass := land_color.lightened(0.06)
+	if flora.get("kar_var", false):
+		grass = Color("#b9c4a4")
+	elif land_texture != "cimen":
+		grass = Color("#b9ad62")
+	var tuft := Doga.tuft_mesh(grass)
+	var rock := Doga.rock_mesh()
+	var bush := Doga.bush_mesh(Doga.leaf_colors("yaprakli", flora)[0].darkened(0.08))
+	var shadow := Doga.shadow_mesh()
+	var flowers: Array = []
+	for code in flora.get("cicekler", []):
+		flowers.append(Doga.flower_mesh(Color(str(code))))
+	var bloom := {"ilkbahar": 1.0, "yaz": 0.7, "sonbahar": 0.25, "kis": 0.0}.get(str(flora.get("mevsim", "")), 0.7) as float
+
+	for spot in clear_spots:
+		var center := to_world(spot)
+		# Ağaçlar ve gölgeleri
+		var groups := {}
+		var shadows: Array[Transform3D] = []
+		var taken: Array[Vector3] = []
+		for i in int(58 * tree_share):
+			var angle := _rng.randf_range(0.0, TAU)
+			var p := center + Vector3(cos(angle), 0, sin(angle)) * (clear_radius + 6.0 + 100.0 * pow(_rng.randf(), 0.8))
+			if not _free(p, polys, taken, 5.0, clear_radius):
+				continue
+			taken.append(p)
+			var kind := _pick_kind(weights)
+			var variant := _rng.randi() % (meshes[kind][0] as Array).size()
+			var s := _rng.randf_range(0.85, 1.45)
+			var at := _lift(p)
+			var key := "%s|%d" % [kind, variant]
+			if not groups.has(key):
+				groups[key] = [] as Array[Transform3D]
+			groups[key].append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.92, 1.12), s)), at))
+			if at.y < p.y + 0.05:
+				shadows.append(Transform3D(Basis().scaled(Vector3(2.3, 1, 2.3) * s), p + Vector3(0.5, 0.045, 0.35)))
+		for key in groups:
+			var part := (key as String).split("|")
+			Doga.scatter(self, meshes[part[0]][0][int(part[1])], groups[key], center, 330.0, 0.14, 0.0012)
+		var sh := Doga.scatter(self, shadow, shadows, center, 120.0)
+		if sh != null:
+			sh.material_override = Doga.shadow_material()
+			sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Yer örtüsü: anıtın meydanı (yaklaşık 20 m) dışında, yürünen çevrede
+		for layer in [[tuft, 950 * density, 0.85, 1.7, 95.0, 0.05], [rock, 14, 0.6, 1.6, 170.0, 0.0], [bush, 26 * density, 0.8, 1.5, 190.0, 0.01]]:
+			var list: Array[Transform3D] = []
+			for i in int(layer[1]):
+				_ground_spot(center, polys, list, layer[2], layer[3])
+			Doga.scatter(self, layer[0], list, center, layer[4], 0.16, layer[5])
+		for f in flowers:
+			var list: Array[Transform3D] = []
+			for cluster in int(11 * density * bloom):   # çiçekler öbek öbek açar
+				var a := _rng.randf() * TAU
+				var mid := center + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(24.0, 60.0)
+				for i in 13:
+					var p := mid + Vector3(_rng.randfn(0.0, 1.7), 0, _rng.randfn(0.0, 1.7))
+					if _in_polys(to_lonlat(p), polys) and _lift(p).y < p.y + 0.01 and not _on_road(p) and not _is_blocked(p):
+						list.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.9, 1.5)), p))
+			Doga.scatter(self, f, list, center, 100.0, 0.0, 0.05)
+
+	# Uzaktaki ağaçlar: sade biçim, bütün ülkeye yayılır
+	var far := {}
+	var tries := 0
+	var planted := 0
+	var wanted := int(tree_count * 0.62 * tree_share)
+	while planted < wanted and tries < wanted * 12:
+		tries += 1
+		var ll := Vector2(_rng.randf_range(view.position.x, view.end.x), _rng.randf_range(view.position.y, view.end.y))
+		var p := to_world(ll)
+		if not _in_polys(ll, polys) or _on_road(p) or _is_blocked(p, 3.0):
+			continue
+		var near_site := false
+		for spot in clear_spots:
+			if to_world(spot).distance_to(p) < clear_radius + 60.0:
+				near_site = true
+				break
+		if near_site:
+			continue
+		var kind := _pick_kind(weights)
+		var variant := _rng.randi() % (meshes[kind][1] as Array).size()
+		var key := "%s|%d" % [kind, variant]
+		if not far.has(key):
+			far[key] = [] as Array[Transform3D]
+		far[key].append(Transform3D(Basis().scaled(Vector3.ONE * _rng.randf_range(0.9, 1.6)), _lift(p)))
+		planted += 1
+	for key in far:
+		var part := (key as String).split("|")
+		var node := Doga.scatter(self, meshes[part[0]][1][int(part[1])], far[key], Vector3.ZERO, 0.0, 0.14)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Yolların orta çizgileri (dünya koordinatı, [başlangıç, bitiş]); üstüne bitki dikilmez.
+var roads: Array = []
+
+
+func _on_road(p: Vector3, margin := 2.6) -> bool:
+	var q := Vector2(p.x, p.z)
+	for r in roads:
+		if Geometry2D.get_closest_point_to_segment(q, Vector2(r[0].x, r[0].z), Vector2(r[1].x, r[1].z)).distance_to(q) < margin:
+			return true
+	return false
+
+
+func _free(p: Vector3, polys: Array, taken: Array[Vector3], gap: float, clear: float) -> bool:
+	for spot in clear_spots:
+		if to_world(spot).distance_to(p) < clear:
+			return false
+	for t in taken:
+		if t.distance_squared_to(p) < gap * gap:
+			return false
+	return _in_polys(to_lonlat(p), polys) and not _on_road(p, 4.5) and not _is_blocked(p, 3.0)
+
+
+func _ground_spot(center: Vector3, polys: Array, list: Array[Transform3D], small: float, large: float) -> void:
+	var a := _rng.randf() * TAU
+	var p := center + Vector3(cos(a), 0, sin(a)) * lerpf(22.5, 82.0, pow(_rng.randf(), 0.8))
+	if not _in_polys(to_lonlat(p), polys) or _on_road(p) or _is_blocked(p):
+		return
+	list.append(Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(small, large)), _lift(p)))

@@ -12,19 +12,19 @@
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="9_map"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.965, 0.949, 1.000, 0.98)
+bg_color = Color(1, 0.957, 0.851, 0.98)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.125, 0.133, 0.325, 1)
+border_color = Color(0.118, 0.298, 0.290, 1)
 corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frame"]
-bg_color = Color(0.125, 0.133, 0.325, 1)
+bg_color = Color(0.118, 0.298, 0.290, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -38,12 +38,12 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
-bg_color = Color(0.965, 0.949, 1.000, 1)
+bg_color = Color(1, 0.957, 0.851, 1)
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.125, 0.133, 0.325, 1)
+border_color = Color(0.118, 0.298, 0.290, 1)
 corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
@@ -52,12 +52,12 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_task"]
-bg_color = Color(0.965, 0.949, 1.000, 0.86)
+bg_color = Color(1, 0.957, 0.851, 0.86)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.125, 0.133, 0.325, 1)
+border_color = Color(0.118, 0.298, 0.290, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
@@ -123,7 +123,7 @@ theme_override_constants/separation = 3
 [node name="Title" type="Label" parent="TaskPanel/Margin/Box"]
 theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
+theme_override_colors/font_color = Color(0.118, 0.298, 0.290, 1)
 theme_override_font_sizes/font_size = 15
 autowrap_mode = 3
 
@@ -223,9 +223,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -300.0
-offset_top = 40.0
+offset_top = 218.0
 offset_right = 300.0
-offset_bottom = 80.0
+offset_bottom = 254.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.75, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.08, 0.05, 1)
@@ -328,7 +328,7 @@ stretch_mode = 6
 [node name="PhotoTitle" type="Label" parent="PhotoCard/Margin/Box"]
 theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 2
-theme_override_colors/font_color = Color(0.125, 0.133, 0.325, 1)
+theme_override_colors/font_color = Color(0.118, 0.298, 0.290, 1)
 theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 

@@ -70,8 +70,9 @@ static func stall_center(market: Node3D, food: bool) -> Vector3:
 	return market.to_global(Vector3(STALL_X if food else -STALL_X, 1.0, 0.4))
 
 
-static func add_stalls(parent: Node3D, at: Vector3, front: Vector3, site: Dictionary = {}) -> void:
+static func add_stalls(parent: Node3D, at: Vector3, front: Vector3, site: Dictionary = {}, size := 1.0) -> void:
 	var market := Node3D.new()
+	market.scale = Vector3.ONE * size
 	market.name = "Pazar"
 	market.position = at
 	market.rotation.y = atan2(front.x, front.z)

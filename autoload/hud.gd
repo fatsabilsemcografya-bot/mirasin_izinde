@@ -132,7 +132,7 @@ func _show_alert(item: Dictionary) -> void:
 	badge.set_corner_radius_all(24)
 	badge.set_border_width_all(3)
 	badge.border_color = Color("#fff2d7")
-	badge.bg_color = {"bilgi": Color("#205947"), "kilit": Color("#5b4a7a")}.get(kind, Color("#c0612b"))
+	badge.bg_color = {"bilgi": Color("#205947"), "kilit": Color("#7a5230")}.get(kind, Color("#c0612b"))
 	_alert_badge.add_theme_stylebox_override("panel", badge)
 	_alert_icon.text = {"bilgi": "i", "kilit": "🔒"}.get(kind, "!")
 	if kind == "kilit":

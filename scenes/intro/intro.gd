@@ -57,6 +57,9 @@ func _ready() -> void:
 	# Daha önce kaydedilmiş bir yolculuk yoksa "Devam Et" basılamaz.
 	continue_button.disabled = not SaveManager.has_save()
 	info_label.text = ""
+	if ContentDB.is_research():
+		test_group_button.hide()
+		info_label.text = "Araştırma sürümü " + ContentDB.research_version()
 	how_to_panel.hide()
 
 	_play_fade_in()

@@ -61,17 +61,19 @@ func _add_test_buttons() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
-	var post := Button.new()
-	post.text = "Son test"
-	post.tooltip_text = "Oyunda ulaştığın konulardan son testi çöz ve ön testle karşılaştır."
-	post.pressed.connect(_open_test.bind("son"))
-	row.add_child(post)
+	# Araştırma sürümünde ölçme kâğıt testle yapılır; oyun içi ön/son test düğmeleri yoktur.
+	if not ContentDB.is_research():
+		var post := Button.new()
+		post.text = "Son test"
+		post.tooltip_text = "Oyunda ulaştığın konulardan son testi çöz ve ön testle karşılaştır."
+		post.pressed.connect(_open_test.bind("son"))
+		row.add_child(post)
 	var rep := Button.new()
 	rep.text = "Sonuçlar"
-	rep.tooltip_text = "Ön test / son test sonuçlarını gör ve CSV-JSON olarak dışa aktar."
+	rep.tooltip_text = "Oyun kayıtlarını CSV olarak kaydet." if ContentDB.is_research() else "Ön test / son test sonuçlarını gör ve CSV-JSON olarak dışa aktar."
 	rep.pressed.connect(_open_test.bind("rapor"))
 	row.add_child(rep)
-	if not GameState.has_pretest():
+	if not ContentDB.is_research() and not GameState.has_pretest():
 		var pre := Button.new()
 		pre.text = "Ön test"
 		pre.pressed.connect(_open_test.bind("on"))

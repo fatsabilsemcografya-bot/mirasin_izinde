@@ -49,6 +49,8 @@ const DEFAULT_SETTINGS := {
 	"currency": "Gezi Parası",
 	"start_country": "TUR",
 	"enabled_countries": [],
+	"enabled_sites": [],
+	"research_version": "",
 	"first_year": 2027,
 	"trip_lengths": [7, 14, 21],
 	"max_weight": 10,
@@ -290,9 +292,25 @@ func get_site(id: String) -> Dictionary:
 func sites_for_country(country_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for site in heritage_sites:
-		if site["ulke_kodu"] == country_id:
+		if site["ulke_kodu"] == country_id and is_site_enabled(str(site["id"])):
 			out.append(site)
 	return out
+
+
+## settings.json'daki enabled_sites boşsa ülkedeki bütün miras alanları gezilir.
+func is_site_enabled(id: String) -> bool:
+	var enabled: Array = settings.get("enabled_sites", [])
+	return enabled.is_empty() or enabled.has(id)
+
+
+## Araştırma sürümünün numarası (settings.json → research_version). Boş metin = normal oyun.
+## Doluysa: test grubu, oyun içi ön/son test ve internet bağlantısı kapalıdır.
+func research_version() -> String:
+	return str(settings.get("research_version", "")).strip_edges()
+
+
+func is_research() -> bool:
+	return research_version() != ""
 
 
 ## En az bir miras alanı olan ülkelerin kodları.

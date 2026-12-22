@@ -109,6 +109,11 @@ func _apply_avatar() -> void:
 func _restore_from_state() -> void:
 	var player := GameState.player
 	name_edit.text = str(player.get("name", ""))
+	# Araştırma sürümünde öğrenci adını yazmasın diye takma ad hazır gelir ve değiştirilemez.
+	if ContentDB.is_research():
+		name_edit.text = "Gezgin"
+		name_edit.editable = false
+		name_edit.add_theme_color_override("font_uneditable_color", JournalTheme.INK)
 	code_edit.text = GameState.participant_code
 	for part in _choice:
 		_choice[part] = int(player.get(part, 0))
@@ -165,7 +170,7 @@ func _on_start_pressed() -> void:
 	GameState.current_scene = next_scene
 	SaveManager.save_game()
 	# Ön test: yolculuğa başlamadan önce (bir kez). Son test odadan açılır.
-	if bool(ContentDB.question_rule("require_pretest")) and not GameState.has_pretest():
+	if not ContentDB.is_research() and bool(ContentDB.question_rule("require_pretest")) and not GameState.has_pretest():
 		get_tree().set_meta("test_mode", "on")
 		_go_to("res://scenes/test/test.tscn")
 		return

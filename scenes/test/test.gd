@@ -104,16 +104,23 @@ func _show_report() -> void:
 	var pre := Rapor.summary(GameState.pretest)
 	var post := Rapor.summary(GameState.posttest)
 	var common := Rapor.common_items()
+	var research := ContentDB.is_research()
+	if research:
+		title.text = "Oyun Kayıtları"
 	var lines: PackedStringArray = []
 	lines.append("Katılımcı: %s   •   Sınıf: %s" % [GameState.participant_code if GameState.participant_code != "" else "—",
 		str(GameState.grade) if GameState.grade > 0 else "—"])
-	lines.append("Ön test: %d / %d doğru (%%%d)" % [pre["dogru"], pre["toplam"], roundi(pre["yuzde"])])
-	if GameState.posttest.is_empty():
-		lines.append("Son test: henüz çözülmedi.")
+	if research:
+		lines.append("Oyunda cevaplanan soru: %d" % GameState.answer_log.size())
+		lines.append("Oturum bitince \"CSV olarak kaydet\" düğmesine bas.")
 	else:
-		lines.append("Son test: %d / %d doğru (%%%d)" % [post["dogru"], post["toplam"], roundi(post["yuzde"])])
-		if int(common["madde"]) > 0:
-			lines.append("İki testte de sorulan %d maddede: önce %d doğru → sonra %d doğru." % [common["madde"], common["on_dogru"], common["son_dogru"]])
+		lines.append("Ön test: %d / %d doğru (%%%d)" % [pre["dogru"], pre["toplam"], roundi(pre["yuzde"])])
+		if GameState.posttest.is_empty():
+			lines.append("Son test: henüz çözülmedi.")
+		else:
+			lines.append("Son test: %d / %d doğru (%%%d)" % [post["dogru"], post["toplam"], roundi(post["yuzde"])])
+			if int(common["madde"]) > 0:
+				lines.append("İki testte de sorulan %d maddede: önce %d doğru → sonra %d doğru." % [common["madde"], common["on_dogru"], common["son_dogru"]])
 	for l in lines:
 		box.add_child(_text(l, 21))
 	var scroll := ScrollContainer.new()
@@ -124,7 +131,8 @@ func _show_report() -> void:
 	_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_table)
 	var source := GameState.posttest if not GameState.posttest.is_empty() else GameState.pretest
-	_table.add_child(_text("Öğrenme çıktılarına göre (%s):" % ("son test" if source == GameState.posttest else "ön test"), 18, true))
+	if not research:
+		_table.add_child(_text("Öğrenme çıktılarına göre (%s):" % ("son test" if source == GameState.posttest else "ön test"), 18, true))
 	for row in Rapor.by_outcome(source):
 		_table.add_child(_text("%s  —  %d/%d   %s" % [row["kod"], row["dogru"], row["toplam"], row["ogrenme_ciktisi"]], 16))
 	_status = _text("", 16)

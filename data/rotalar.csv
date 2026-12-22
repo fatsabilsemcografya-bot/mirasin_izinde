@@ -1,12 +1,12 @@
 ﻿ulke_kodu;arac_1;arac_2;aktarma_adi;aktarma_enlem;aktarma_boylam;varis_tur;varis_adi;varis_enlem;varis_boylam;aciklama;durum
-ETH;gemi;tren;Cibuti Limanı;11.600;43.140;;;;;Etiyopya'nın denize kıyısı yoktur. Gemi Süveyş Kanalı ve Kızıldeniz'den geçip Cibuti'ye yanaşır; Addis Ababa–Cibuti demiryoluyla (2018) başkente gidilir.;ORNEK
+ETH;gemi;tren;Cibuti Limanı;11.600;43.140;;;;;"Etiyopya'nın denize kıyısı yoktur. Gemi Süveyş Kanalı ve Kızıldeniz'den geçip Cibuti'ye yanaşır; Addis Ababa–Cibuti demiryoluyla (2018) başkente gidilir.";ORNEK
 KEN;gemi;tren;Mombasa Limanı;-4.060;39.656;;;;;Gemi Süveyş Kanalı, Kızıldeniz ve Hint Okyanusu'ndan geçerek Mombasa'ya ulaşır. Mombasa–Nairobi demiryolu (2017) ile başkente gidilir.;ORNEK
 MAR;gemi;hizli_tren;Tanca Med Limanı;35.893;-5.500;;;;;Gemi Akdeniz'i boydan boya geçer. Tanca ile Kazablanka arasında Afrika'nın ilk hızlı treni Al Boraq çalışır (2018).;ORNEK
 MAR;tren;gemi;Algeciras Limanı;36.130;-5.440;;;;;Tren Balkanlar, Alpler ve Pireneler'i geçerek İspanya'nın güneyine ulaşır. Feribot Cebelitarık Boğazı'nı geçip Afrika'ya varır.;ORNEK
 MAR;otobus;gemi;Algeciras Limanı;36.130;-5.440;;;;;Otobüs Avrupa'yı boydan boya geçer. Feribot Cebelitarık Boğazı'nı yaklaşık bir saatte geçerek Avrupa'dan Afrika'ya ulaşır.;ORNEK
 DZA;tren;gemi;Marsilya Limanı;43.330;5.350;;;;;Tren Avrupa'yı geçip Fransa'nın Akdeniz kıyısındaki Marsilya'ya varır. Marsilya ile Cezayir arasında düzenli feribot seferleri vardır.;ORNEK
-DZA;otobus;gemi;Marsilya Limanı;43.330;5.350;;;;;Otobüs Marsilya'ya kadar gider; feribot Akdeniz'i geçerek Cezayir limanına ulaşır.;ORNEK
-GBR;otobus;gemi;Calais Limanı;50.965;1.862;;;;;Otobüs Avrupa'yı geçerek Calais'ye gelir; feribot Manş Denizi'nin en dar yeri olan Dover Boğazı'nı geçer.;ORNEK
+DZA;otobus;gemi;Marsilya Limanı;43.330;5.350;;;;;"Otobüs Marsilya'ya kadar gider; feribot Akdeniz'i geçerek Cezayir limanına ulaşır.";ORNEK
+GBR;otobus;gemi;Calais Limanı;50.965;1.862;;;;;"Otobüs Avrupa'yı geçerek Calais'ye gelir; feribot Manş Denizi'nin en dar yeri olan Dover Boğazı'nı geçer.";ORNEK
 GBR;gemi;hizli_tren;Marsilya Limanı;43.330;5.350;;;;;Gemi Marsilya'ya yanaşır. Hızlı tren Paris'ten sonra Manş Tüneli'nden geçerek Londra'ya ulaşır.;ORNEK
 JPN;tren;gemi;Şanghay Limanı;31.230;121.490;;;;;Tren İpek Yolu güzergâhı boyunca Orta Asya'yı geçip Çin'e ulaşır. Şanghay'dan gemiyle Doğu Çin Denizi geçilerek Japonya'ya varılır.;ORNEK
 JPN;ucak;hizli_tren;Osaka Kansai Havalimanı;34.432;135.230;;;;;Uçak Osaka'ya iner. Shinkansen hızlı treni Osaka ile Tokyo arasını yaklaşık 2,5 saatte alır.;ORNEK
@@ -18,5 +18,5 @@ EGY;gemi;tren;İskenderiye Limanı;31.187;29.871;;;;;Gemi Akdeniz'i geçerek İs
 DEU;gemi;tren;Venedik Limanı;45.433;12.320;;;;;Gemi Adriyatik Denizi'nin kuzeyindeki Venedik'e yanaşır. Tren Alpler'i Brenner Geçidi'nden aşarak Almanya'ya ulaşır.;ORNEK
 ESP;gemi;hizli_tren;Barselona Limanı;41.352;2.158;;;;;Gemi Akdeniz'i geçip Barselona'ya yanaşır. Barselona–Madrid arası AVE hızlı treniyle yaklaşık 2,5 saattir.;ORNEK
 FRA;gemi;hizli_tren;Marsilya Limanı;43.330;5.350;;;;;Gemi Marsilya'ya yanaşır. Marsilya–Paris arası TGV hızlı treniyle yaklaşık 3 saattir.;ORNEK
-ITA;otobus;gemi;Patras Limanı;38.250;21.730;liman;Bari Limanı;41.135;16.859;Otobüs Yunanistan'ın Patras limanına gider; feribot İyon Denizi'ni geçerek İtalya'nın Bari limanına ulaşır.;ORNEK
-ITA;gemi;tren;Bari Limanı;41.135;16.859;;;;;Gemi Ege ve İyon denizlerini geçip Bari'ye yanaşır; trenle Roma'ya gidilir.;ORNEK
+ITA;otobus;gemi;Patras Limanı;38.250;21.730;liman;Bari Limanı;41.135;16.859;"Otobüs Yunanistan'ın Patras limanına gider; feribot İyon Denizi'ni geçerek İtalya'nın Bari limanına ulaşır.";ORNEK
+ITA;gemi;tren;Bari Limanı;41.135;16.859;;;;;"Gemi Ege ve İyon denizlerini geçip Bari'ye yanaşır; trenle Roma'ya gidilir.";ORNEK

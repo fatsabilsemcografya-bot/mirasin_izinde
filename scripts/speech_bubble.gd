@@ -53,6 +53,7 @@ func _ready() -> void:
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait.hide()
 	row.add_child(_portrait)
+	_portrait.add_child(preload("res://scripts/dialogue_box.gd").caption(88.0))
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 4)

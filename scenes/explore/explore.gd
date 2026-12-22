@@ -134,13 +134,13 @@ func _ready() -> void:
 	world.neighbor_height = 0.5
 	world.tree_count = 4200
 	world.tree_scale = 7.0
-	if country_id in ["EGY", "JOR"]:
-		world.land_color = Color("#c4a27a")
-		world.land_texture = "toprak"
-		world.tree_count = 0
+	world.flora = Doga.profile(country_id, GameState.month)
+	world.land_color = world.flora["zemin_renk"]
+	world.land_texture = str(world.flora.get("doku", "cimen"))
+	world.sea_color = Color(0.10, 0.56, 0.74)
 	world.clear_radius = 46.0
 	world.wave_height = 0.25
-	world.fog_density = 0.0015
+	world.fog_density = 0.0011
 	world.make_camera = false
 	world.prepare(_view_rect)
 	world.sea_size = maxf(world_width, world.projected_span(_view_rect)) * 2.6
@@ -151,14 +151,6 @@ func _ready() -> void:
 	world.clear_spots.assign([world.to_lonlat(_entry_pos)])
 	for site in _sites:
 		world.clear_spots.append(_lonlat(site))
-	world.build(country_id, _view_rect, _country_polys)
-	var floor_body := StaticBody3D.new()
-	var floor_shape := CollisionShape3D.new()
-	floor_shape.shape = WorldBoundaryShape3D.new()
-	floor_shape.position.y = LAND_H
-	floor_body.add_child(floor_shape)
-	world.add_child(floor_body)
-
 	# 2) Giriş yeri, miras alanları, yollar
 	_build_sites()
 	_build_entry()
@@ -166,6 +158,16 @@ func _ready() -> void:
 	_build_beacon()
 	_build_playgrounds()
 	_build_stations()
+	# Arazi ve bitkiler en son kurulur: tepeler, ağaçlar ve çiçekler yapıların ve yolların dışında kalır.
+	_plan_landscape()
+	world.build(country_id, _view_rect, _country_polys)
+	var floor_body := StaticBody3D.new()
+	var floor_shape := CollisionShape3D.new()
+	floor_shape.shape = WorldBoundaryShape3D.new()
+	floor_shape.position.y = LAND_H
+	floor_body.add_child(floor_shape)
+	world.add_child(floor_body)
+	_build_life()
 	_build_coins()
 	_build_surprises()
 
@@ -392,7 +394,7 @@ func _update_big_map() -> void:
 		var played := GameState.is_site_completed("oyun:%s" % str(pg["game"].get("id", "")))
 		row.text = "Ç  Çocuk oyunu: %s%s" % [pg["game"].get("ad", ""), "  ✓" if played else ""]
 		row.add_theme_font_size_override("font_size", 15)
-		row.add_theme_color_override("font_color", Color("#6d3f74"))
+		row.add_theme_color_override("font_color", Color("#a2542a"))
 		_big_legend.add_child(row)
 	for st in _stations:
 		var row := Label.new()
@@ -440,11 +442,101 @@ func _entry_layout_position() -> Vector3:
 
 
 func _on_land_poly(p: Vector3) -> bool:
+	for hill in world.hills:
+		if Vector2(p.x - hill["pos"].x, p.z - hill["pos"].z).length() < float(hill["r"]) * 0.86:
+			return false   # tepeye çıkılmaz, çevresinden dolaşılır
 	var ll := world.to_lonlat(p)
 	for ring in _country_polys:
 		if Geometry2D.is_point_in_polygon(ll, ring):
 			return true
 	return false
+
+
+## Yolları, yapıları ve tepelerin yerini belirler (bitkiler bunlara göre dikilir).
+func _plan_landscape() -> void:
+	var prev := _entry_pos
+	for i in _site_pos.size():
+		var stop := _site_pos[i] + _site_front[i] * 17.0
+		world.roads.append([prev, stop])
+		prev = stop
+	world.blocked.append({"pos": _entry_pos, "r": 40.0})
+	for st in _stations:
+		world.blocked.append({"pos": st["pos"], "r": 13.0})
+	for pg in _playgrounds:
+		world.blocked.append({"pos": pg["pos"], "r": 13.0})
+	var anchors: Array[Vector3] = [_entry_pos]
+	anchors.append_array(_site_pos)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(GameState.country_id + "tepe")
+	var planned: Array[Dictionary] = []
+	for anchor in anchors:
+		var made := 0
+		for attempt in 40:
+			if made >= 4:
+				break
+			var r := rng.randf_range(24.0, 52.0)
+			var a := rng.randf() * TAU
+			var pos := anchor + Vector3(cos(a), 0, sin(a)) * rng.randf_range(r + 64.0, 235.0)
+			pos.y = LAND_H - 0.02
+			if _hill_fits(pos, r, anchors, planned):
+				planned.append({"pos": pos, "r": r, "h": r * rng.randf_range(0.26, 0.42)})
+				made += 1
+	world.hills = planned
+
+
+func _hill_fits(pos: Vector3, r: float, anchors: Array[Vector3], planned: Array[Dictionary]) -> bool:
+	for a in anchors:
+		if Vector2(a.x - pos.x, a.z - pos.z).length() < r + 62.0:
+			return false
+	for b in world.blocked:
+		if Vector2(b["pos"].x - pos.x, b["pos"].z - pos.z).length() < r + float(b["r"]) + 3.0:
+			return false
+	for h in planned:
+		if Vector2(h["pos"].x - pos.x, h["pos"].z - pos.z).length() < (r + float(h["r"])) * 0.75:
+			return false
+	if world._on_road(pos, r + 6.0):
+		return false
+	for k in 10:
+		if not _on_land_poly(pos + Vector3.FORWARD.rotated(Vector3.UP, k * TAU / 10.0) * (r + 3.0)):
+			return false
+	return true
+
+
+var _birds: Node3D
+var _drift: CPUParticles3D
+var _balloons: Array[Dictionary] = []
+
+
+## Dünyaya canlılık: kuş sürüsü, Kapadokya balonları, mevsime göre kar / kiraz çiçeği / yaprak.
+func _build_life() -> void:
+	_birds = Doga.birds()
+	world.add_child(_birds)
+	_drift = Doga.drift(world.flora)
+	if _drift != null:
+		world.add_child(_drift)
+	for i in _sites.size():
+		if str(_sites[i]["id"]) != "goreme":
+			continue
+		var pairs := [["#e2543c", "#ffd15c"], ["#2f9b93", "#fff2d7"], ["#f08a3c", "#fff2d7"], ["#3f7fc4", "#ffd15c"], ["#d94f78", "#fff2d7"], ["#5aa653", "#ffd15c"], ["#e2543c", "#fff2d7"]]
+		for k in pairs.size():
+			var node := Doga.balloon(Color(pairs[k][0]), Color(pairs[k][1]))
+			var ang := TAU * k / pairs.size() + 0.5
+			node.position = _site_pos[i] + Vector3(cos(ang) * (34.0 + 13.0 * (k % 3)), 17.0 + 8.0 * ((k * 2) % 5), sin(ang) * (34.0 + 13.0 * (k % 3)))
+			world.add_child(node)
+			_balloons.append({"node": node, "base": node.position, "phase": k * 1.3})
+
+
+func _update_life() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var me := body.position
+	var ang := t * 0.07
+	_birds.position = me + Vector3(cos(ang) * 62.0, 25.0 + sin(t * 0.3) * 2.5, sin(ang) * 62.0)
+	_birds.rotation.y = -ang + PI
+	if _drift != null:
+		_drift.position = me + Vector3(0, 10.0, 0)
+	for b in _balloons:
+		var ph: float = b["phase"]
+		(b["node"] as Node3D).position = (b["base"] as Vector3) + Vector3(sin(t * 0.09 + ph) * 3.0, sin(t * 0.22 + ph) * 1.6, cos(t * 0.08 + ph) * 3.0)
 
 
 func _build_sites() -> void:
@@ -529,6 +621,7 @@ func _load_site_details(i: int) -> void:
 		shore.material_override = Landmarks.mat(Color("#a7a18e"))
 		shore.position.y = -base.height * 0.5 - 0.035
 		model.add_child(shore)
+	Doga.merge(model)
 	if not _people[i].is_empty():
 		var npc := world.add_person(ContentDB.person_look(_people[i]), Vector2.ZERO)
 		npc.reparent(root, false)
@@ -539,6 +632,7 @@ func _load_site_details(i: int) -> void:
 	var side := front.cross(Vector3.UP).normalized()
 	_boards[i] = _add_board(root, site, pos + front * 15.0 - side * 3.5, front)
 	HeritageMarket.add_stalls(root, pos + front * 11.0 + side * 11.0, front, site)
+	Doga.merge(root.get_child(-1) as Node3D)   # tezgâhlar
 	_update_site_details(i, GameState.is_site_completed(str(site["id"])), _is_unlocked(i))
 
 
@@ -719,6 +813,7 @@ func _build_entry() -> void:
 	dir.y = 0
 	var front := dir.normalized() if dir.length() > 1.0 else Vector3(0, 0, -1)
 	var model := Landmarks.build_entry(str(_entry["tur"]), str(GameState.transport.get("vehicle_id", "")))
+	Doga.merge(model)
 	model.position = _entry_pos
 	model.rotation.y = atan2(front.x, front.z)
 	world.add_child(model)
@@ -762,7 +857,8 @@ func _build_paths() -> void:
 				continue
 			any = true
 			var y := Vector3(0, LAND_H + 0.04, 0)
-			for v in [p0 - side, p0 + side, p1 + side, p0 - side, p1 + side, p1 - side]:
+			# Üstten bakınca saat yönünde: ters sırada yüzey karanlık görünür.
+			for v in [p0 - side, p1 + side, p0 + side, p0 - side, p1 - side, p1 + side]:
 				var q: Vector3 = v
 				st.set_normal(Vector3.UP)
 				st.add_vertex(Vector3(q.x, 0, q.z) + y)
@@ -992,6 +1088,7 @@ func _update_pickups(delta: float) -> void:
 			GameState.add_money(value)
 			GameState.complete_site(c["key"])
 			SaveManager.save_game()
+			Doga.burst(world, node.position, [Color("#ffd84d"), Color("#fff3b0"), Color("#ffb02e")], 22, 3.6)
 			_show_toast("+%d %s" % [value, ContentDB.setting("currency")])
 			_refresh()
 	for q in _surprises:
@@ -1262,6 +1359,7 @@ func _process(_delta: float) -> void:
 	_update_target()
 	_update_pickups(_delta)
 	_update_playgrounds()
+	_update_life()
 	for i in _names.size():   # uzaktan ad: sadece hedef ve orta uzaklıktaki alanlar
 		var d := Vector2(me.x - _site_pos[i].x, me.z - _site_pos[i].z).length()
 		_names[i].visible = i == _target_kind or (d > 45.0 and d < 260.0)
@@ -1443,7 +1541,7 @@ func _build_pause_menu() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var help := Label.new()
-	help.text = "WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: sıradaki hedefe hızlı git   •   Esc ya da P: bu menü"
+	help.text = "WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: yakındaki hedefe hızlı git   •   M: büyük harita   •   L: durak listesi   •   B: sırt çantası\nG: fotoğraf galerisi   •   F: hediyelik   •   Y: yöresel yemek   •   Esc ya da P: bu menü\nUzak duraklar için O (otogar) ve T (gar) tabelalı istasyonda E ile bilet al"
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(0.3, 0.22, 0.14))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1583,7 +1681,7 @@ func _update_target() -> void:
 		return
 	compass_arrow.visible = true
 	var d := tp - body.position
-	var who := _guide_name if _target_kind == -1 else _short(_sites[_target_kind])
+	var who := _guide_name if _target_kind == -1 else _short(_sites[_target_kind]).get_slice(":", 0)
 	compass_label.text = "Hedef: %s  •  %d m" % [who, int(Vector2(d.x, d.z).length())]
 	var fwd := -body.global_transform.basis.z
 	_arrow_angle = atan2(fwd.x * d.z - fwd.z * d.x, fwd.x * d.x + fwd.z * d.z)
@@ -1669,7 +1767,7 @@ func _update_hint() -> void:
 		else:
 			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[n]), _unlock_hint(n)]
 	else:
-		hint_label.text = "WASD: yürü • Fare: bak • Shift: koş • Boşluk: zıpla • E: konuş • T: yakın hedefe git • O/T tabelalı istasyon: uzak duraklar • M: harita • B: sırt çantası • Esc/P: menü"
+		hint_label.text = "WASD: yürü  •  Fare: bak  •  E: konuş  •  T: hedefe git  •  M: harita  •  Esc: menü ve bütün tuşlar"
 	var pg := _playground_nearby()
 	if pg >= 0 and n == -2:
 		var g: Dictionary = _playgrounds[pg]["game"]
@@ -1682,7 +1780,8 @@ func _update_hint() -> void:
 	if not near_stall.is_empty():
 		hint_label.text = "E veya tıkla: %s" % ("Yöresel yemek büfesine bak" if near_stall["food"] else "Hediyelik eşya dükkânına bak")
 	elif _nearby(24.0) >= 0:
-		hint_label.text += "  •  G: galeri  ·  F: hediyelik  ·  Y: yöresel yemek"
+		var extra := "G: fotoğraf galerisi  •  F: hediyelik  •  Y: yöresel yemek"
+		hint_label.text = "WASD: yürü  •  E: konuş  •  " + extra if n == -2 else hint_label.text + "  •  " + extra
 	if hint_label.text != _last_hint:
 		# Deri şerit yazı kadar geniş olsun ve ortada dursun
 		_last_hint = hint_label.text
@@ -1841,6 +1940,7 @@ func _build_stations() -> void:
 			title = "%s (%d. durak)" % [title, ref + 1]
 		used_names[title] = true
 		var node := Istasyon.build_model(title, rail)
+		Doga.merge(node)
 		node.position = Vector3(spot.x, LAND_H, spot.z)
 		node.rotation.y = atan2(face.x, face.z)
 		world.add_child(node)
@@ -2149,6 +2249,14 @@ func _complete(i: int) -> void:
 	GameState.complete_site(str(_sites[i]["id"]))
 	SaveManager.save_game()
 	_refresh()
+	_celebrate(i)
+
+
+## Alan tamamlanınca karakterin çevresinde konfeti patlar.
+func _celebrate(i: int) -> void:
+	var party := [Color("#e2543c"), Color("#ffd15c"), Color("#2f9b93"), Color("#fff2d7"), Color("#f08a3c"), Color("#3f7fc4")]
+	for side in [-3.0, 0.0, 3.0]:
+		Doga.burst(world, _npc_pos[i] + _site_front[i].cross(Vector3.UP) * side + Vector3(0, 1.2, 0), party, 60, 8.0)
 
 
 func _sentences(text: String) -> PackedStringArray:

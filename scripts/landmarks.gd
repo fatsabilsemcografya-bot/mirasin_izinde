@@ -37,7 +37,7 @@ const TAS := Color(0.68, 0.64, 0.58)
 const KUMTASI := Color(0.8, 0.69, 0.5)
 const SU := Color(0.22, 0.52, 0.72)
 const CIMEN := Color(0.42, 0.66, 0.32)
-const YAPRAK := Color(0.22, 0.45, 0.22)
+const YAPRAK := Color(0.36, 0.60, 0.29)
 
 
 static func has_model(id: String) -> bool:

@@ -39,9 +39,27 @@ func _ready() -> void:
 	_photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_photo.hide()
 	portrait.add_sibling(_photo)
+	_photo.add_child(caption(_photo.custom_minimum_size.x))
 	_default_look = {"skin": portrait.skin, "hair": portrait.hair, "outfit": portrait.outfit, "hat": portrait.hat,
 		"hat_style": portrait.hat_style, "beard": portrait.beard, "robe": portrait.robe}
 	gui_input.connect(_on_gui_input)
+
+
+## Portrenin altındaki küçük not: resim gerçek bir fotoğraf değil, temsilî bir çizimdir.
+static func caption(width: float) -> Label:
+	var l := Label.new()
+	l.text = "temsilî çizim"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size.x = width
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", Color("#fff4dc"))
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.12, 0.09, 0.06, 0.72)
+	l.add_theme_stylebox_override("normal", st)
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE)
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	return l
 
 
 ## Konuşma satırı gösterir; oyuncu devam edene kadar bekler.

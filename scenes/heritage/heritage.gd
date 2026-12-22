@@ -387,7 +387,7 @@ func _build_pins() -> void:
 		var tex := ContentDB.site_image(site)
 		world.add_plaza(ll)
 		_pins3d.append(world.add_pin(ll, tex if tex else placeholder_texture, _short(site)))
-		HeritageMarket.add_stalls(world, world.to_world(ll) + Vector3(6.0, 0.0, 1.0), Vector3.BACK, site)
+		HeritageMarket.add_stalls(world, world.to_world(ll) + Vector3(2.0, 0.0, 0.6), Vector3.BACK, site, 0.22)   # harita ölçeğinde küçük tezgâhlar
 		var person := ContentDB.person_for_site(str(site["id"]))
 		_people.append(person)
 		if person.is_empty():

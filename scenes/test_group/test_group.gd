@@ -104,6 +104,7 @@ func _build_ui() -> void:
 
 	_tabs = TabContainer.new()
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_style_tabs()
 	root.add_child(_tabs)
 
 	_tabs.add_child(_build_teacher_tab())
@@ -651,3 +652,26 @@ func _refresh_supabase_badge() -> void:
 
 func _set_status(msg: String) -> void:
 	_status_label.text = msg
+
+
+## Sekmeler: gri varsayılan görünüm yerine parşömen sayfa ve deri sekme.
+func _style_tabs() -> void:
+	_tabs.add_theme_stylebox_override("panel", JournalTheme.table(16, 14))
+	for state in ["tab_selected", "tab_unselected", "tab_hovered", "tab_focus"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = {"tab_selected": JournalTheme.INK_GREEN, "tab_hovered": Color("#f0d9a8")}.get(state, Color("#e6d2ab"))
+		if state == "tab_focus":
+			st.draw_center = false
+			st.set_border_width_all(2)
+		st.border_color = Color("#9c6738")
+		st.corner_radius_top_left = 8
+		st.corner_radius_top_right = 8
+		st.content_margin_left = 16
+		st.content_margin_right = 16
+		st.content_margin_top = 8
+		st.content_margin_bottom = 8
+		_tabs.add_theme_stylebox_override(state, st)
+	_tabs.add_theme_color_override("font_selected_color", Color("#fff4dc"))
+	_tabs.add_theme_color_override("font_unselected_color", JournalTheme.INK)
+	_tabs.add_theme_color_override("font_hovered_color", JournalTheme.INK)
+	_tabs.add_theme_font_size_override("font_size", 18)

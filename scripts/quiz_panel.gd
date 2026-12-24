@@ -109,7 +109,7 @@ func _build(title: String) -> void:
 	_box.add_child(_option_box)
 	for i in 4:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 50)
+		b.custom_minimum_size = Vector2(0, 60 if Dokunmatik.aktif else 50)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 20)

@@ -63,6 +63,8 @@ var _target_kind: int = -2               # -1 rehber, 0.. alan, -2 yok
 var _arrow_angle: float = 0.0
 
 const PLAYER_SCENE := preload("res://scenes/explore/player.tscn")
+## Parmak sürüklemesi farenin kaç katı sayılsın (hassasiyet ayarı ikisinde de geçerli).
+const TOUCH_LOOK := 1.9
 const SETTINGS_PATH := "user://keşif_ayarlari.cfg"
 
 var body: ExplorePlayer
@@ -101,7 +103,7 @@ func _ready() -> void:
 		scroll.visible = open
 		if open:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		toggle.text = "Gizle [L]" if open else "Duraklar [L]"
+		toggle.text = _list_text(open)
 		$TaskPanel.reset_size.call_deferred()
 	)
 	var gallery_button := Button.new()
@@ -132,7 +134,7 @@ func _ready() -> void:
 	world.min_units_per_degree = _site_projection_scale()
 	world.land_height = LAND_H
 	world.neighbor_height = 0.5
-	world.tree_count = 4200
+	world.tree_count = 2000 if Dokunmatik.telefon else 4200
 	world.tree_scale = 7.0
 	world.flora = Doga.profile(country_id, GameState.month)
 	world.land_color = world.flora["zemin_renk"]
@@ -173,6 +175,7 @@ func _ready() -> void:
 
 	# 3) Gezgin (birinci şahıs)
 	_build_player()
+	_build_touch_pad()
 	_sync_site_details(body.position)
 	_refresh()
 	await get_tree().process_frame
@@ -293,7 +296,7 @@ func _toggle_big_map() -> void:
 		_update_big_map()
 		_big_map.focus_rect.call_deferred(_view_rect, 0.9)
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Dokunmatik.fareyi_yakala()
 
 
 func _build_big_map() -> void:
@@ -360,8 +363,8 @@ func _build_big_map() -> void:
 	key.text = "[color=#f2b632]●[/color] Sıradaki hedef    [color=#3f8a5a]●[/color] Çözüldü\n[color=#c9b98f]●[/color] Açık    [color=#a59c8c]●[/color] Kilitli    [color=#4fb3bf]●[/color] Giriş (0)"
 	side.add_child(key)
 	var close := Button.new()
-	close.text = "Haritayı kapat  [M]"
-	close.custom_minimum_size.y = 42
+	close.text = Dokunmatik.metin("Haritayı kapat  [M]", "Haritayı kapat")
+	close.custom_minimum_size.y = 60 if Dokunmatik.aktif else 42
 	close.pressed.connect(_toggle_big_map)
 	side.add_child(close)
 	_big_map_layer.hide()
@@ -380,7 +383,7 @@ func _update_big_map() -> void:
 		var row := Button.new()
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		row.custom_minimum_size.y = 30
+		row.custom_minimum_size.y = 50 if Dokunmatik.aktif else 30
 		row.focus_mode = Control.FOCUS_NONE
 		row.add_theme_font_size_override("font_size", 16)
 		var completed := GameState.is_site_completed(str(_sites[i]["id"]))
@@ -922,6 +925,7 @@ func _physics_process(_delta: float) -> void:
 	if body == null:
 		return
 	body.frozen = _busy or _paused or _exhibit.visible or Hud.is_alert_open() or _big_map_open()
+	_update_pad()
 	if body.position.y < LAND_H - 0.5:   # zeminden düşerse geri koy
 		body.position.y = LAND_H + 0.05
 		body.velocity.y = 0
@@ -1344,7 +1348,7 @@ func _process(_delta: float) -> void:
 	# Karakterler gezgine döner.
 	minimap.visible = not photo_card.visible and not _paused and not _big_map_open()
 	if has_node("OpenMap"):
-		get_node("OpenMap").visible = minimap.visible and not _exhibit.visible
+		get_node("OpenMap").visible = minimap.visible and not _exhibit.visible and not Dokunmatik.aktif
 	var lonlat := world.to_lonlat(me)
 	var forward := -body.global_transform.basis.z
 	var direction := Vector2(forward.x, forward.z).normalized()
@@ -1365,8 +1369,8 @@ func _process(_delta: float) -> void:
 		_names[i].visible = i == _target_kind or (d > 45.0 and d < 260.0)
 	_update_bubble()
 	_update_hint()
-	capture_label.visible = not _busy and not _paused and not _exhibit.visible and not ($TaskPanel/Margin/Box/Row/ListToggle as Button).button_pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	crosshair.visible = not _busy and not _paused and not _exhibit.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	capture_label.visible = not Dokunmatik.aktif and not _busy and not _paused and not _exhibit.visible and not ($TaskPanel/Margin/Box/Row/ListToggle as Button).button_pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	crosshair.visible = not Dokunmatik.aktif and not _busy and not _paused and not _exhibit.visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
 ## Gezgin karada mı? (Giriş yeri ve alanların çevresi her zaman yürünebilir.)
@@ -1418,45 +1422,171 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _busy or _paused or _exhibit.visible:
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var index := _nearby(25.0)
-		if index >= 0:
-			var board_center := _site_pos[index] + _site_front[index] * 15.0 - _site_front[index].cross(Vector3.UP).normalized() * 3.5 + Vector3.UP * 2.5
-			var aim: Vector2 = get_viewport_rect().size * 0.5 if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else event.position
-			var stall := _stall_under_aim(index, aim)
-			if stall != -1:
-				_exhibit.show_market(_sites[index], stall == 1)
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-				get_viewport().set_input_as_handled()
-				return
-			if not camera.is_position_behind(board_center) and camera.unproject_position(board_center).distance_to(aim) < 52.0:
-				_open_gallery(_sites[index])
-				get_viewport().set_input_as_handled()
-				return
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		var aim: Vector2 = get_viewport_rect().size * 0.5 if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else event.position
+		if _click_world(aim):
+			get_viewport().set_input_as_handled()
+			return
+		Dokunmatik.fareyi_yakala()
 		return
 	if event.is_action_pressed("konus"):
-		var stn := _station_nearby()
-		if stn >= 0 and _nearby() == -2 and not _busy:
+		if _interact():
 			get_viewport().set_input_as_handled()
-			_use_station(stn)
-			return
-		var pg := _playground_nearby()
-		if pg >= 0 and _nearby() == -2:
-			get_viewport().set_input_as_handled()
-			_play_children_game(pg)
-			return
-		var near_stall := _stall_nearby()
-		if not near_stall.is_empty():
-			get_viewport().set_input_as_handled()
-			_exhibit.show_market(_sites[near_stall["site"]], near_stall["food"])
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			return
-		var n := _nearby()
-		if n != -2:
-			get_viewport().set_input_as_handled()
-			_talk_to(n)
 	elif event.is_action_pressed("hizli_git"):
 		_fast_travel()
+
+
+## Yakındaki etkileşimler, E'nin öncelik sırasıyla: istasyon, çocuk oyunu, tezgâh, kişi. Yoksa boş.
+func _context() -> Dictionary:
+	var n := _nearby()
+	if n == -2:
+		var stn := _station_nearby()
+		if stn >= 0:
+			return {"tur": "istasyon", "i": stn, "yazi": "Bilet\nal"}
+		var pg := _playground_nearby()
+		if pg >= 0:
+			return {"tur": "oyun", "i": pg, "yazi": "Oyna"}
+	var stall := _stall_nearby()
+	if not stall.is_empty():
+		return {"tur": "tezgah", "i": stall["site"], "yemek": stall["food"], "yazi": "Büfeye\nbak" if stall["food"] else "Dükkâna\nbak"}
+	if n != -2:
+		return {"tur": "kisi", "i": n, "yazi": "Keşfet" if n >= 0 and _npcs[n] == null else "Konuş"}
+	return {}
+
+
+## E tuşu ya da dokunmatik ana düğme. Yakında bir şey yoksa false.
+func _interact() -> bool:
+	var c := _context()
+	match c.get("tur", ""):
+		"istasyon":
+			_use_station(c["i"])
+		"oyun":
+			_play_children_game(c["i"])
+		"tezgah":
+			_open_market(c["i"], c["yemek"])
+		"kisi":
+			_talk_to(c["i"])
+		_:
+			return false
+	return true
+
+
+func _open_market(site_index: int, food: bool) -> void:
+	_exhibit.show_market(_sites[site_index], food)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Ekranda işaret edilen tezgâhı ya da fotoğraf panosunu açar.
+func _click_world(aim: Vector2) -> bool:
+	var index := _nearby(25.0)
+	if index < 0:
+		return false
+	var stall := _stall_under_aim(index, aim)
+	if stall != -1:
+		_open_market(index, stall == 1)
+		return true
+	var board_center := _site_pos[index] + _site_front[index] * 15.0 - _site_front[index].cross(Vector3.UP).normalized() * 3.5 + Vector3.UP * 2.5
+	if not camera.is_position_behind(board_center) and camera.unproject_position(board_center).distance_to(aim) < 52.0:
+		_open_gallery(_sites[index])
+		return true
+	return false
+
+
+# --- Dokunmatik kumanda (telefon, tablet) ------------------------------------------------
+
+var _pad: DokunmatikKumanda
+
+
+func _build_touch_pad() -> void:
+	_pad = DokunmatikKumanda.new()
+	_pad.name = "Kumanda"
+	add_child(_pad)
+	move_child(_pad, world.get_index() + 1)   # panellerin ve düğmelerin arkasında dursun
+	_pad.hide()
+	_pad.bakildi.connect(func(d: Vector2): body.look(d * TOUCH_LOOK))
+	_pad.dokunuldu.connect(_on_pad_tap)
+	_pad.basildi.connect(_on_pad_button)
+	Dokunmatik.degisti.connect(_apply_touch_layout)
+	_apply_touch_layout()
+
+
+## Küçük ekranda parmakla basılabilsin diye görev panelini büyütür; tuş adlarını kaldırır.
+func _apply_touch_layout() -> void:
+	var on := Dokunmatik.aktif
+	var toggle := $TaskPanel/Margin/Box/Row/ListToggle as Button
+	var pack := $TaskPanel/Margin/Box/Row/Backpack as Button
+	toggle.text = _list_text(toggle.button_pressed)
+	pack.text = "Çanta" if on else "Çanta [B]"
+	for b in [toggle, pack]:
+		b.add_theme_font_size_override("font_size", 20 if on else 13)
+		b.custom_minimum_size.y = 54 if on else 0
+	title_label.add_theme_font_size_override("font_size", 20 if on else 15)
+	progress_label.add_theme_font_size_override("font_size", 17 if on else 12)
+	$TaskPanel/Margin/Box/SiteScroll.custom_minimum_size.y = 230 if on else 170
+	$TaskPanel.custom_minimum_size.x = 300 if on else 0
+	$TaskPanel.size.x = 300 if on else 220
+	$TaskPanel.reset_size.call_deferred()
+	$Buttons.visible = not on   # aynı düğmeler duraklat menüsünde de var
+	_last_hint = ""
+	_refresh()
+
+
+func _list_text(open: bool) -> String:
+	return ("Gizle" if open else "Duraklar") + ("" if Dokunmatik.aktif else " [L]")
+
+
+func _update_pad() -> void:
+	_pad.visible = Dokunmatik.aktif and not body.frozen
+	body.touch_move = _pad.yon
+	body.touch_run = _pad.kos
+	if not _pad.visible:
+		return
+	var list: Array = [
+		{"id": "menu", "yazi": "Menü", "yer": Vector2(-54, 256 - _pad.size.y), "r": 40.0},
+		{"id": "harita", "yazi": "Harita", "yer": Vector2(-150, 256 - _pad.size.y), "r": 40.0},
+		{"id": "zipla", "yazi": "Zıpla", "yer": Vector2(-240, -64), "r": 46.0},
+	]
+	if _target_kind != -2:
+		list.append({"id": "hedef", "yazi": "Hedefe\ngit", "yer": Vector2(-226, -172), "r": 50.0})
+	var c := _context()
+	if not c.is_empty():
+		list.append({"id": "ana", "yazi": c["yazi"], "yer": Vector2(-100, -100), "r": 74.0, "ana": true})
+	if _nearby(24.0) >= 0:
+		list.append({"id": "galeri", "yazi": "Galeri", "yer": Vector2(-64, -238), "r": 46.0})
+		list.append({"id": "hediye", "yazi": "Hediye", "yer": Vector2(-166, -288), "r": 46.0})
+		list.append({"id": "yemek", "yazi": "Yemek", "yer": Vector2(-64, -346), "r": 46.0})
+	_pad.dugmeler = list
+
+
+func _on_pad_button(id: String) -> void:
+	if _busy or _paused or _exhibit.visible:
+		return
+	var near := _nearby(24.0)
+	match id:
+		"ana":
+			_interact()
+		"hedef":
+			_fast_travel()
+		"zipla":
+			body.jump()
+		"harita":
+			_toggle_big_map()
+		"menu":
+			_set_paused(true)
+		"galeri":
+			if near >= 0:
+				_open_gallery(_sites[near])
+		"hediye", "yemek":
+			if near >= 0:
+				_open_market(near, id == "yemek")
+
+
+func _on_pad_tap(at: Vector2) -> void:
+	if _busy or _paused or _exhibit.visible:
+		return
+	if minimap.visible and minimap.get_global_rect().has_point(at):
+		_toggle_big_map()
+	else:
+		_click_world(at)
 
 
 ## Fareyle (ya da ekran ortasındaki nişangâhla) işaret edilen tezgâh: 0 hediyelik, 1 yemek, -1 yok.
@@ -1510,7 +1640,10 @@ func _set_paused(on: bool) -> void:
 		_build_pause_menu()
 	_pause_panel.visible = on
 	_pause_dim.visible = on
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
+	if on:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		Dokunmatik.fareyi_yakala()
 	if not on:
 		_save_settings()
 
@@ -1541,14 +1674,15 @@ func _build_pause_menu() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var help := Label.new()
-	help.text = "WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: yakındaki hedefe hızlı git   •   M: büyük harita   •   L: durak listesi   •   B: sırt çantası\nG: fotoğraf galerisi   •   F: hediyelik   •   Y: yöresel yemek   •   Esc ya da P: bu menü\nUzak duraklar için O (otogar) ve T (gar) tabelalı istasyonda E ile bilet al"
+	help.text = Dokunmatik.metin("WASD / ok tuşları: yürü   •   Fare: etrafa bak\nShift: koş   •   Boşluk: zıpla   •   E: konuş\nT: yakındaki hedefe hızlı git   •   M: büyük harita   •   L: durak listesi   •   B: sırt çantası\nG: fotoğraf galerisi   •   F: hediyelik   •   Y: yöresel yemek   •   Esc ya da P: bu menü\nUzak duraklar için O (otogar) ve T (gar) tabelalı istasyonda E ile bilet al",
+		"Sol alttaki çubuk: yürü, sonuna kadar itince koş   •   Ekranı sürükle: etrafa bak\nAltın düğme: konuş, keşfet, bilet al   •   Hedefe git: yakındaki hedefe hızlı git\nUzak duraklar için O (otogar) ve T (gar) tabelalı istasyondan bilet al")
 	help.add_theme_font_size_override("font_size", 16)
 	help.add_theme_color_override("font_color", Color(0.3, 0.22, 0.14))
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(help)
 	var sens_row := HBoxContainer.new()
 	var sl := Label.new()
-	sl.text = "Fare hassasiyeti"
+	sl.text = Dokunmatik.metin("Fare hassasiyeti", "Bakış hassasiyeti")
 	sl.add_theme_color_override("font_color", Color(0.3, 0.22, 0.14))
 	sl.custom_minimum_size.x = 170
 	sens_row.add_child(sl)
@@ -1729,7 +1863,7 @@ func _update_bubble() -> void:
 	if camera.is_position_behind(at):
 		bubble.hide()
 		return
-	var hint := "E: konuş" if best_d < talk_distance else "Yaklaş ve E'ye bas"
+	var hint := Dokunmatik.metin("E: konuş", "Konuş düğmesine dokun") if best_d < talk_distance else Dokunmatik.metin("Yaklaş ve E'ye bas", "Konuşmak için yaklaş")
 	if best == -1:
 		var text := "Ben %s. Bu gezide rehberinim; ülkeyi, kültürünü ve miras alanlarını birlikte tanıyacağız." % _guide_name
 		if GameState.is_site_completed(_intro_id()):
@@ -1758,6 +1892,10 @@ func _update_hint() -> void:
 		hint_label.visible = false
 		return
 	hint_label.visible = true
+	if Dokunmatik.aktif:
+		_touch_hint()
+		_fit_hint()
+		return
 	var n := _nearby()
 	if n == -1:
 		hint_label.text = "E: %s ile konuş" % _guide_name
@@ -1782,6 +1920,26 @@ func _update_hint() -> void:
 	elif _nearby(24.0) >= 0:
 		var extra := "G: fotoğraf galerisi  •  F: hediyelik  •  Y: yöresel yemek"
 		hint_label.text = "WASD: yürü  •  E: konuş  •  " + extra if n == -2 else hint_label.text + "  •  " + extra
+	_fit_hint()
+
+
+## Dokunmatikte düğmeler ne yaptığını zaten yazar; şerit yalnızca eksik kalan bilgiyi verir.
+func _touch_hint() -> void:
+	var c := _context()
+	match c.get("tur", ""):
+		"istasyon":
+			hint_label.text = "%s  ·  uzak duraklara bilet al" % str(_stations[c["i"]]["ad"])
+		"oyun":
+			hint_label.text = "Çocuk oyunu: %s" % _playgrounds[c["i"]]["game"].get("ad", "")
+		"kisi" when c["i"] >= 0 and not _is_unlocked(c["i"]):
+			hint_label.text = "%s kilitli. Önce %s" % [_short(_sites[c["i"]]), _unlock_hint(c["i"])]
+		"":
+			hint_label.text = "Etrafa bakmak için ekranı sürükle"
+		_:
+			hint_label.visible = false
+
+
+func _fit_hint() -> void:
 	if hint_label.text != _last_hint:
 		# Deri şerit yazı kadar geniş olsun ve ortada dursun
 		_last_hint = hint_label.text
@@ -1807,7 +1965,7 @@ func _fast_travel() -> void:
 			if d < nd:
 				nd = d
 				nearest = k
-		Hud.alert("Hedef çok uzakta. Şehirlerarası yolculuk için en yakın istasyona git: %s (yaklaşık %d m). Haritada mavi O (otogar) ve T (gar) işaretleri istasyonları gösterir; orada E ile bilet alabilirsin." % [str(_stations[nearest]["ad"]), roundi(nd)], "Uzak durak", "bilgi")
+		Hud.alert(Dokunmatik.uyarla("Hedef çok uzakta. Şehirlerarası yolculuk için en yakın istasyona git: %s (yaklaşık %d m). Haritada mavi O (otogar) ve T (gar) işaretleri istasyonları gösterir; orada E ile bilet alabilirsin." % [str(_stations[nearest]["ad"]), roundi(nd)]), "Uzak durak", "bilgi")
 		return
 	_busy = true
 	var tw := create_tween()
@@ -2028,7 +2186,7 @@ func _use_station(i: int) -> void:
 		"Uzak duraklara yürümek yerine bilet alabilirsin. Mesafeler miras alanlarının gerçek konumlarına göre hesaplanır; ücret paranızdan düşülür. Sadece kilidi açılmış duraklara sefer vardır.", opts)
 	if pick < 0:
 		_busy = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Dokunmatik.fareyi_yakala()
 		return
 	var tg: Dictionary = targets[pick]
 	GameState.add_money(-int(tg["cost"]))
@@ -2049,7 +2207,7 @@ func _use_station(i: int) -> void:
 	tw = create_tween()
 	tw.tween_property(fade, "color:a", 0.0, 0.5)
 	_busy = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Dokunmatik.fareyi_yakala()
 	_show_toast("%s ile %d km yol aldın  ·  −%d %s" % [Istasyon.rule(str(tg["kind"]))["ad"], int(tg["km"]), int(tg["cost"]), currency])
 
 
@@ -2065,7 +2223,7 @@ func _end_dialogue() -> void:
 	dialogue.close()
 	photo_card.hide()
 	_busy = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	Dokunmatik.fareyi_yakala()
 
 
 func _talk_to(i: int) -> void:
@@ -2080,7 +2238,7 @@ func _talk_to(i: int) -> void:
 		bubble.hide()
 		await Hud.alert("%s şimdilik kilitli.\nÖnce %s" % [_short(_sites[i]), _unlock_hint(i)], "Bu durak kilitli", "kilit")
 		_busy = false
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Dokunmatik.fareyi_yakala()
 
 
 ## Girişte rehber: karşılama ve ülke soruları.
@@ -2189,7 +2347,7 @@ func _talk_site(i: int) -> void:
 
 func _say(who: Dictionary, text: String) -> void:
 	_set_speaker(who)
-	await dialogue.say(_speaker_name(who), text)
+	await dialogue.say(_speaker_name(who), Dokunmatik.uyarla(text))
 
 
 func _ask(who: Dictionary, text: String, options: Array) -> int:
@@ -2333,7 +2491,7 @@ func _open_gallery(site: Dictionary) -> void:
 func _close_exhibit() -> void:
 	dialogue.set_process_unhandled_input(true)
 	if not _busy:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Dokunmatik.fareyi_yakala()
 
 
 func _open_backpack() -> void:

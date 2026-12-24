@@ -57,6 +57,9 @@ func _ready() -> void:
 	# Daha önce kaydedilmiş bir yolculuk yoksa "Devam Et" basılamaz.
 	continue_button.disabled = not SaveManager.has_save()
 	info_label.text = ""
+	var how_to_text := $HowToPanel/Margin/Box/HowToText as RichTextLabel
+	how_to_text.text = Dokunmatik.uyarla(how_to_text.text)
+	$AtlasPopup/Box/Help.text = Dokunmatik.uyarla($AtlasPopup/Box/Help.text)
 	how_to_panel.hide()
 
 	_play_fade_in()

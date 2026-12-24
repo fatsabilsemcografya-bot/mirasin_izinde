@@ -54,7 +54,7 @@ func _run_pre() -> void:
 	GameState.grade = 5 + g
 	var items := ContentDB.pretest_items()
 	var res := await QuizPanel.run(self, "Ön Test", items, "test", "on_test",
-		"%d soru var. Her sorunun yalnızca bir doğru cevabı vardır. Bilmediğin soruda en uygun gördüğün seçeneği işaretle. Cevapların doğru mu yanlış mı, test bitince değil oyun sonunda göreceksin.\n\nKlavyede 1-4 tuşlarıyla da cevaplayabilirsin." % items.size())
+		Dokunmatik.uyarla("%d soru var. Her sorunun yalnızca bir doğru cevabı vardır. Bilmediğin soruda en uygun gördüğün seçeneği işaretle. Cevapların doğru mu yanlış mı, test bitince değil oyun sonunda göreceksin.\n\nKlavyede 1-4 tuşlarıyla da cevaplayabilirsin." % items.size()))
 	GameState.pretest = res
 	SaveManager.save_game()
 	var csv := Rapor.export_csv()

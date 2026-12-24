@@ -98,6 +98,7 @@ var _mouse_pos: Vector2 = Vector2.INF
 var _dragging: bool = false
 var _drag_moved: bool = false
 var _drag_start: Vector2 = Vector2.ZERO
+var _fingers: Dictionary = {}   # dokunan parmaklar: sıra → konum
 var _palette: Array[Color] = []
 var _country_badges: Dictionary = {}
 ## Her ülke için önceden hesaplanmış üçgenler: id → Array of {points, indices}.
@@ -571,10 +572,12 @@ func _transform(points: PackedVector2Array, s: float, offset: Vector2) -> Packed
 func _gui_input(event: InputEvent) -> void:
 	if not interactive:
 		return
-	if event is InputEventMouseMotion:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		_pinch(event)
+	elif event is InputEventMouseMotion:
 		_mouse_pos = event.position
-		if _dragging:
-			if event.position.distance_to(_drag_start) > 6.0:
+		if _dragging and _fingers.size() < 2:
+			if event.position.distance_to(_drag_start) > (16.0 if Dokunmatik.aktif else 6.0):
 				_drag_moved = true
 			if _drag_moved:
 				view_center -= event.relative / _scale()
@@ -603,7 +606,7 @@ func _gui_input(event: InputEvent) -> void:
 						_mouse_pos = event.position
 						_update_hover()
 						var id := _hover_id
-						var nearest := 7.0
+						var nearest := 22.0 if Dokunmatik.aktif else 7.0   # parmak fareden kalındır
 						for marker in markers:
 							if not marker.has("country"):
 								continue
@@ -614,6 +617,24 @@ func _gui_input(event: InputEvent) -> void:
 						if id != "" and ContentDB.is_country_enabled(id):
 							country_clicked.emit(id)
 					queue_redraw()
+
+
+## İki parmakla yakınlaştırma. (Tek parmak, fare gibi sürükler ve seçer.)
+func _pinch(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not event.pressed:
+		_fingers.erase(event.index)
+		return
+	var before := _fingers.duplicate()
+	_fingers[event.index] = event.position
+	if _fingers.size() != 2:
+		return
+	_drag_moved = true   # iki parmak kalkınca ülke seçilmesin
+	if before.size() == 2:
+		var a: Array = before.values()
+		var b: Array = _fingers.values()
+		var old_gap: float = a[0].distance_to(a[1])
+		if old_gap > 10.0:
+			zoom_by(b[0].distance_to(b[1]) / old_gap, (b[0] + b[1]) / 2.0)
 
 
 func _notification(what: int) -> void:

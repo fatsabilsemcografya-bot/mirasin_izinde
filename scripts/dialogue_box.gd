@@ -66,7 +66,7 @@ static func caption(width: float) -> Label:
 func say(speaker: String, text: String) -> void:
 	_show_line(speaker, text)
 	_clear_choices()
-	hint_label.text = "Devam etmek için tıkla veya Boşluk tuşuna bas  ›"
+	hint_label.text = Dokunmatik.metin("Devam etmek için tıkla veya Boşluk tuşuna bas  ›", "Devam etmek için dokun  ›")
 	_waiting_click = true
 	await _advanced
 	_waiting_click = false
@@ -83,7 +83,7 @@ func ask(speaker: String, text: String, options: Array) -> int:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 19)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(0, 42)
+		b.custom_minimum_size = Vector2(0, 56 if Dokunmatik.aktif else 42)
 		b.pressed.connect(func(): _chosen.emit(i))
 		choices.add_child(b)
 	var index: int = await _chosen

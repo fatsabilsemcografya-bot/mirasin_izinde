@@ -624,7 +624,7 @@ func _on_student_join() -> void:
 	var quiz_kind := "test" if mode in ["on_test", "son_test"] else "practice"
 	var title := "Test Grubu (%s) — %s" % [rcode, _scope_label(stype, sval)]
 	var result := await QuizPanel.run(self, title, items, quiz_kind, "oda_" + rcode,
-		"Oda: %s  •  %d soru  •  Klavyede 1-4 tuşlarıyla da cevaplayabilirsin." % [rcode, items.size()])
+		Dokunmatik.uyarla("Oda: %s  •  %d soru  •  Klavyede 1-4 tuşlarıyla da cevaplayabilirsin." % [rcode, items.size()]))
 
 	if mode == "on_test":
 		GameState.pretest = result

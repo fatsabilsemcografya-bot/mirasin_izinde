@@ -52,7 +52,7 @@ func _ready() -> void:
 
 	wall_map.selected_id = GameState.country_id
 	_update_plan()
-	hint_label.text = ContentDB.text("room_hint")
+	hint_label.text = Dokunmatik.uyarla(ContentDB.text("room_hint"))
 
 
 ## Son test ve sonuç düğmeleri (plan panelinin altında).
@@ -143,7 +143,7 @@ func _update_plan() -> void:
 func _on_spot_hover(spot: BaseButton, entered: bool) -> void:
 	var b := hover_brightness if entered else 1.0
 	spot.modulate = Color(b, b, b)
-	hint_label.text = spot.tooltip_text if entered else ContentDB.text("room_hint")
+	hint_label.text = spot.tooltip_text if entered else Dokunmatik.uyarla(ContentDB.text("room_hint"))
 
 
 ## Kapı sadece ülke, tarih ve bavul hazırsa açılır; eksikleri oyuncuya söyler.

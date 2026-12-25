@@ -111,7 +111,7 @@ func _show_report() -> void:
 	lines.append("Katılımcı: %s   •   Sınıf: %s" % [GameState.participant_code if GameState.participant_code != "" else "—",
 		str(GameState.grade) if GameState.grade > 0 else "—"])
 	if research:
-		lines.append("Oyunda cevaplanan soru: %d" % GameState.answer_log.size())
+		lines.append("Oyunda cevaplanan soru: %d   •   Bavul kontrolü: %d" % [GameState.answer_log.size(), GameState.packing_log.size()])
 		lines.append("Oturum bitince \"CSV olarak kaydet\" düğmesine bas.")
 	else:
 		lines.append("Ön test: %d / %d doğru (%%%d)" % [pre["dogru"], pre["toplam"], roundi(pre["yuzde"])])

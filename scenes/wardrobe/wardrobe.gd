@@ -15,6 +15,7 @@ extends Control
 ## Elde taşınan eşya: {"id", "rotated", "from" (InventoryGrid), "from_cell", "from_rotated", "grab"}.
 var _held: Dictionary = {}
 var _max_weight: float = 0.0
+var _opened_ms: int = 0
 
 @onready var closet: InventoryGrid = $Main/ClosetPanel/Margin/Box/ClosetGrid
 @onready var suitcase: InventoryGrid = $Main/SuitcasePanel/Margin/Box/SuitcaseGrid
@@ -30,6 +31,7 @@ var _max_weight: float = 0.0
 
 
 func _ready() -> void:
+	_opened_ms = Time.get_ticks_msec()
 	JournalTheme.apply_tables(self)
 	Hud.show_bar(true, true)
 	$BottomBar/BackButton.pressed.connect(_on_back_pressed)
@@ -295,8 +297,14 @@ func _on_travel_pressed() -> void:
 	if not missing.is_empty():
 		Hud.alert("Bavul kontrolünden önce şunları tamamla:\n•  " + "\n•  ".join(missing), "Bavul kontrolü yapılamadı")
 		return
+	var min_items := int(ContentDB.setting("packing_min_items"))
+	if Season.split_always_good(GameState.suitcase)["mevsimlik"].size() < min_items:
+		Hud.alert("Bavulunda en az %d giysi ya da hava durumuna göre seçilen eşya olmalı. Diş fırçası ve spor ayakkabı bu sayıya katılmaz." % min_items, "Bavulun henüz hazır değil")
+		return
 	var result := Season.evaluate_packing(GameState.country_id, GameState.month, GameState.suitcase)
 	GameState.packing = result
+	GameState.record_packing(result, Time.get_ticks_msec() - _opened_ms)
+	_opened_ms = Time.get_ticks_msec()
 	GameState.set_score("hazirlik", int(result["points"]))
 	SaveManager.save_game()
 	_show_result(result)

@@ -51,6 +51,8 @@ const DEFAULT_SETTINGS := {
 	"enabled_countries": [],
 	"enabled_sites": [],
 	"research_version": "",
+	"country_months": {},
+	"packing_min_items": 0,
 	"first_year": 2027,
 	"trip_lengths": [7, 14, 21],
 	"max_weight": 10,
@@ -311,6 +313,16 @@ func research_version() -> String:
 
 func is_research() -> bool:
 	return research_version() != ""
+
+
+## Bir ülkeye gidilecek sabit ay (settings.json → country_months). 0 = ayı oyuncu seçer.
+func fixed_month(country: String) -> int:
+	return int(settings.get("country_months", {}).get(country, 0))
+
+
+## Gidiş ayları sabit mi? (araştırmada herkes aynı ülkeye aynı ayda gider)
+func has_fixed_months() -> bool:
+	return not settings.get("country_months", {}).is_empty()
 
 
 ## En az bir miras alanı olan ülkelerin kodları.

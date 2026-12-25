@@ -13,6 +13,9 @@ import sys
 AYARLAR = {
     "enabled_countries": ["ITA", "JPN", "EGY"],
     "enabled_sites": ["kolezyum", "pisa", "himeji", "unesco_662", "giza", "unesco_87"],
+    # Bavul ölçümü: her ülkeye herkes aynı ayda gider; üç ülke üç farklı mevsime denk gelir.
+    "country_months": {"JPN": 1, "ITA": 4, "EGY": 7},
+    "packing_min_items": 4,
 }
 
 yol = pathlib.Path(sys.argv[1]) / "data" / "settings.json"

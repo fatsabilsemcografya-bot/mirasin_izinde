@@ -1,8 +1,9 @@
 # YZ desteğiyle oluşturuldu (Claude, Anthropic). Ekip tarafından incelenecek ve değiştirilecek.
 #
 # Dokunmatik: telefon ve tablet desteğinin ortak parçası.
-#   - Dokunmatikle mi, fare/klavyeyle mi oynandığını anlar (aktif). Son kullanılan giriş aygıtı geçerlidir;
-#     dokunmatik ekranlı dizüstünde fareye dönülünce bilgisayar düzeni geri gelir.
+#   - Aygıtın telefon/tablet mi, bilgisayar mı olduğunu açılışta bir kez belirler (aktif) ve oyun boyunca
+#     değiştirmez. Bilgisayarda dokunmatik kontroller hiç görünmez. Dokunmatik ekranlı dizüstü de
+#     bilgisayar sayılır: ekrana dokunmak fareyle tıklamak gibidir, ekran klavyesi ve yürüme çubuğu çıkmaz.
 #   - Yazı kutusuna dokununca ekran klavyesini açar (scripts/ekran_klavyesi.gd). Telefonun kendi
 #     klavyesi itch.io çerçevesinde güvenilir açılmadığı için oyunun kendi klavyesi kullanılır.
 #   - Telefon dik tutulursa "yan çevir" uyarısı gösterir.
@@ -10,11 +11,20 @@
 # Keşif sahnesindeki yürüme/bakma düğmeleri: scripts/dokunmatik_kumanda.gd
 extends CanvasLayer
 
-signal degisti
+## Tarayıcıda aygıt türünü anlayan sorgu. Windows ve Chromebook her zaman bilgisayardır, ekranı
+## dokunmatik olsa bile. iPad kendini Mac gibi, "masaüstü sitesi" açık Android de Linux gibi tanıtır;
+## bunlar parmak sayısıyla ve fare bulunmamasıyla ayırt edilir.
+const WEB_SORGUSU := """(function () {
+	var n = navigator, u = n.userAgent;
+	if (/Windows|CrOS/i.test(u) && !/Phone/i.test(u)) return false;
+	if (/Android|iPhone|iPad|iPod/i.test(u)) return true;
+	if (/Mac/i.test(u)) return (n.maxTouchPoints || 0) > 1;
+	return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+})()"""
 
-## Şu anda dokunmatikle mi oynanıyor?
+## Dokunmatik kontroller (yürüme çubuğu, ekran klavyesi, büyük düğmeler) açık mı? Yalnız telefon ve tablette.
 var aktif := false
-## Ana işaretçisi parmak olan aygıt mı (telefon, tablet)?
+## Telefon ya da tablet mi? (3B ayrıntıyı düşürmek için kullanılır; aktif ile aynı değerdedir.)
 var telefon := false
 
 var _klavye: EkranKlavyesi
@@ -28,8 +38,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	telefon = OS.has_feature("mobile")
 	if OS.has_feature("web"):
-		telefon = OS.has_feature("web_android") or OS.has_feature("web_ios") \
-			or bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches", true))
+		telefon = bool(JavaScriptBridge.eval(WEB_SORGUSU, true))
 	aktif = telefon
 	if telefon:
 		var kok := get_tree().root
@@ -41,28 +50,9 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		_ayarla(true)
-	elif event is InputEventMouseMotion:
-		if event.device != InputEvent.DEVICE_ID_EMULATION and not telefon and event.relative != Vector2.ZERO:
-			_ayarla(false)
-	elif event is InputEventMouseButton:
-		_ayarla(event.device == InputEvent.DEVICE_ID_EMULATION)
-	elif event is InputEventKey and event.pressed and not telefon:
-		_ayarla(false)
 	# Parmak kalkınca: dokunulan yer bir yazı kutusuysa ekran klavyesini aç.
-	if event is InputEventScreenTouch and not event.pressed and not event.canceled:
+	if aktif and event is InputEventScreenTouch and not event.pressed and not event.canceled:
 		_kutuya_bak.call_deferred(event.position)
-
-
-func _ayarla(deger: bool) -> void:
-	if aktif == deger:
-		return
-	aktif = deger
-	if aktif and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_yon_denetle()
-	degisti.emit()
 
 
 ## Etrafa bakmak için fareyi oyuna kilitler. Dokunmatikte kilit yoktur (telefon tarayıcıları desteklemez).

@@ -6,7 +6,8 @@
 [ext_resource type="Script" path="res://scenes/wardrobe/wardrobe.gd" id="1_wardrobe"]
 [ext_resource type="Script" path="res://scripts/inventory_grid.gd" id="2_grid"]
 [ext_resource type="Script" path="res://scripts/held_item_layer.gd" id="3_held"]
-[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="4_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/esya_dolap.png" id="dolap_resmi"]
+[ext_resource type="Texture2D" path="res://assets/ui/esya_bavul.png" id="bavul_resmi"]
 [ext_resource type="Texture2D" path="res://assets/ui/miras_sergisi.webp" id="ExhibitArt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_closet"]
@@ -159,12 +160,14 @@ theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
 theme_override_font_sizes/font_size = 34
 text = "Dolap"
 
-[node name="Model" type="SubViewportContainer" parent="Main/ClosetPanel/Margin/Box/Header"]
-custom_minimum_size = Vector2(148, 68)
+[node name="Model" type="TextureRect" parent="Main/ClosetPanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(110, 68)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("4_stage")
-display = "closet"
+texture = ExtResource("dolap_resmi")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
 
 [node name="ClosetGrid" type="Control" parent="Main/ClosetPanel/Margin/Box"]
 layout_mode = 2
@@ -208,12 +211,14 @@ theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
 theme_override_font_sizes/font_size = 34
 text = "Bavul"
 
-[node name="Model" type="SubViewportContainer" parent="Main/SuitcasePanel/Margin/Box/Header"]
-custom_minimum_size = Vector2(148, 68)
+[node name="Model" type="TextureRect" parent="Main/SuitcasePanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(110, 68)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("4_stage")
-display = "suitcase"
+texture = ExtResource("bavul_resmi")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
 
 [node name="SuitcaseGrid" type="Control" parent="Main/SuitcasePanel/Margin/Box"]
 layout_mode = 2

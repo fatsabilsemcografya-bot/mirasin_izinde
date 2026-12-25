@@ -12,8 +12,19 @@ extends Control
 ## Kapıdan çıkınca açılacak sahne (ulaşım aracı seçimi).
 @export_file("*.tscn") var door_scene: String = "res://scenes/transport/transport.tscn"
 
-## Fare bir eşyanın üstüne gelince ne kadar parlasın (1 = hiç).
-@export var hover_brightness: float = 1.15
+## Odadaki eşyaların oda_maske.png içindeki renkleri. Oda görseli araclar/oda_gorseli_uret.py ile üretilir.
+const MASKE := {
+	"Door": Vector3(1, 0, 0), "Wardrobe": Vector3(0, 1, 0), "Suitcase": Vector3(0, 0, 1),
+	"WallMap": Vector3(1, 1, 0), "Calendar": Vector3(0, 1, 1),
+}
+const YOK := Vector3(-9, -9, -9)
+## Hazırlığın dört adımı: vurgulanacak eşyalar, isim levhaları ve oyuncuya söylenecek cümle.
+const ADIMLAR := [
+	{"esya": ["WallMap"], "levha": ["Harita"], "yazi": "Dünya haritasına tıkla ve gideceğin ülkeyi seç."},
+	{"esya": ["Calendar"], "levha": ["Takvim"], "yazi": "Takvime tıkla; gidiş gününü ve gezi süresini seç."},
+	{"esya": ["Wardrobe", "Suitcase"], "levha": ["Dolap", "Bavul"], "yazi": "Dolaba ya da bavula tıkla ve bavulunu hazırla."},
+	{"esya": ["Door"], "levha": ["Kapi"], "yazi": "Her şey hazır! Kapıya tıkla ve yola çık."},
+]
 
 @onready var hotspots: Control = $Hotspots
 @onready var wall_map: WorldMap = $Hotspots/WallMap/Map
@@ -21,7 +32,11 @@ extends Control
 @onready var country_label: Label = $PlanPanel/Margin/Box/CountryLabel
 @onready var date_label: Label = $PlanPanel/Margin/Box/DateLabel
 @onready var suitcase_label: Label = $PlanPanel/Margin/Box/SuitcaseLabel
+@onready var door_label: Label = $PlanPanel/Margin/Box/DoorLabel
 @onready var hint_label: Label = $HintLabel
+
+var _tamam: Array[bool] = [false, false, false, false]
+var _sirada := 0
 
 
 func _ready() -> void:
@@ -43,6 +58,10 @@ func _ready() -> void:
 
 	for spot in hotspots.get_children():
 		if spot is BaseButton:
+			spot.set_meta("canli_degil", true)   # üstündeki harita da büyümesin
+			# Açıklama alttaki yönerge şeridinde gösterilir; ayrıca gri ipucu kutusu çıkmasın.
+			spot.set_meta("aciklama", spot.tooltip_text)
+			spot.tooltip_text = ""
 			spot.mouse_entered.connect(_on_spot_hover.bind(spot, true))
 			spot.mouse_exited.connect(_on_spot_hover.bind(spot, false))
 
@@ -51,8 +70,14 @@ func _ready() -> void:
 	SaveManager.save_game()
 
 	wall_map.selected_id = GameState.country_id
+	var satirlar := [country_label, date_label, suitcase_label, door_label]
+	for i in satirlar.size():
+		var satir: Label = satirlar[i]
+		var bosluk := StyleBoxEmpty.new()
+		bosluk.content_margin_left = 27
+		satir.add_theme_stylebox_override("normal", bosluk)
+		satir.draw.connect(func(): PirincLevha.adim_isareti(satir, Vector2(11, 11), 9.5, i + 1, _tamam[i]))
 	_update_plan()
-	hint_label.text = Dokunmatik.uyarla(ContentDB.text("room_hint"))
 
 
 ## Son test ve sonuç düğmeleri (plan panelinin altında).
@@ -128,7 +153,7 @@ func _update_plan() -> void:
 	country_label.text = "Ülke: %s" % (ContentDB.country_name(country) if country != "" else "seçilmedi")
 
 	if GameState.has_date():
-		date_label.text = "Gidiş: %s (%d gün)" % [GameState.date_text(), GameState.duration_days]
+		date_label.text = "%s (%d gün)" % [GameState.date_text(), GameState.duration_days]
 	else:
 		date_label.text = "Tarih: seçilmedi"
 
@@ -139,11 +164,35 @@ func _update_plan() -> void:
 		var weight := ContentDB.total_weight(GameState.suitcase)
 		suitcase_label.text = "Bavul: %d eşya, %s kg" % [count, ContentDB.format_kg(weight)]
 
+	_tamam = [country != "", GameState.has_date(), count > 0 and not GameState.packing.is_empty(), false]
+	_sirada = _tamam.find(false)
+	door_label.text = "Kapı: yola çıkabilirsin!" if _sirada == 3 else "Kapı: önce hazırlan"
+	for i in ADIMLAR.size():
+		for ad in ADIMLAR[i]["levha"]:
+			var levha := get_node("Levhalar/" + ad) as PirincLevha
+			levha.bitti = _tamam[i]
+			levha.sirada = i == _sirada
+	for satir in [country_label, date_label, suitcase_label, door_label]:
+		satir.queue_redraw()
+	$Takvim.queue_redraw()
+	var esyalar: Array = ADIMLAR[_sirada]["esya"]
+	_isik("sirada", esyalar[0])
+	_isik("sirada2", esyalar[1] if esyalar.size() > 1 else "")
+	hint_label.text = _adim_yazisi()
+
+
+func _adim_yazisi() -> String:
+	return Dokunmatik.uyarla("%d. adım: %s" % [_sirada + 1, ADIMLAR[_sirada]["yazi"]])
+
+
+## Oda görselinde bir eşyanın kenarını parlatır ("" = kapat).
+func _isik(ayar: String, esya: String) -> void:
+	($RoomArt.material as ShaderMaterial).set_shader_parameter(ayar, MASKE.get(esya, YOK))
+
 
 func _on_spot_hover(spot: BaseButton, entered: bool) -> void:
-	var b := hover_brightness if entered else 1.0
-	spot.modulate = Color(b, b, b)
-	hint_label.text = spot.tooltip_text if entered else Dokunmatik.uyarla(ContentDB.text("room_hint"))
+	_isik("uzerinde", String(spot.name) if entered else "")
+	hint_label.text = str(spot.get_meta("aciklama")) if entered else _adim_yazisi()
 
 
 ## Kapı sadece ülke, tarih ve bavul hazırsa açılır; eksikleri oyuncuya söyler.

@@ -1505,7 +1505,6 @@ func _build_touch_pad() -> void:
 	_pad.bakildi.connect(func(d: Vector2): body.look(d * TOUCH_LOOK))
 	_pad.dokunuldu.connect(_on_pad_tap)
 	_pad.basildi.connect(_on_pad_button)
-	Dokunmatik.degisti.connect(_apply_touch_layout)
 	_apply_touch_layout()
 
 

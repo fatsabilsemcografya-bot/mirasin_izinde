@@ -1,5 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/atlas_zemin.jpg" id="Zemin"]
 [ext_resource type="Theme" path="res://ui/atlas_theme.tres" id="Theme"]
 [ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="Title"]
 [ext_resource type="Script" path="res://scenes/continent_select/continent_select.gd" id="Script"]
@@ -13,13 +14,15 @@ anchor_bottom = 1.0
 theme = ExtResource("Theme")
 script = ExtResource("Script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.957, 0.925, 0.851, 1)
+texture = ExtResource("Zemin")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Title" type="Label" parent="."]
 offset_left = 37.0

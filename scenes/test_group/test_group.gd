@@ -646,7 +646,7 @@ func _refresh_supabase_badge() -> void:
 		_sb_badge.text = "● Supabase bağlı"
 		_sb_badge.add_theme_color_override("font_color", JournalTheme.INK_GREEN)
 	else:
-		_sb_badge.text = "○ Yerel / QR modu"
+		_sb_badge.text = "Yerel / QR modu"
 		_sb_badge.add_theme_color_override("font_color", JournalTheme.INK_SOFT)
 
 

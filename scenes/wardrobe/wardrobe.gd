@@ -313,7 +313,6 @@ func _clear_previews() -> void:
 ## Bavulun son hâlini GameState'e yazar ve ağırlık çubuğunu günceller.
 func _sync_state(changed: bool) -> void:
 	GameState.suitcase = suitcase.item_ids()
-	$Main/SuitcasePanel/Margin/Box/Header/Model.set_packed_items(GameState.suitcase.size())
 	GameState.suitcase_layout = suitcase.to_layout()
 	GameState.wardrobe_layout = closet.to_layout()
 	if changed:

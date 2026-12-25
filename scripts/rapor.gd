@@ -96,7 +96,8 @@ static func _row(cells: Array) -> String:
 static func export_csv() -> String:
 	var lines: PackedStringArray = []
 	lines.append(_row(["katilimci_kodu", "sinif", "olcum", "madde_no", "soru_id", "kapsam", "ulke", "miras_id",
-		"kazanim_kodu", "ogrenme_alani", "soru", "secilen", "dogru_cevap", "dogru_mu", "sure_ms", "tarih"]))
+		"kazanim_kodu", "ogrenme_alani", "soru", "secilen", "dogru_cevap", "dogru_mu", "sure_ms", "tarih",
+		"bavul_ay", "bavul_mevsim", "bavul_deneme", "bavul_uygun", "bavul_uygunsuz", "bavul_uygunluk_orani"]))
 	for pair in [["on_test", GameState.pretest], ["son_test", GameState.posttest]]:
 		var test: Dictionary = pair[1]
 		var i := 0
@@ -109,6 +110,10 @@ static func export_csv() -> String:
 			continue
 		j += 1
 		lines.append(_item_row("oyun:" + str(it["baglam"]), j, it, str(it.get("zaman", ""))))
+	var k := 0
+	for e in GameState.packing_log:
+		k += 1
+		lines.append(_packing_row(k, e))
 	return _write("%s.csv" % _base_name(), "\ufeff" + "\n".join(lines) + "\n", "text/csv")
 
 
@@ -118,7 +123,25 @@ static func _item_row(kind: String, n: int, it: Dictionary, date: String) -> Str
 	return _row([GameState.participant_code, GameState.grade, kind, n, it["id"], q.get("kapsam", ""),
 		q.get("ulke_kodu", ""), q.get("miras_id", ""), kod, ContentDB.kazanim(kod).get("ogrenme_alani", ""),
 		q.get("soru", ""), it.get("secilen", ""), q.get("dogru_cevap", it.get("dogru_cevap", "")),
-		1 if bool(it.get("dogru_mu", false)) else 0, it.get("sure_ms", 0), date])
+		1 if bool(it.get("dogru_mu", false)) else 0, int(it.get("sure_ms", 0)), date, "", "", "", "", "", ""])
+
+
+## Mevsimlik eşyalarda uygunluk oranı (0-1); her mevsimde uygun eşyalar orana katılmaz. Mevsimlik eşya yoksa -1.
+static func packing_ratio(e: Dictionary) -> float:
+	var good: int = e["uygun"].size()
+	var total: int = good + e["uygunsuz"].size()
+	return float(good) / total if total > 0 else -1.0
+
+
+## Bir bavul kontrolü = bir satır. Seçilen eşyalar "secilen", uygun olanlar "dogru_cevap" sütunundadır.
+static func _packing_row(n: int, e: Dictionary) -> String:
+	var names := func(ids: Array) -> String:
+		return ", ".join(PackedStringArray(ids.map(func(id): return str(ContentDB.get_item(id).get("name", id)))))
+	var ratio := packing_ratio(e)
+	return _row([GameState.participant_code, GameState.grade, "bavul", n, "bavul_%s_%d" % [e["ulke"], int(e["deneme"])], "bavul",
+		e["ulke"], "", "", "", "Bavul kontrolü", names.call(e["uygun"] + e["uygunsuz"] + e["her_mevsim"]), names.call(e["uygun"]),
+		"", int(e["sure_ms"]), e["zaman"], int(e["ay"]), Season.season_name(e["mevsim"]), int(e["deneme"]),
+		e["uygun"].size(), e["uygunsuz"].size(), ("%.2f" % ratio).replace(".", ",") if ratio >= 0.0 else ""])
 
 
 ## Özet + bütün kayıtlar JSON olarak.
@@ -139,6 +162,7 @@ static func export_json() -> String:
 		"puanlar": GameState.scores,
 		"cocuk_oyunlari_en_iyi_puan": GameState.game_scores,
 		"oyun_ici_cevaplar": GameState.answer_log,
+		"bavul_kontrolleri": GameState.packing_log,
 	}
 	return _write("%s.json" % _base_name(), JSON.stringify(data, "\t"), "application/json")
 

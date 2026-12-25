@@ -19,6 +19,9 @@ func _ready() -> void:
 func load_config() -> void:
 	supabase_url = ""
 	supabase_anon_key = ""
+	# Araştırma sürümü internete hiçbir veri göndermez; kayıtlı bağlantı ayarı olsa da okunmaz.
+	if ContentDB.is_research():
+		return
 	if FileAccess.file_exists(CFG_PATH):
 		var cfg := ConfigFile.new()
 		if cfg.load(CFG_PATH) == OK:

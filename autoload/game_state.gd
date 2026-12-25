@@ -68,6 +68,9 @@ var grade: int = 0
 var question_stats: Dictionary = {}
 ## Araştırma kaydı: oyunda cevaplanan her soru {"zaman", "baglam", "id", "kod", "secilen", "dogru_mu", "sure_ms"}.
 var answer_log: Array = []
+## Araştırma kaydı: her bavul kontrolü {"zaman", "ulke", "ay", "mevsim", "deneme", "uygun", "uygunsuz", "her_mevsim", "sure_ms"}.
+## uygun / uygunsuz / her_mevsim eşya kimliklerinin listesidir; "deneme" o ülke için kaçıncı kontrol olduğudur.
+var packing_log: Array = []
 ## Bölüm sonu sorularını geçilen ülkeler (sırayla) ve geçilmesi beklenen ülke.
 var gates_passed: Array = []
 ## Geleneksel çocuk oyunlarında en iyi puanlar: {oyun_id: 0..100}.
@@ -98,6 +101,7 @@ func reset() -> void:
 	grade = 0
 	question_stats = {}
 	answer_log = []
+	packing_log = []
 	gates_passed = []
 	game_scores = {}
 	gate_pending = ""
@@ -126,11 +130,21 @@ func reset_trip() -> void:
 	packing = {}
 	transport = {}
 	trip_state = "planning"
+	# Araştırmada her yolculuk boş bavulla başlar; yoksa önceki ülkenin eşyaları sonraki ölçümü etkiler.
+	if ContentDB.is_research():
+		suitcase = []
+		suitcase_layout = []
+		wardrobe_layout = []
 
 
 func set_country(id: String) -> void:
 	if id != country_id:
 		packing = {}   # yer değişti: bavul yeniden kontrol edilmeli
+		var fixed := ContentDB.fixed_month(id)
+		if fixed != 0 and fixed != month:   # araştırma: her ülkenin gidiş ayı sabit, tarih yeniden seçilir
+			year = 0
+			month = 0
+			day = 0
 	country_id = id
 	continent_id = str(ContentDB.get_country(id).get("continent", ""))
 
@@ -200,6 +214,7 @@ func to_dict() -> Dictionary:
 		"grade": grade,
 		"question_stats": question_stats,
 		"answer_log": answer_log,
+		"packing_log": packing_log,
 		"gates_passed": gates_passed,
 		"game_scores": game_scores,
 		"gate_pending": gate_pending,
@@ -235,6 +250,7 @@ func from_dict(data: Dictionary) -> void:
 	grade = int(data.get("grade", 0))
 	question_stats = data.get("question_stats", {})
 	answer_log = data.get("answer_log", [])
+	packing_log = data.get("packing_log", [])
 	gates_passed = data.get("gates_passed", [])
 	game_scores = data.get("game_scores", {})
 	gate_pending = str(data.get("gate_pending", ""))
@@ -295,6 +311,24 @@ func record_answer(q: Dictionary, chosen: String, correct: bool, context: String
 		"kod": str(q.get("kazanim_kodu", "")),
 		"secilen": chosen,
 		"dogru_mu": correct,
+		"sure_ms": ms,
+	})
+
+
+## Bavul kontrolünü kaydeder. result: Season.evaluate_packing'in döndürdüğü sözlük.
+func record_packing(result: Dictionary, ms: int = 0) -> void:
+	var country := str(result["country_id"])
+	var attempt := 1 + packing_log.filter(func(e): return str(e["ulke"]) == country).size()
+	var split := Season.split_always_good(result["correct"])
+	packing_log.append({
+		"zaman": Time.get_datetime_string_from_system(false, true),
+		"ulke": country,
+		"ay": int(result["month"]),
+		"mevsim": str(result["season"]),
+		"deneme": attempt,
+		"uygun": split["mevsimlik"],
+		"uygunsuz": result["wrong"].duplicate(),
+		"her_mevsim": split["her_mevsim"],
 		"sure_ms": ms,
 	})
 

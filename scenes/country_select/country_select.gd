@@ -48,7 +48,8 @@ func _ready() -> void:
 	var pins := []
 	for site in ContentDB.heritage_sites:
 		var lonlat := ContentDB.site_lonlat(site)
-		if lonlat != Vector2.INF and _in_continent(str(site["ulke_kodu"])):
+		if lonlat != Vector2.INF and _in_continent(str(site["ulke_kodu"])) \
+				and ContentDB.is_country_enabled(str(site["ulke_kodu"])) and ContentDB.is_site_enabled(str(site["id"])):
 			pins.append({
 				"lonlat": lonlat,
 				"name": site["ad"],

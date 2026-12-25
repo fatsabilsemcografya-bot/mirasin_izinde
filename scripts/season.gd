@@ -57,6 +57,17 @@ static func item_fits(item_id: String, season_key: String) -> bool:
 	return false
 
 
+## Eşyaları "mevsimlik" ve "her_mevsim" (ör. diş fırçası) diye ayırır.
+## Araştırmada uygunluk oranı yalnızca mevsimlik eşyalardan hesaplanır.
+static func split_always_good(ids: Array) -> Dictionary:
+	var always: Array = ContentDB.packing_rules.get("always_good_tags", [])
+	var out := {"mevsimlik": [], "her_mevsim": []}
+	for id in ids:
+		var any_season: bool = ContentDB.get_item(id).get("tags", []).any(func(tag): return always.has(tag))
+		out["her_mevsim" if any_season else "mevsimlik"].append(id)
+	return out
+
+
 ## Bavulu gidilen ülke ve aya göre puanlar. Döndürdüğü sözlük GameState.packing'e yazılır:
 ## season, correct (id listesi), wrong (id listesi), points, hemisphere_error (bool), rating.
 static func evaluate_packing(country_id: String, month: int, suitcase: Array) -> Dictionary:

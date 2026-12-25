@@ -49,6 +49,10 @@ const DEFAULT_SETTINGS := {
 	"currency": "Gezi Parası",
 	"start_country": "TUR",
 	"enabled_countries": [],
+	"enabled_sites": [],
+	"research_version": "",
+	"country_months": {},
+	"packing_min_items": 0,
 	"first_year": 2027,
 	"trip_lengths": [7, 14, 21],
 	"max_weight": 10,
@@ -290,9 +294,35 @@ func get_site(id: String) -> Dictionary:
 func sites_for_country(country_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for site in heritage_sites:
-		if site["ulke_kodu"] == country_id:
+		if site["ulke_kodu"] == country_id and is_site_enabled(str(site["id"])):
 			out.append(site)
 	return out
+
+
+## settings.json'daki enabled_sites boşsa ülkedeki bütün miras alanları gezilir.
+func is_site_enabled(id: String) -> bool:
+	var enabled: Array = settings.get("enabled_sites", [])
+	return enabled.is_empty() or enabled.has(id)
+
+
+## Araştırma sürümünün numarası (settings.json → research_version). Boş metin = normal oyun.
+## Doluysa: test grubu, oyun içi ön/son test ve internet bağlantısı kapalıdır.
+func research_version() -> String:
+	return str(settings.get("research_version", "")).strip_edges()
+
+
+func is_research() -> bool:
+	return research_version() != ""
+
+
+## Bir ülkeye gidilecek sabit ay (settings.json → country_months). 0 = ayı oyuncu seçer.
+func fixed_month(country: String) -> int:
+	return int(settings.get("country_months", {}).get(country, 0))
+
+
+## Gidiş ayları sabit mi? (araştırmada herkes aynı ülkeye aynı ayda gider)
+func has_fixed_months() -> bool:
+	return not settings.get("country_months", {}).is_empty()
 
 
 ## En az bir miras alanı olan ülkelerin kodları.

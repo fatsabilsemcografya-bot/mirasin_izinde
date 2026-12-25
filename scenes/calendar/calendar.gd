@@ -75,8 +75,25 @@ func _ready() -> void:
 		_view_year = _sel_year
 		_view_month = _sel_month
 	_duration = GameState.duration_days
+	_apply_fixed_month()
 	_build_month()
 	_update_summary()
+
+
+## Araştırma sürümünde her ülkenin gidiş ayı sabittir (settings.json → country_months); öğrenci günü seçer.
+func _apply_fixed_month() -> void:
+	if not ContentDB.has_fixed_months():
+		return
+	$Page/Margin/Box/Header/PrevButton.disabled = true
+	$Page/Margin/Box/Header/NextButton.disabled = true
+	var fixed := ContentDB.fixed_month(GameState.country_id)
+	if fixed == 0:
+		$Help.text = "Önce odadaki dünya haritasından gideceğin ülkeyi seç."
+		return
+	_view_year = int(ContentDB.setting("first_year"))
+	_view_month = fixed
+	$Help.text = "%s gezin %s ayında. Takvimden gidiş gününü, sağdan gezi süresini seç." % [
+		ContentDB.country_name(GameState.country_id), GameState.MONTH_NAMES[fixed - 1]]
 
 
 func _change_month(step: int) -> void:
@@ -164,7 +181,7 @@ func _update_summary() -> void:
 		end_label.text = "Dönüş: %s" % _date_text(end["year"], end["month"], end["day"])
 	else:
 		end_label.text = "Dönüş: gezi süresini seç"
-	confirm_button.disabled = _sel_day == 0 or _duration == 0
+	confirm_button.disabled = _sel_day == 0 or _duration == 0 or (ContentDB.has_fixed_months() and ContentDB.fixed_month(GameState.country_id) == 0)
 	info_label.text = ""
 
 

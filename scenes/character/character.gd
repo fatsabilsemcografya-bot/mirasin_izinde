@@ -67,6 +67,8 @@ func _ready() -> void:
 	_restore_from_state()
 	_apply_avatar()
 	_update_start_button()
+	# Kod kutusunda Enter yolculuğu başlatır; ekran klavyesinin "Tamam"ı yalnızca klavyeyi kapatsın.
+	code_edit.set_meta("klavye_yalniz_kapat", true)
 	name_edit.grab_focus()
 
 

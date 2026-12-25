@@ -15,6 +15,9 @@ extends Control
 ## Elde taşınan eşya: {"id", "rotated", "from" (InventoryGrid), "from_cell", "from_rotated", "grab"}.
 var _held: Dictionary = {}
 var _max_weight: float = 0.0
+## Dokunmatik: eşyanın alındığı ekran noktası ve taşırken görünen düğmeler.
+var _pick_pos := Vector2.INF
+var _touch_row: HBoxContainer
 
 @onready var closet: InventoryGrid = $Main/ClosetPanel/Margin/Box/ClosetGrid
 @onready var suitcase: InventoryGrid = $Main/SuitcasePanel/Margin/Box/SuitcaseGrid
@@ -51,6 +54,7 @@ func _ready() -> void:
 	suitcase.columns = ss.x
 	suitcase.rows = ss.y
 	held_layer.cell_size = cell_size
+	_build_touch_row()
 
 	_say_packing("")
 	_update_think()
@@ -61,7 +65,8 @@ func _ready() -> void:
 
 
 func _say_packing(message: String) -> void:
-	help_label.text = message if message != "" else ContentDB.text("wardrobe_help")
+	help_label.text = message if message != "" else Dokunmatik.metin(ContentDB.text("wardrobe_help"),
+		"Eşyayı parmağınla bavula sürükle. Ya da eşyaya dokun, sonra koyacağın kareye dokun.")
 
 
 func _update_think() -> void:
@@ -119,6 +124,8 @@ func _on_cell_clicked(grid: InventoryGrid, cell: Vector2i, button: int) -> void:
 			"id": p["id"], "rotated": p["rotated"], "from": grid,
 			"from_cell": p["cell"], "from_rotated": p["rotated"], "grab": cell - p["cell"],
 		}
+		_pick_pos = get_global_mouse_position()
+		held_layer.fixed_pos = Vector2.INF
 		_update_held_layer()
 		_update_preview()
 		_say_packing("")
@@ -152,6 +159,54 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		_update_preview()
+	elif Dokunmatik.aktif and event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_finger_up()
+
+
+## Parmakla sürükleyip bırakma. Kısa dokunuşta eşya elde kalır; sonraki dokunuş yerini seçer.
+func _finger_up() -> void:
+	var at := get_global_mouse_position()
+	if _pick_pos == Vector2.INF or at.distance_to(_pick_pos) < cell_size * 0.5:
+		if _pick_pos != Vector2.INF:
+			held_layer.fixed_pos = at
+		_pick_pos = Vector2.INF
+		return
+	_pick_pos = Vector2.INF
+	for grid in [closet, suitcase]:
+		if grid.get_global_rect().has_point(at):
+			_try_drop(grid, grid.cell_at_global(at))
+	if not _held.is_empty():
+		_cancel_held()
+		_say_packing("Oraya sığmadı, eşya yerine döndü. Boş bir yere bırak ya da eşyaya dokunup \"Döndür\" de.")
+
+
+## Sağ tık ve R tuşunun dokunmatik karşılıkları; yalnızca eşya eldeyken görünür.
+func _build_touch_row() -> void:
+	_touch_row = HBoxContainer.new()
+	_touch_row.add_theme_constant_override("separation", 10)
+	for b in [["Döndür", _rotate_held], ["Karşıya koy", _send_across], ["Vazgeç", _cancel_held]]:
+		var button := Button.new()
+		button.text = b[0]
+		button.custom_minimum_size = Vector2(150, 58)
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 22)
+		JournalTheme.style_primary(button)
+		button.pressed.connect(b[1])
+		_touch_row.add_child(button)
+	add_child(_touch_row)
+	move_child(_touch_row, held_layer.get_index())
+	_touch_row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 12)
+	_touch_row.hide()
+
+
+func _send_across() -> void:
+	var from: InventoryGrid = _held["from"]
+	var id: String = _held["id"]
+	_cancel_held()
+	for p in from.placements:
+		if p["id"] == id:
+			_quick_move(from, p)
+			return
 
 
 ## Izgaraların dışına tıklanınca taşınan eşya geri yerine konur.
@@ -173,7 +228,7 @@ func _try_drop(grid: InventoryGrid, cell: Vector2i) -> void:
 		Hud.alert("Bavulun ağırlık sınırını aşıyor: %s sığmıyor. Önce gereksiz bir eşyayı dolaba geri koy." % ContentDB.get_item(id)["name"], "Bavul çok ağır")
 		return
 	if not grid.can_place(item_size, target):
-		_say_packing("Buraya sığmıyor. Başka bir yer dene ya da döndür (sağ tık / R).")
+		_say_packing("Buraya sığmıyor. Başka bir yer dene ya da döndür%s." % Dokunmatik.metin(" (sağ tık / R)", ""))
 		return
 	grid.place(id, target, _held["rotated"])
 	_held = {}
@@ -231,6 +286,7 @@ func _update_held_layer() -> void:
 	held_layer.rotated = _held.get("rotated", false)
 	held_layer.grab_cell = _held.get("grab", Vector2i.ZERO)
 	held_layer.queue_redraw()
+	_touch_row.visible = Dokunmatik.aktif and not _held.is_empty()
 
 
 ## Fare hangi ızgaranın üstündeyse orada eşyanın düşeceği yeri yeşil/kırmızı gösterir.
@@ -257,7 +313,6 @@ func _clear_previews() -> void:
 ## Bavulun son hâlini GameState'e yazar ve ağırlık çubuğunu günceller.
 func _sync_state(changed: bool) -> void:
 	GameState.suitcase = suitcase.item_ids()
-	$Main/SuitcasePanel/Margin/Box/Header/Model.set_packed_items(GameState.suitcase.size())
 	GameState.suitcase_layout = suitcase.to_layout()
 	GameState.wardrobe_layout = closet.to_layout()
 	if changed:

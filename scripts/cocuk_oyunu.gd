@@ -110,7 +110,7 @@ func _ready() -> void:
 	_info = _label(17, JournalTheme.BODY, JournalTheme.INK)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(880, 0)
-	_info.text = "%s\nNasıl oynanır: %s" % [game.get("tanitim", ""), game.get("nasil_oynanir", "")]
+	_info.text = "%s\nNasıl oynanır: %s" % [game.get("tanitim", ""), Dokunmatik.uyarla(str(game.get("nasil_oynanir", "")))]
 	box.add_child(_info)
 	_status = _label(20, JournalTheme.EMPHASIS, JournalTheme.INK_GREEN)
 	box.add_child(_status)
@@ -189,7 +189,7 @@ func _reset_state() -> void:
 			_mg_turn = 0
 			_mg_moves = 0
 			_mg_busy = false
-			_mg_msg = "Senin sıran: alttaki kuyulardan birine tıkla."
+			_mg_msg = Dokunmatik.uyarla("Senin sıran: alttaki kuyulardan birine tıkla.")
 
 
 func _start() -> void:

@@ -1,7 +1,6 @@
 {
 	"_aciklama": "Oyunda görünen bazı uzun metinler. Sahnelerdeki düğme ve başlık yazılarını Godot editöründe, bu metinleri burada değiştirebilirsiniz. {ulke}, {ay}, {mevsim} gibi süslü parantezli yerlere oyun bilgiyi kendisi koyar; bunları silmeyin.",
 	"texts": {
-		"room_hint": "Odadaki eşyalara tıkla: harita, takvim, dolap, bavul ve kapı.",
 		"map_title": "Nereye gitmek istiyorsun?",
 		"map_help": "Altın noktalar miras alanlarını gösterir. Tekerlekle yakınlaş, sürükleyerek kaydır.",
 		"calendar_title": "Yolculuk takvimi",

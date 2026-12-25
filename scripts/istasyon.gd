@@ -105,6 +105,9 @@ func _ready() -> void:
 		var none := Label.new()
 		none.text = "Şu an gidilebilecek başka durak yok. Yeni miras alanlarının kilidini açtıkça seferler eklenir."
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		none.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		none.add_theme_font_size_override("font_size", 16)
+		none.add_theme_color_override("font_color", JournalTheme.INK)
 		list.add_child(none)
 	for i in options.size():
 		var o: Dictionary = options[i]

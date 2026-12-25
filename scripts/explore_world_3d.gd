@@ -154,9 +154,9 @@ func _build_environment() -> void:
 	sky_mat.ground_horizon_color = Color(0.78, 0.86, 0.95)
 	sky_mat.ground_bottom_color = Color(0.2, 0.35, 0.5)
 	if not flora.is_empty():
-		sky_mat.sky_top_color = Color(0.16, 0.46, 0.88)
-		sky_mat.sky_horizon_color = Color(0.74, 0.89, 0.98)
-		sky_mat.ground_horizon_color = Color(0.74, 0.89, 0.98)
+		sky_mat.sky_top_color = Color(0.20, 0.44, 0.74)
+		sky_mat.sky_horizon_color = Color(0.86, 0.89, 0.88)
+		sky_mat.ground_horizon_color = Color(0.86, 0.89, 0.88)
 		sky_mat.sky_curve = 0.12
 		sky_mat.sky_cover = load("res://assets/dokular/bulutlar.webp")
 		sky_mat.sky_cover_modulate = Color(0.9, 0.9, 0.9, 1.0)
@@ -172,6 +172,12 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.62, 0.64, 0.7)
 	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	if not flora.is_empty():
+		# İkindi güneşi havası: sıcak ışık, biraz daha koyu gölge.
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.tonemap_white = 1.6
+		env.ambient_light_color = Color(0.60, 0.63, 0.72)
+		env.ambient_light_energy = 0.8
 	if fog_density > 0.0:
 		env.fog_enabled = true
 		env.fog_light_color = Color(0.78, 0.84, 0.92)
@@ -192,7 +198,7 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -35, 0)
 	sun.light_energy = 1.0 if flora.is_empty() else 1.12
-	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.light_color = Color(1.0, 0.96, 0.88) if flora.is_empty() else Color(1.0, 0.93, 0.79)
 	sun.shadow_enabled = use_shadows
 	sun.directional_shadow_max_distance = 60.0 if make_camera else 140.0
 	add_child(sun)
@@ -212,17 +218,27 @@ uniform vec4 shallow : source_color;
 uniform float wave_h = 0.035;
 uniform float wave_k = 1.0;
 varying float wave;
+varying vec3 yer;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	yer = w;
 	wave = sin(w.x * 0.9 * wave_k + TIME * 1.3) * 0.5 + sin(w.z * 1.1 * wave_k - TIME * 1.1) * 0.5;
 	VERTEX.y += wave * wave_h;
 }
 void fragment() {
-	float ripple = sin(VERTEX.x * 0.12 + TIME) * sin(VERTEX.z * 0.09 - TIME) * 0.1;
-	ALBEDO = mix(deep.rgb, shallow.rgb, clamp(wave * 0.18 + ripple + 0.42, 0.0, 1.0));
-	ROUGHNESS = 0.4;
+	// Küçük dalgacıklar yüzeyin eğimini değiştirir; ufka doğru gökyüzü rengi yansır.
+	vec2 p = yer.xz;
+	vec2 egim = vec2(
+		cos(p.x * 0.61 + p.y * 0.23 + TIME * 1.1) + 0.6 * cos(p.x * 1.7 - p.y * 0.9 - TIME * 1.7),
+		cos(p.y * 0.53 - p.x * 0.31 - TIME * 0.9) + 0.6 * cos(p.y * 1.5 + p.x * 1.1 + TIME * 1.5));
+	vec3 n = normalize(vec3(egim.x * 0.05, 1.0, egim.y * 0.05));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	float ufuk = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
+	vec3 su = mix(deep.rgb, shallow.rgb, clamp(wave * 0.18 + egim.x * egim.y * 0.09 + 0.42, 0.0, 1.0));
+	ALBEDO = mix(su, vec3(0.62, 0.78, 0.86), ufuk * 0.6);
+	ROUGHNESS = 0.22;
 	METALLIC = 0.0;
-	SPECULAR = 0.35;
+	SPECULAR = 0.5;
 }
 """
 	mat.shader = sh

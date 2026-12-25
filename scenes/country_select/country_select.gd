@@ -114,7 +114,7 @@ func _on_hover(id: String) -> void:
 func _on_search() -> void:
 	var id := ContentDB.find_country(search_edit.text)
 	if id == "":
-		Hud.alert("\"%s\" adında bir ülke bulamadık. Yazımı kontrol et ya da haritada ülkeye tıkla." % search_edit.text, "Ülke bulunamadı")
+		Hud.alert("\"%s\" adında bir ülke bulamadık. Yazımı kontrol et ya da haritada ülkeye " % search_edit.text + Dokunmatik.metin("tıkla.", "dokun."), "Ülke bulunamadı")
 		return
 	if not _in_continent(id):
 		Hud.alert("%s bu kıtada yer almıyor. Kıtalar ekranına dönüp doğru kıtayı seçebilirsin." % ContentDB.country_name(id), "Başka bir kıtada")

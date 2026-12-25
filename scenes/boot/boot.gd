@@ -2,10 +2,10 @@
 #
 # Açılış ekranı: oyun açılınca ilk görünen, çok hafif sahne.
 # Ağır giriş sahnesi (büyük dünya haritası, fotoğraflar, yazı tipleri) arka planda yüklenirken
-# burada dönen bir pusula, ilerleme çubuğu ve "Biliyor muydun?" kartı görünür. Kart, oyundaki
+# burada oyunun bronz madalyonu, dokundukça dolan tarihî şerit ve "Biliyor muydun?" kartı görünür. Kart, oyundaki
 # miras alanlarının kısa bilgilerinden (data/miras_alanlari.csv → kisa_bilgi) rastgele seçilir;
 # böylece bekleme süresi de öğrenmeye dönüşür.
-# Bu sahne resim dosyası kullanmaz; her şey kodla çizildiği için pencere hemen dolar.
+# Zemin ve madalyon, bundan önce görünen açılış resmiyle (assets/ui/acilis.png) aynıdır.
 extends Control
 
 ## Yükleme bitince açılacak sahne.
@@ -46,21 +46,17 @@ func _process(delta: float) -> void:
 
 
 func _kur() -> void:
-	var zemin := ColorRect.new()
-	zemin.color = Color("#1e4c4a")
-	zemin.set_anchors_preset(PRESET_FULL_RECT)
-	zemin.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(zemin)
+	add_child(Pusula.zemin())
 	var orta := CenterContainer.new()
 	orta.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(orta)
 	var kutu := VBoxContainer.new()
 	kutu.alignment = BoxContainer.ALIGNMENT_CENTER
-	kutu.add_theme_constant_override("separation", 16)
+	kutu.add_theme_constant_override("separation", 12)
 	orta.add_child(kutu)
 
 	_pusula = Control.new()
-	_pusula.custom_minimum_size = Vector2(130, 130)
+	_pusula.custom_minimum_size = Vector2(210, 210)
 	_pusula.draw.connect(func(): Pusula.ciz(_pusula, _aci))
 	kutu.add_child(_pusula)
 
@@ -73,7 +69,7 @@ func _kur() -> void:
 		baslik.add_theme_font_override("font", JournalTheme.TITLE)
 	kutu.add_child(baslik)
 
-	_cubuk = Pusula.cubuk(420)
+	_cubuk = Pusula.cubuk(520)
 	var cubuk_orta := CenterContainer.new()
 	cubuk_orta.add_child(_cubuk)
 	kutu.add_child(cubuk_orta)
@@ -83,6 +79,8 @@ func _kur() -> void:
 	_durum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_durum.add_theme_color_override("font_color", Color(Pusula.PIRINC, 0.8))
 	_durum.add_theme_font_size_override("font_size", 18)
+	if JournalTheme.BODY:
+		_durum.add_theme_font_override("font", JournalTheme.BODY)
 	kutu.add_child(_durum)
 
 	var bilgi := _bilgi_karti()

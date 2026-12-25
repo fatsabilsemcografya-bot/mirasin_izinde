@@ -1,5 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/harita_pusula.png" id="Pusula"]
 [ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
 [ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
@@ -52,6 +53,12 @@ expand_mode = 1
 stretch_mode = 6
 modulate = Color(0.66, 0.67, 0.62, 1)
 
+[node name="HeaderShade" type="ColorRect" parent="."]
+anchor_right = 1.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.047, 0.106, 0.090, 0.9)
+
 [node name="Title" type="Label" parent="."]
 theme_override_fonts/font = ExtResource("AtlasTitle")
 layout_mode = 0
@@ -81,6 +88,18 @@ offset_top = 100.0
 offset_right = 680.0
 offset_bottom = 630.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Filigran" type="TextureRect" parent="QuestionPanel"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+custom_minimum_size = Vector2(196, 196)
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.2)
+texture = ExtResource("Pusula")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
 
 [node name="Margin" type="MarginContainer" parent="QuestionPanel"]
 layout_mode = 2

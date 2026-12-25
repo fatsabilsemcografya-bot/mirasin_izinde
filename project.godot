@@ -15,6 +15,10 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Mirasın İzinde"
+boot_splash/bg_color=Color(0.0902, 0.251, 0.243, 1)
+boot_splash/image="res://assets/ui/acilis.png"
+boot_splash/fullsize=true
+config/icon="res://icon.png"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -26,6 +30,7 @@ SaveManager="*res://autoload/save_manager.gd"
 Hud="*res://autoload/hud.tscn"
 Gecis="*res://autoload/gecis.gd"
 SupabaseClient="*res://autoload/supabase_client.gd"
+Dokunmatik="*res://autoload/dokunmatik.gd"
 
 [display]
 

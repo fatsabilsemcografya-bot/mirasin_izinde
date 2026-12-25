@@ -26,6 +26,9 @@ var head_bob: bool = true
 var frozen: bool = false
 ## Bu noktada durulabilir mi? (Sahne verir: denize yürümeyi engeller.)
 var can_stand: Callable
+## Dokunmatik yürüme çubuğu (sahne her karede yazar).
+var touch_move := Vector2.ZERO
+var touch_run := false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8) * 1.4
 var _bob_t: float = 0.0
@@ -44,20 +47,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	if frozen or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event is InputEventMouseMotion:
-		rotate_y(-event.relative.x * sensitivity)
-		var dy: float = event.relative.y * sensitivity * (-1.0 if invert_y else 1.0)
-		head.rotate_x(-dy)
-		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
+		look(event.relative)
+
+
+## Bakışı fare ya da parmak hareketi kadar çevirir.
+func look(relative: Vector2) -> void:
+	if frozen:
+		return
+	rotate_y(-relative.x * sensitivity)
+	var dy: float = relative.y * sensitivity * (-1.0 if invert_y else 1.0)
+	head.rotate_x(-dy)
+	head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
+
+
+func jump() -> void:
+	if not frozen and is_on_floor():
+		velocity.y = JUMP_VELOCITY
 
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	if not frozen and Input.is_action_just_pressed("zipla") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+	if Input.is_action_just_pressed("zipla"):
+		jump()
 	var input_dir := Vector2.ZERO if frozen else Input.get_vector("sola", "saga", "ileri", "geri")
+	if not frozen and touch_move != Vector2.ZERO:
+		input_dir = touch_move
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	var speed := RUN_SPEED if Input.is_action_pressed("kos") else SPEED
+	var speed := RUN_SPEED if Input.is_action_pressed("kos") or touch_run else SPEED
 	if direction:
 		velocity.x = lerpf(velocity.x, direction.x * speed, minf(1.0, delta * 10.0))
 		velocity.z = lerpf(velocity.z, direction.z * speed, minf(1.0, delta * 10.0))

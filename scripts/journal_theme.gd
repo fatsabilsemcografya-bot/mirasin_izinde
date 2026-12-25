@@ -171,6 +171,9 @@ static func make_theme() -> Theme:
 	for state in ["font_color", "font_pressed_color", "font_focus_color"]:
 		theme.set_color(state, "CheckBox", INK)
 	theme.set_color("font_hover_color", "CheckBox", INK_RED)
+	# Onay kutusu düğmenin koyu deri zeminini almasın; koyu yazı okunmuyordu.
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		theme.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
 	_shared_theme = theme
 	return _shared_theme
 

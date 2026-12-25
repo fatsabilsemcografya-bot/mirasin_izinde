@@ -1,14 +1,23 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
 [ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
 
 [ext_resource type="Script" path="res://scenes/home/home.gd" id="1_home"]
-[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/ui/oda.jpg" id="2_oda"]
+[ext_resource type="Texture2D" path="res://assets/ui/oda_maske.png" id="2_maske"]
+[ext_resource type="Shader" path="res://assets/ui/oda_isik.gdshader" id="2_isik"]
+[ext_resource type="Script" path="res://scripts/pirinc_levha.gd" id="4_levha"]
+[ext_resource type="Script" path="res://scripts/takvim_yapragi.gd" id="5_yaprak"]
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="3_map"]
 
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
+
+[sub_resource type="ShaderMaterial" id="OdaIsik"]
+shader = ExtResource("2_isik")
+shader_parameter/maske = ExtResource("2_maske")
+
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plan"]
 bg_color = Color(0.973, 0.933, 0.843, 0.96)
@@ -32,7 +41,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_home")
 
-[node name="RoomArt" type="SubViewportContainer" parent="."]
+[node name="RoomArt" type="TextureRect" parent="."]
+material = SubResource("OdaIsik")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,7 +50,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("2_art")
+texture = ExtResource("2_oda")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Hotspots" type="Control" parent="."]
 layout_mode = 1
@@ -53,10 +65,10 @@ mouse_filter = 2
 
 [node name="Door" type="Button" parent="Hotspots"]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 200.0
-offset_right = 240.0
-offset_bottom = 548.0
+offset_left = 42.0
+offset_top = 212.0
+offset_right = 246.0
+offset_bottom = 512.0
 accessibility_name = "Kapı"
 tooltip_text = "Kapı: bavulun hazırsa ulaşım aracını seç ve yola çık"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
@@ -80,10 +92,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 41.0
-offset_right = -10.0
-offset_bottom = -10.0
+offset_left = 16.0
+offset_top = 25.0
+offset_right = -16.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -109,10 +121,10 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="Wardrobe" type="Button" parent="Hotspots"]
 layout_mode = 0
-offset_left = 1010.0
-offset_top = 130.0
-offset_right = 1230.0
-offset_bottom = 548.0
+offset_left = 1012.0
+offset_top = 212.0
+offset_right = 1262.0
+offset_bottom = 532.0
 accessibility_name = "Dolap"
 tooltip_text = "Dolap: kıyafetlerini bavula yerleştir"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
@@ -121,15 +133,86 @@ theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="Suitcase" type="Button" parent="Hotspots"]
 layout_mode = 0
-offset_left = 570.0
-offset_top = 505.0
-offset_right = 805.0
-offset_bottom = 633.0
+offset_left = 598.0
+offset_top = 458.0
+offset_right = 782.0
+offset_bottom = 618.0
 accessibility_name = "Bavul"
 tooltip_text = "Bavul: içine bak ve eşyalarını yerleştir"
 theme_override_styles/normal = SubResource("StyleBoxEmpty_none")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
+
+[node name="Takvim" type="Control" parent="."]
+layout_mode = 0
+offset_left = 823.0
+offset_top = 102.0
+offset_right = 955.0
+offset_bottom = 247.0
+mouse_filter = 2
+script = ExtResource("5_yaprak")
+
+[node name="Levhalar" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Harita" type="Control" parent="Levhalar"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 62.0
+offset_right = 620.0
+offset_bottom = 92.0
+mouse_filter = 2
+script = ExtResource("4_levha")
+yazi = "Dünya haritası"
+numara = 1
+
+[node name="Takvim" type="Control" parent="Levhalar"]
+layout_mode = 0
+offset_left = 830.0
+offset_top = 264.0
+offset_right = 948.0
+offset_bottom = 294.0
+mouse_filter = 2
+script = ExtResource("4_levha")
+yazi = "Takvim"
+numara = 2
+
+[node name="Dolap" type="Control" parent="Levhalar"]
+layout_mode = 0
+offset_left = 1082.0
+offset_top = 350.0
+offset_right = 1192.0
+offset_bottom = 380.0
+mouse_filter = 2
+script = ExtResource("4_levha")
+yazi = "Dolap"
+numara = 3
+
+[node name="Bavul" type="Control" parent="Levhalar"]
+layout_mode = 0
+offset_left = 636.0
+offset_top = 620.0
+offset_right = 744.0
+offset_bottom = 650.0
+mouse_filter = 2
+script = ExtResource("4_levha")
+yazi = "Bavul"
+numara = 3
+
+[node name="Kapi" type="Control" parent="Levhalar"]
+layout_mode = 0
+offset_left = 95.0
+offset_top = 262.0
+offset_right = 193.0
+offset_bottom = 292.0
+mouse_filter = 2
+script = ExtResource("4_levha")
+yazi = "Kapı"
+numara = 4
 
 [node name="PlanPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -149,7 +232,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="Box" type="VBoxContainer" parent="PlanPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 0
 
 [node name="Welcome" type="Label" parent="PlanPanel/Margin/Box"]
 theme_override_fonts/font = ExtResource("AtlasTitle")
@@ -177,6 +260,12 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
 theme_override_font_sizes/font_size = 16
 text = "Bavul: boş"
+
+[node name="DoorLabel" type="Label" parent="PlanPanel/Margin/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.188, 0.153, 0.102, 1)
+theme_override_font_sizes/font_size = 16
+text = "Yola çıkış"
 
 [node name="HintLabel" type="Label" parent="."]
 layout_mode = 1

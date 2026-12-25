@@ -167,18 +167,9 @@ func _build_overlay() -> void:
 	_leg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_leg_label.custom_minimum_size = Vector2(434, 0)
 	box.add_child(_leg_label)
-	_bar = ProgressBar.new()
-	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(0, 12)
+	_bar = SeritCubuk.new(0, 26)
 	_bar.max_value = 1.0
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#e3cfa4")
-	bg.set_corner_radius_all(6)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = JournalTheme.INK_GREEN
-	fill.set_corner_radius_all(6)
-	_bar.add_theme_stylebox_override("background", bg)
-	_bar.add_theme_stylebox_override("fill", fill)
+	_bar.step = 0.001
 	box.add_child(_bar)
 	_day_label = _label(17, JournalTheme.BODY)
 	box.add_child(_day_label)

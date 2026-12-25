@@ -32,6 +32,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	center.offset_top = 60  # üstteki Para/Puan çubuğunun altında kalmasın
 	_paper_panel = PanelContainer.new()
 	_paper_panel.custom_minimum_size.x = 760
 	center.add_child(_paper_panel)
@@ -68,7 +69,7 @@ func _label(text: String, font_size: int) -> Label:
 func _button(parent: Node, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size.y = 40
+	button.custom_minimum_size.y = 56 if Dokunmatik.aktif else 40
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -170,7 +171,7 @@ func show_market(site: Dictionary, food: bool) -> void:
 		buy.disabled = owned
 	var controls := HBoxContainer.new()
 	_frame.add_child(controls)
-	_button(controls, "Sırt çantasını aç  [B]", show_backpack.bind(country))
+	_button(controls, Dokunmatik.metin("Sırt çantasını aç  [B]", "Sırt çantasını aç"), show_backpack.bind(country))
 	_button(controls, "Kapat", close).grab_focus()
 
 

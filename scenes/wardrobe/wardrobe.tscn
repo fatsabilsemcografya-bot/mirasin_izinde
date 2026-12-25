@@ -6,7 +6,10 @@
 [ext_resource type="Script" path="res://scenes/wardrobe/wardrobe.gd" id="1_wardrobe"]
 [ext_resource type="Script" path="res://scripts/inventory_grid.gd" id="2_grid"]
 [ext_resource type="Script" path="res://scripts/held_item_layer.gd" id="3_held"]
-[ext_resource type="Script" path="res://scripts/prop_stage.gd" id="4_stage"]
+[ext_resource type="Texture2D" path="res://assets/ui/doku_ahsap.png" id="ahsap"]
+[ext_resource type="Texture2D" path="res://assets/ui/doku_kumas.png" id="kumas"]
+[ext_resource type="Texture2D" path="res://assets/ui/esya_dolap.png" id="dolap_resmi"]
+[ext_resource type="Texture2D" path="res://assets/ui/esya_bavul.png" id="bavul_resmi"]
 [ext_resource type="Texture2D" path="res://assets/ui/miras_sergisi.webp" id="ExhibitArt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_closet"]
@@ -159,19 +162,22 @@ theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
 theme_override_font_sizes/font_size = 34
 text = "Dolap"
 
-[node name="Model" type="SubViewportContainer" parent="Main/ClosetPanel/Margin/Box/Header"]
-custom_minimum_size = Vector2(148, 68)
+[node name="Model" type="TextureRect" parent="Main/ClosetPanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(110, 68)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("4_stage")
-display = "closet"
+texture = ExtResource("dolap_resmi")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
 
 [node name="ClosetGrid" type="Control" parent="Main/ClosetPanel/Margin/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("2_grid")
+doku = ExtResource("ahsap")
 background_color = Color(0.204, 0.153, 0.110, 1)
-cell_color = Color(0.859, 0.769, 0.620, 1)
+cell_color = Color(0.68, 0.53, 0.37, 1)
 line_color = Color(0.416, 0.322, 0.220, 1)
 columns = 10
 rows = 7
@@ -208,19 +214,22 @@ theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
 theme_override_font_sizes/font_size = 34
 text = "Bavul"
 
-[node name="Model" type="SubViewportContainer" parent="Main/SuitcasePanel/Margin/Box/Header"]
-custom_minimum_size = Vector2(148, 68)
+[node name="Model" type="TextureRect" parent="Main/SuitcasePanel/Margin/Box/Header"]
+custom_minimum_size = Vector2(110, 68)
 layout_mode = 2
 mouse_filter = 2
-script = ExtResource("4_stage")
-display = "suitcase"
+texture = ExtResource("bavul_resmi")
+expand_mode = 1
+stretch_mode = 5
+texture_filter = 4
 
 [node name="SuitcaseGrid" type="Control" parent="Main/SuitcasePanel/Margin/Box"]
 layout_mode = 2
 size_flags_horizontal = 4
 script = ExtResource("2_grid")
+doku = ExtResource("kumas")
 background_color = Color(0.216, 0.353, 0.286, 1)
-cell_color = Color(0.710, 0.796, 0.698, 1)
+cell_color = Color(0.62, 0.70, 0.57, 1)
 line_color = Color(0.216, 0.353, 0.286, 1)
 cell_size = 54
 

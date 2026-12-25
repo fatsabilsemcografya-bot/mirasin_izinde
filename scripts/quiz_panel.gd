@@ -81,22 +81,20 @@ func _build(title: String) -> void:
 	_card.add_child(_box)
 	var head := HBoxContainer.new()
 	_box.add_child(head)
+	head.add_theme_constant_override("separation", 14)
+	var muhur := TextureRect.new()
+	muhur.texture = JournalTheme._res(Pusula.LOGO) as Texture2D
+	muhur.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	muhur.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	muhur.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	muhur.custom_minimum_size = Vector2(54, 54)
+	head.add_child(muhur)
 	_title = _label(title, JournalTheme.TITLE, 32, JournalTheme.INK_RED)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
 	_progress = _label("", JournalTheme.EMPHASIS, 20, JournalTheme.INK_SOFT)
 	head.add_child(_progress)
-	_bar = ProgressBar.new()
-	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(0, 8)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#e6d2ab")
-	bg.set_corner_radius_all(4)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = JournalTheme.INK_GREEN
-	fill.set_corner_radius_all(4)
-	_bar.add_theme_stylebox_override("background", bg)
-	_bar.add_theme_stylebox_override("fill", fill)
+	_bar = SeritCubuk.new(0, 26)
 	_box.add_child(_bar)
 	_question = _label("", JournalTheme.EMPHASIS, 24, JournalTheme.INK)
 	_question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -109,7 +107,7 @@ func _build(title: String) -> void:
 	_box.add_child(_option_box)
 	for i in 4:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(0, 50)
+		b.custom_minimum_size = Vector2(0, 60 if Dokunmatik.aktif else 50)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 20)

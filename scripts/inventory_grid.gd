@@ -26,6 +26,8 @@ signal cell_hovered(grid: InventoryGrid, cell: Vector2i)
 @export var background_color: Color = Color(0.32, 0.22, 0.14)
 @export var cell_color: Color = Color(0.45, 0.32, 0.21)
 @export var line_color: Color = Color(0.25, 0.17, 0.1)
+## Izgaranın zeminine serilen saydam doku (ör. doku_ahsap.png, doku_kumas.png).
+@export var doku: Texture2D
 @export var text_color: Color = Color(0.1, 0.08, 0.06)
 
 ## Izgaradaki eşyalar: her biri {"id": String, "cell": Vector2i, "rotated": bool}.
@@ -186,7 +188,13 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(columns, rows) * cs), background_color)
 	for y in rows:
 		for x in columns:
-			draw_rect(Rect2(Vector2(x, y) * cs + Vector2(2, 2), Vector2(cs - 4, cs - 4)), cell_color)
+			var goz := Rect2(Vector2(x, y) * cs + Vector2(2, 2), Vector2(cs - 4, cs - 4))
+			draw_rect(goz, cell_color)
+			# Gözün içi hafif çukur görünsün: üst ve sol kenar gölgeli.
+			draw_rect(Rect2(goz.position, Vector2(goz.size.x, 3)), Color(0, 0, 0, 0.16))
+			draw_rect(Rect2(goz.position, Vector2(3, goz.size.y)), Color(0, 0, 0, 0.12))
+	if doku:
+		draw_texture_rect(doku, Rect2(Vector2.ZERO, Vector2(columns, rows) * cs), true, Color(1, 1, 1, 0.6))
 
 	var hovered := placement_at(_hover_cell) if _preview_size == Vector2i.ZERO else {}
 	for p in placements:

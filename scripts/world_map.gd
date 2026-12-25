@@ -27,6 +27,8 @@ signal country_hovered(id: String)
 @export var selected_color: Color = Color(0.9, 0.25, 0.2)
 @export var disabled_color: Color = Color(0.8, 0.8, 0.78)
 ## Ülke sınır çizgisinin kalınlığı (piksel). 0 = ince çizgi.
+## Tıklanmayan haritaya da ahşap çerçeve çizilsin mi (kıta seçimi).
+@export var cerceve := false
 @export var border_width: float = 0.0
 @export var max_zoom: float = 10.0
 ## Haritanın gösterdiği enlem aralığı (üst, alt). Antarktika görünmesin isterseniz alt sınırı -60 yapın.
@@ -213,12 +215,14 @@ func _draw() -> void:
 	if atlas_style and not atlas_art:
 		_draw_ocean()
 	else:
-		draw_rect(Rect2(Vector2.ZERO, size), Color("#173b86") if atlas_art else ocean_color)
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#527f7d") if atlas_art else ocean_color)
+	if atlas_style and not atlas_art and not inset:
+		_draw_susler()
 	if atlas_art:
 		var world_rect := Rect2(lonlat_to_local(Vector2(-180.0, 90.0)), Vector2(360.0, 180.0) * _scale())
 		draw_texture_rect(atlas_texture if atlas_texture else ATLAS, world_rect, false)
 		if continent_scope != "":
-			draw_rect(Rect2(Vector2.ZERO, size), Color("#173b860e"))
+			draw_rect(Rect2(Vector2.ZERO, size), Color("#2f5f5e14"))
 	if atlas_style and not inset:
 		_draw_graticule()
 	var item := get_canvas_item()
@@ -237,7 +241,7 @@ func _draw() -> void:
 		var color := _country_color(c)
 		var outside: bool = continent_scope != "" and c["continent"] != continent_scope and id != selected_id
 		if outside and not atlas_art:
-			color = color.lerp(Color("#bdb6a6"), 0.72)
+			color = color.lerp(Color("#c9bb98"), 0.74)
 		if atlas_art:
 			color.a = 0.58 if id == selected_id or id == _hover_id else 0.12
 		for mesh in _meshes.get(id, []):
@@ -259,6 +263,9 @@ func _draw() -> void:
 			if pts.is_empty():
 				continue
 			pts.append(pts[0])
+			# Kıyı gölgesi: eski atlaslardaki gibi, komşusu denizse dışarıdan açık bir şerit görünür.
+			if atlas_style and not inset and not atlas_art and on_screen.size.length() > 60.0:
+				draw_polyline(pts, Color("#5a3d1e", 0.13), 3.6)
 			var width := border_width
 			var line_color := border_color
 			if atlas_style:
@@ -276,10 +283,12 @@ func _draw() -> void:
 		for p in route:
 			line.append(lonlat_to_local(p))
 		if atlas_art:
-			draw_polyline(line, Color("#162b37"), 5.0, true)
+			draw_polyline(line, Color("#3b2a1a"), 5.0, true)
 			draw_polyline(line, Color("#f7d297"), 2.4, true)
 		else:
 			_draw_dashed(line, Color("#f6d391") if atlas_style else Color(0.2, 0.15, 0.1, 0.9))
+	if atlas_style and not inset:
+		_draw_kagit()
 	var heritage_country_points: Dictionary = {}
 	var occupied: Array[Rect2] = []
 	var hovered_site := ""
@@ -377,10 +386,47 @@ func _draw_traveler() -> void:
 
 ## Okyanus: üstten alta koyulaşan mavi + ince enlem/boylam ağı (atlas görünümü).
 func _draw_ocean() -> void:
-	var top := Color("#2b6496") if not inset else Color("#3a75a6")
-	var bottom := Color("#1c4a78") if not inset else Color("#2c5f8e")
+	var okyanus := JournalTheme._res("res://assets/ui/harita_okyanus.jpg") as Texture2D
+	if okyanus:
+		draw_texture_rect(okyanus, Rect2(Vector2.ZERO, size), false, Color.WHITE if not inset else Color(1.06, 1.04, 1.0))
+		return
+	var top := Color("#5f918d")
+	var bottom := Color("#3f6f70")
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 		PackedColorArray([top, top, bottom, bottom]))
+
+
+## Açık denizlere eski atlas süsleri: [resim, boylam-enlem, genişlik (derece)].
+const SUSLER := [
+	["harita_pusula", Vector2(-126, -34), 44.0], ["harita_gemi", Vector2(-34, 22), 21.0],
+	["harita_gemi", Vector2(76, -34), 22.0], ["harita_gemi", Vector2(-146, 24), 18.0],
+	["harita_gemi", Vector2(-17, 45.5), 8.0], ["harita_gemi", Vector2(155, 22), 13.0],
+]
+
+
+func _draw_susler() -> void:
+	var s := _scale()
+	for sus in SUSLER:
+		var doku := JournalTheme._res("res://assets/ui/%s.png" % sus[0]) as Texture2D
+		var en: float = sus[2] * s
+		if doku == null or en < 34.0 or en > 420.0:
+			continue
+		var boy := Vector2(en, en * doku.get_height() / doku.get_width())
+		draw_texture_rect(doku, Rect2(lonlat_to_local(sus[1]) - boy / 2.0, boy), false, Color(1, 1, 1, 0.8))
+
+
+## Bütün haritanın üstüne kâğıt lekesi, kenarlarına hafif karartma ve (tıklanan haritalarda) ahşap çerçeve.
+func _draw_kagit() -> void:
+	var leke := JournalTheme._res("res://assets/ui/doku_parsomen.png") as Texture2D
+	if leke:
+		draw_texture_rect(leke, Rect2(Vector2.ZERO, size), true, Color(1, 1, 1, 0.9))
+	if atlas_art:
+		return
+	for i in 10:
+		draw_rect(Rect2(Vector2.ONE * (i * 3 + 1.5), size - Vector2.ONE * (i * 6 + 3)), Color(0.22, 0.13, 0.05, 0.16 - i * 0.015), false, 3.0)
+	if interactive or cerceve:
+		draw_rect(Rect2(Vector2.ONE * 3, size - Vector2.ONE * 6), Color("#6b4420"), false, 6.0)
+		draw_rect(Rect2(Vector2.ONE * 7, size - Vector2.ONE * 14), Color("#e0ba78"), false, 1.5)
 
 
 ## Numaralı durak işareti (keşif haritası): hedef altın, çözülen yeşil, açık krem, kilitli gri.
@@ -414,7 +460,7 @@ func _draw_numbered(p: Vector2, number: int, state: String) -> void:
 
 
 func _draw_graticule() -> void:
-	var ink := Color(0.8, 0.9, 0.87, 0.14)
+	var ink := Color(0.24, 0.15, 0.06, 0.16)
 	var step := 30 if zoom < 2.2 else (10 if zoom < 7.0 else 2)
 	for lon in range(-180, 181, step):
 		var x := lonlat_to_local(Vector2(lon, 0)).x
@@ -431,7 +477,7 @@ func _country_color(c: Dictionary) -> Color:
 	if id == selected_id:
 		if inset:
 			return Color("#f3e3b3")
-		return Color("#ffd75e") if atlas_style else selected_color
+		return Color("#f4c44e") if atlas_style else selected_color
 	if inset:
 		return Color("#cfc4a6")
 	if not ContentDB.is_country_enabled(id):
@@ -439,7 +485,7 @@ func _country_color(c: Dictionary) -> Color:
 	var base := _palette[(int(c["color_group"]) - 1) % _palette.size()] if not _palette.is_empty() else Color.BEIGE
 	if atlas_style:
 		# Eski atlas tonları: canlı renkler parşömene doğru yumuşatılır, sınırlar daha net okunur.
-		base = base.lerp(Color("#f4ead2"), 0.42).darkened(0.04)
+		base = base.lerp(Color("#f4ead2"), 0.16)
 	if id == _hover_id and interactive:
 		return base.lerp(Color("#eafffb") if atlas_style else hover_color, 0.65)
 	return base
@@ -527,7 +573,7 @@ func _draw_tag(pos: Vector2, text_value: String, canvas: CanvasItem = null, kind
 		badge = StyleBoxFlat.new()
 		match kind:
 			"heritage":
-				badge.bg_color = Color("#ffeb73")
+				badge.bg_color = Color("#f6dc9a")
 				badge.border_color = Color("#9c6738")
 			"selected":
 				badge.bg_color = Color("#00686d")

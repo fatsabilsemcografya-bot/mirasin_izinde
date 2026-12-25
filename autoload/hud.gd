@@ -32,6 +32,7 @@ var _alert_mouse_mode := Input.MOUSE_MODE_VISIBLE
 
 func _ready() -> void:
 	CanliDugme.baslat(get_tree())
+	SusluPanel.baslat(get_tree())
 	bar.theme = load("res://ui/atlas_theme.tres")
 	GameState.stats_changed.connect(_refresh)
 	_refresh()

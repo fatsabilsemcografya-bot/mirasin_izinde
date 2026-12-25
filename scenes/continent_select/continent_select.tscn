@@ -45,6 +45,7 @@ offset_right = -37.0
 offset_bottom = -72.0
 script = ExtResource("Map")
 interactive = false
+cerceve = true
 atlas_style = true
 atlas_art = false
 show_selected_pin = false

@@ -107,15 +107,15 @@ func _show_report() -> void:
 	var lines: PackedStringArray = []
 	lines.append("Katılımcı: %s   •   Sınıf: %s" % [GameState.participant_code if GameState.participant_code != "" else "—",
 		str(GameState.grade) if GameState.grade > 0 else "—"])
-	lines.append("Ön test: %d / %d doğru (%%%d)" % [pre["dogru"], pre["toplam"], roundi(pre["yuzde"])])
-	if GameState.posttest.is_empty():
-		lines.append("Son test: henüz çözülmedi.")
-	else:
-		lines.append("Son test: %d / %d doğru (%%%d)" % [post["dogru"], post["toplam"], roundi(post["yuzde"])])
-		if int(common["madde"]) > 0:
-			lines.append("İki testte de sorulan %d maddede: önce %d doğru → sonra %d doğru." % [common["madde"], common["on_dogru"], common["son_dogru"]])
 	for l in lines:
 		box.add_child(_text(l, 21))
+	box.add_child(_sonuc_satiri("Ön test", pre))
+	if GameState.posttest.is_empty():
+		box.add_child(_text("Son test: henüz çözülmedi.", 19))
+	else:
+		box.add_child(_sonuc_satiri("Son test", post))
+		if int(common["madde"]) > 0:
+			box.add_child(_text("İki testte de sorulan %d soruda önce %d, sonra %d doğru yaptın." % [common["madde"], common["on_dogru"], common["son_dogru"]], 19))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size = Vector2(0, 240)
@@ -125,8 +125,9 @@ func _show_report() -> void:
 	scroll.add_child(_table)
 	var source := GameState.posttest if not GameState.posttest.is_empty() else GameState.pretest
 	_table.add_child(_text("Öğrenme çıktılarına göre (%s):" % ("son test" if source == GameState.posttest else "ön test"), 18, true))
+	_table.add_theme_constant_override("separation", 7)
 	for row in Rapor.by_outcome(source):
-		_table.add_child(_text("%s  —  %d/%d   %s" % [row["kod"], row["dogru"], row["toplam"], row["ogrenme_ciktisi"]], 16))
+		_table.add_child(_kazanim_satiri(row))
 	_status = _text("", 16)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
@@ -146,6 +147,54 @@ func _show_report() -> void:
 		b.pressed.connect(spec[1])
 		buttons.add_child(b)
 	JournalTheme.style_primary(buttons.get_child(0))
+
+
+## "Ön test [şerit] 10 / 20 doğru (%50)" satırı.
+func _sonuc_satiri(ad: String, ozet: Dictionary) -> Control:
+	var satir := HBoxContainer.new()
+	satir.add_theme_constant_override("separation", 14)
+	var baslik := _text(ad, 21, true)
+	baslik.custom_minimum_size.x = 96
+	baslik.autowrap_mode = TextServer.AUTOWRAP_OFF
+	satir.add_child(baslik)
+	var serit := SeritCubuk.new(470, 34)
+	serit.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	serit.value = float(ozet["yuzde"])
+	satir.add_child(serit)
+	var sayi := _text("%d / %d doğru (%%%d)" % [ozet["dogru"], ozet["toplam"], roundi(ozet["yuzde"])], 20)
+	sayi.autowrap_mode = TextServer.AUTOWRAP_OFF
+	satir.add_child(sayi)
+	return satir
+
+
+## Öğrenme çıktısı satırı: kod, her soru için bir nokta (dolu = doğru) ve açıklama.
+func _kazanim_satiri(row: Dictionary) -> Control:
+	var satir := HBoxContainer.new()
+	satir.add_theme_constant_override("separation", 12)
+	var kod := _text(str(row["kod"]), 16, true)
+	kod.custom_minimum_size.x = 84
+	kod.autowrap_mode = TextServer.AUTOWRAP_OFF
+	satir.add_child(kod)
+	var oran := _text("%d/%d" % [row["dogru"], row["toplam"]], 16, true)
+	oran.custom_minimum_size.x = 40
+	oran.autowrap_mode = TextServer.AUTOWRAP_OFF
+	oran.add_theme_color_override("font_color", JournalTheme.INK_GREEN if int(row["dogru"]) * 2 >= int(row["toplam"]) else JournalTheme.INK_RED)
+	satir.add_child(oran)
+	var nokta := Control.new()
+	var toplam := int(row["toplam"])
+	var dogru := int(row["dogru"])
+	nokta.custom_minimum_size = Vector2(118, 20)
+	nokta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nokta.draw.connect(func():
+		for i in mini(toplam, 9):
+			var p := Vector2(7 + i * 13, 11)
+			nokta.draw_circle(p, 5.5, JournalTheme.INK_GREEN if i < dogru else Color("#d9c49a"), true, -1.0, true)
+			nokta.draw_arc(p, 5.5, 0, TAU, 16, Color("#8a5a2b"), 1.0, true))
+	satir.add_child(nokta)
+	var metin := _text(str(row["ogrenme_ciktisi"]), 16)
+	metin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	satir.add_child(metin)
+	return satir
 
 
 func _text(t: String, size: int, bold := false) -> Label:

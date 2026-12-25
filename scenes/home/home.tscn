@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Theme" path="res://ui/museum_theme.tres" id="AtlasTheme"]
 [ext_resource type="FontFile" path="res://assets/fonts/CormorantGaramond-Semibold.ttf" id="AtlasTitle"]
@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/oda.jpg" id="2_oda"]
 [ext_resource type="Texture2D" path="res://assets/ui/oda_maske.png" id="2_maske"]
 [ext_resource type="Shader" path="res://assets/ui/oda_isik.gdshader" id="2_isik"]
-[ext_resource type="Shader" path="res://assets/ui/eski_harita.gdshader" id="3_eski"]
 [ext_resource type="Script" path="res://scripts/pirinc_levha.gd" id="4_levha"]
 [ext_resource type="Script" path="res://scripts/takvim_yapragi.gd" id="5_yaprak"]
 [ext_resource type="Script" path="res://scripts/world_map.gd" id="3_map"]
@@ -19,8 +18,6 @@
 shader = ExtResource("2_isik")
 shader_parameter/maske = ExtResource("2_maske")
 
-[sub_resource type="ShaderMaterial" id="EskiHarita"]
-shader = ExtResource("3_eski")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plan"]
 bg_color = Color(0.973, 0.933, 0.843, 0.96)
@@ -91,7 +88,6 @@ theme_override_styles/hover = SubResource("StyleBoxEmpty_none")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_none")
 
 [node name="Map" type="Control" parent="Hotspots/WallMap"]
-material = SubResource("EskiHarita")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

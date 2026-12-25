@@ -20,13 +20,13 @@
 		7
 	],
 	"map_colors": [
-		"#ffe171",
-		"#aff779",
-		"#f7a58c",
-		"#86bdea",
-		"#ffc07c",
-		"#cfe08a",
-		"#63efd8"
+		"#dcc07a",
+		"#a8b984",
+		"#cd957c",
+		"#93adb0",
+		"#d9a86c",
+		"#c2bf86",
+		"#9dbca4"
 	],
 	"heritage_rules": {
 		"pass_ratio": 0.5,

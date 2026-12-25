@@ -137,9 +137,9 @@ func _ready() -> void:
 	world.tree_count = 2000 if Dokunmatik.telefon else 4200
 	world.tree_scale = 7.0
 	world.flora = Doga.profile(country_id, GameState.month)
-	world.land_color = world.flora["zemin_renk"]
+	world.land_color = (world.flora["zemin_renk"] as Color).lerp(Color("#8d9a52"), 0.0 if world.flora.get("kar_var", false) else 0.4)
 	world.land_texture = str(world.flora.get("doku", "cimen"))
-	world.sea_color = Color(0.10, 0.56, 0.74)
+	world.sea_color = Color(0.11, 0.43, 0.52)
 	world.clear_radius = 46.0
 	world.wave_height = 0.25
 	world.fog_density = 0.0011
@@ -354,13 +354,20 @@ func _build_big_map() -> void:
 	_big_legend.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_big_legend.add_theme_constant_override("separation", 2)
 	scroll.add_child(_big_legend)
-	var key := RichTextLabel.new()
-	key.bbcode_enabled = true
-	key.fit_content = true
-	key.scroll_active = false
-	key.add_theme_font_size_override("normal_font_size", 15)
-	key.add_theme_color_override("default_color", JournalTheme.INK_SOFT)
-	key.text = "[color=#f2b632]●[/color] Sıradaki hedef    [color=#3f8a5a]●[/color] Çözüldü\n[color=#c9b98f]●[/color] Açık    [color=#a59c8c]●[/color] Kilitli    [color=#4fb3bf]●[/color] Giriş (0)"
+	var key := HFlowContainer.new()
+	key.add_theme_constant_override("h_separation", 14)
+	for isaret in [["#f2b632", "Sıradaki hedef"], ["#3f8a5a", "Çözüldü"], ["#fff4dc", "Açık"], ["#a59c8c", "Kilitli"], ["#4fb3bf", "Giriş (0)"]]:
+		var l := Label.new()
+		l.text = isaret[1]
+		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_color_override("font_color", JournalTheme.INK_SOFT)
+		var bosluk := StyleBoxEmpty.new()
+		bosluk.content_margin_left = 17
+		l.add_theme_stylebox_override("normal", bosluk)
+		l.draw.connect(func():
+			l.draw_circle(Vector2(7, l.size.y / 2.0), 6.0, Color("#3b2a1a"), true, -1.0, true)
+			l.draw_circle(Vector2(7, l.size.y / 2.0), 4.8, Color(isaret[0]), true, -1.0, true))
+		key.add_child(l)
 	side.add_child(key)
 	var close := Button.new()
 	close.text = Dokunmatik.metin("Haritayı kapat  [M]", "Haritayı kapat")
@@ -1739,7 +1746,7 @@ func _build_pause_menu() -> void:
 		btn.pressed.connect(b[1])
 		box.add_child(btn)
 	_pause_panel.reset_size()
-	_pause_panel.position = (get_viewport_rect().size - _pause_panel.size) / 2.0
+	_pause_panel.position = (get_viewport_rect().size - _pause_panel.size) / 2.0 + Vector2(0, 18)
 
 
 func _load_settings() -> void:

@@ -32,6 +32,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	add_child(center)
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	center.offset_top = 60  # üstteki Para/Puan çubuğunun altında kalmasın
 	_paper_panel = PanelContainer.new()
 	_paper_panel.custom_minimum_size.x = 760
 	center.add_child(_paper_panel)
